@@ -37,3 +37,7 @@ The green, purple and rust versions stay here as the other directions she looked
 - **Today's rows**: the green one shows "Choose a place" for a lunch with no place yet, and "Speaker schedule" before a speaker is posted; others show the place and "Speaker: John Carter". Both are right, for different moments.
 - **Not drawn yet** (the prototype adds them in the same style): sign up and join a family, the family's page, a plan's page with Invite and Going / Maybe / Can't, a place's page with ratings, services, shared costs, the kids' version (Today, My Feast money as a jar, The whole Feast, Ask to add), settings, the admin page, the group (its families, organizers, the housing setting, the shared stay with payment due dates, paybacks between families), the public **Rate these places** page, church activities with Going / Not going per person and the count, **Open activities** (post one, Join), the directory, friends (friend code, Accept / Not now) and the site's board.
 - **Photos** on Explore cards come from the catalog or the place's own site where allowed; without one, a tinted icon square in the same size.
+
+## The prototype
+
+Built in session 0: `public/prototype/`, online at `/prototype/` and on claude.ai as "Feast Planner Prototype" (https://claude.ai/artifact/GU9WNeLm759guBTHFrUEjb). The bar at its top switches Before / During the Feast, whose phone it is (Group organizer, Full access, Limited access, Kid), and the other pages (Sign up, the public rating page, Admin). Every screen in the not-drawn list above is now drawn there.

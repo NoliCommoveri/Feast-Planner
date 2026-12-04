@@ -1,6 +1,6 @@
 # Session 0: Foundations
 
-**Status:** in progress. Branch and pull request: filled in when the session runs.
+**Status:** built, waiting for Jen to ask for the pull request. Branch `ccr-8f7c52a8-7mwyld`.
 
 **What people can do after it:** Open feast.immotus.app and click through the prototype: every planned screen, with Before / During the Feast and whose-phone switches.
 

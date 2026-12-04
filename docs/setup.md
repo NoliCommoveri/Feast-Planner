@@ -26,6 +26,13 @@ All in a web browser: the Cloudflare dashboard (dash.cloudflare.com) and github.
 - https://feast.immotus.app opens the prototype.
 - https://feast.immotus.app/ops asks for the ops password; after it, the page says **Database is up to date** (once step 5's pull request is merged).
 
+## Weekly Lifehack check (only if an issue asks)
+
+Every Monday GitHub compares the rules copied from Lifehack with Lifehack's own. If an issue titled **Weekly check could not read Lifehack** appears, the check needs permission to read Lifehack:
+1. On github.com, tap your picture (top right) → **Settings** → **Developer settings** (bottom of the left menu) → **Personal access tokens** → **Fine-grained tokens** → **Generate new token**.
+2. **Token name**: `Feast Planner Lifehack check`. **Expiration**: the longest offered. **Repository access**: **Only select repositories** → **Lifehack**. **Permissions** → **Repository permissions** → **Contents**: **Read-only**. Tap **Generate token** and copy it.
+3. Open the **Feast-Planner** repo → **Settings** → **Secrets and variables** → **Actions** → **New repository secret**. **Name**: `LIFEHACK_READ_TOKEN`. **Secret**: the token. Tap **Add secret**, then close the issue.
+
 ## Later sessions
 
 Added here when each session needs it: the Resend email key (session 1), Turnstile for the rating page (session 5b), an Anthropic key for reading Feast pages if Lifehack's isn't reused (session 3).
