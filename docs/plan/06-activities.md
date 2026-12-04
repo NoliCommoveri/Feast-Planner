@@ -3,7 +3,7 @@
 **Church activities: who's going (Jen, Dec 4).** The church runs activities at each Feast site (Family Day, the teen dance, the young adults' outing, the seniors' lunch, the kids' choir). They're in the catalog with the services, posted from the site's schedule on the admin page like everything else (file 04).
 - On each one, a family marks **Going** or **Not going** for each person: a tick list of the family's members with **Everyone** at the top, one save. Changeable up to the start. It goes on the family's calendar by itself.
 - **Every family sees the count**, never the names: "42 going: 30 adults, 12 kids (3 under 3, 4 ages 3 to 5, 3 ages 6 to 12, 2 teens 13 to 17)". A kid's age band comes from their birth date on the activity's day; a kid with no birth date counts as "kid, age not given".
-- Jen and that site's helpers see the same counts (whoever runs the activity at the church needs a number for chairs and food), and nobody sees names.
+- Jen and that site's coordinators see the same counts (whoever runs the activity at the church needs a number for chairs and food), and nobody sees names.
 - A kid with **Can change the family's plans** off taps **I want to go**, and it goes to a parent as an **Ask to add**, as any plan does.
 
 **Open activities: a family invites everyone (Jen, Dec 4).** Any adult in a family can post an activity open to every Feast Planner family at their site: "Beach volleyball, Tuesday 3 PM, south pier, bring a towel".
@@ -14,4 +14,4 @@
 - The host can change or cancel it; families who joined see "Cancelled by The Carsons" on their calendar.
 - On the day, the host family's adults have **I'm running late** and **Change of plans** (new time, new place or cancelled), as on a group plan (file 05). They go to the families who joined: a notice on the activity, the line on their calendar, an entry in **Notifications**, and the lock screen once the app is installed (session 11b).
 - Kids don't post open activities. A kid with editing off asks to join, as with any plan.
-- Only signed-in families at that Feast site see them, never the public rating page. Anyone can tap **Report**; Jen or the site helper can hide one.
+- Only signed-in families at that Feast site see them, never the public rating page. Anyone can tap **Report**; Jen or the site coordinator can hide one.

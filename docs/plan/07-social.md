@@ -14,11 +14,11 @@
 - **Remove friend** from the family page, at any time, by any adult; the other family isn't told. Removing a friend takes them off future invitations, not plans they already joined.
 - A kid can tap **Add friend** on a friend's family; it goes to a parent first, as their invitations do.
 
-**The site's board (Jen, Dec 4).** A message board for each Feast site, for adults, with a few topics: **Rides and carpools**, **Kids and teens**, **Lost and found**, **Food and places**, **Rooms and housing**, **General**. A new site starts with these; Jen or a site helper can add or archive one.
+**The site's board (Jen, Dec 4).** A message board for each Feast site, for adults, with a few topics: **Rides and carpools**, **Kids and teens**, **Lost and found**, **Food and places**, **Rooms and housing**, **General**. A new site starts with these; Jen or a site coordinator can add or archive one.
 - A post has a title and words; replies sit under it. No pictures at first (nothing to check for pictures, as in MCCE's channels). Links are fine for adults.
 - **Adults only.** No board for kids and no messages to or from kids: kids at the Feast have the hall and their parents (MCCE's lesson: a kids' board needs someone reading every message).
 - **No private messages.** To reach someone directly, use their directory phone or email, or a plan's note.
-- Your name and family name show on everything you post. **Report** on every post and reply; Jen or the site helper can hide one, and it stays hidden. You can change your post for 10 minutes, then it stands; you can always delete your own.
+- Your name and family name show on everything you post. **Report** on every post and reply; Jen or the site coordinator can hide one, and it stays hidden. You can change your post for 10 minutes, then it stands; you can always delete your own.
 - A short set of house rules, written by Jen on the admin page, behind the board's **ⓘ**. The first post asks for a one-tap **I agree** to them.
 - Phone numbers and addresses in a post are held for the poster to confirm ("This shows your phone number to everyone at the site. Post it?").
 - Updates when you open it or pull down, not live, to stay within the free allowance.

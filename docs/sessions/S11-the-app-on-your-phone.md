@@ -2,7 +2,7 @@
 
 **Status:** planned. Branch and pull request: filled in when the session runs.
 
-**What people can do after it:** Add Feast Planner to the home screen, open it and use it with no signal, print the whole trip, the journal.
+**What people can do after it:** Add Feast Planner to the home screen, open it and use it with no signal, print the whole trip, the journal; Past Feasts: every year's services, what you went to and what you didn't.
 
 **Behind the scenes:** Service worker, manifest and icons, offline queue, the forced update, print pages.
 
@@ -10,7 +10,7 @@
 - `docs/plan/11-architecture.md`
 - `docs/plan/decisions.md`, searching for the words above, not reading it all
 
-**Prototype screens it touches:** Install, Print, Journal.
+**Prototype screens it touches:** Install, Print, Journal, Past Feasts (Calendar and Settings), a past year's page.
 
 **Jen's steps:** None expected.
 

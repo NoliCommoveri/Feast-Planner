@@ -6,7 +6,7 @@ Every answer Jen has given, numbered, newest at the bottom. All from Dec 4, 2026
 2. **Who can sign up:** invite-only at first; a switch on `/ops` opens it later.
 3. **Church groups:** COGWA's sites only to start; others can be added later.
 4. **Sign-in:** email link or 6-digit code, sent with Resend's free tier (Jen makes the account and adds its key in the Cloudflare dashboard, click path in the new repo's README at session 1).
-5. **The catalog:** Jen runs the admin page and can name site helpers who keep their own site's schedule and hotels up to date.
+5. **The catalog:** Jen runs the admin page and can name site coordinators who keep their own site's schedule and hotels up to date.
 6. **Mom's app:** waits for Feast Planner's catalog rather than building Find places with AI and H3 itself.
 7. **Mom:** uses both apps.
 8. **Mom's money:** an **I track my tithes elsewhere** option for anyone, which Mom uses; her own app keeps her second tithe.
@@ -16,7 +16,7 @@ Every answer Jen has given, numbered, newest at the bottom. All from Dec 4, 2026
 12. **Kids inviting other families:** a kid with editing on can, but a parent OKs it first.
 13. **Brothers and sisters:** can't see each other's wallets; only parents can.
 14. **Public ratings:** one number counting app families and public raters together, with the split a tap away.
-15. **Typed notes and tips on the public page:** shown only after Jen or a site helper OKs them.
+15. **Typed notes and tips on the public page:** shown only after Jen or a site coordinator OKs them.
 16. **Places not on the list:** the public can suggest them, held for an OK.
 17. **When the page is open:** year-round; older ratings count less.
 18. **Colors:** navy and gold, the top row of `docs/design/mockup-blue-and-red.png` (`docs/design/README.md`).
@@ -33,10 +33,12 @@ Every answer Jen has given, numbered, newest at the bottom. All from Dec 4, 2026
 29. **Directory:** completely optional, every detail its own switch, adults only, kids never with contact details (file 07). Ideas from the MCCE co-op app's directory.
 30. **Friends and the board:** friends are family to family, added by code, QR, directory or link, with Accept or Not now; a board per Feast site for adults, by topic, with Report and Hide and no private messages (file 07). Ideas from the MCCE co-op app's RSVP counts, suggested events and channels.
 31. **How the app reads and works** (CLAUDE.md section 4): an average 11-year-old can use it; little to no automatic behavior that depends on marking something the right way; settings on one Settings page of tiles, with links to them from where people work; no explanatory copy on the page, help behind a small ⓘ; plain business-style wording that never talks down.
-32. **Open activities and board posts:** show right away, with **Report** on each and **Hide** for Jen or the site helper. The OK rule stays for the catalog and the public rating page's notes (CLAUDE.md 1c).
+32. **Open activities and board posts:** show right away, with **Report** on each and **Hide** for Jen or the site coordinator. The OK rule stays for the catalog and the public rating page's notes (CLAUDE.md 1c).
 33. **Prototype views:** a switch for **Before the Feast** / **During the Feast**, and one for whose phone it is: the group's organizer (a parent), a family's limited-access adult, a grown son in his own family, and a kid (Jen, Dec 4).
 34. **Families and groups:** a family is the parents and their kids who aren't grown; a grown son or daughter is their own family. A **group** is the families traveling together, with one shared calendar (**Our group**), paybacks between families, and invitations from anyone in it (file 02).
 35. **Words:** **Organizer** is the group's role. A family's adults have **Full access** or **Limited access** (Jen, Dec 4).
 36. **Housing is a group setting:** the organizer picks **We stay together** (one shared stay with payment due dates everyone sees) or **Each family books its own** (Jen, Dec 4).
 37. **Who's going on a plan:** each family or group plan has **Who's going**, everyone in the family unless someone picks fewer ("Mike takes Emma to mini golf"). The names show on the plan and on everyone's calendar; the calendar can show one person's plans; for a group plan each family picks its own people (Jen, Dec 4; file 05).
 38. **I'm running late and Change of plans:** on a group plan, anyone in the group can send **I'm running late** (5, 10, 15 or 30 minutes), and anyone who can change the plan can send **Change of plans** (new time, new place or cancelled); it goes to everyone in the group. On an open activity, the host family's adults send them to the families who joined. They show on the plan and in notifications as soon as phones sync, and on the lock screen once the app is installed (session 11b) (Jen, Dec 4; files 05 and 06).
+39. **Site coordinators** (replaces "site helpers"): Jen names a coordinator for a Feast site with a one-time code, several per site allowed, to keep sites she isn't attending up to date. They have the admin page for their sites only; Jen's **Sites** tab shows each site's coordinators and when it was last updated (Jen, Dec 4; file 04).
+40. **History, as in Lifehack:** each service is marked **Went**, **Watched online** or **Missed** (with a reason), each plan **Went** or **Didn't go**, and **Past Feasts** keeps every year: services per person, what you went to and what you didn't (Jen, Dec 4; file 05).

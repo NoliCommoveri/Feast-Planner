@@ -24,3 +24,11 @@ test('the drift check lists every rule file copied from Lifehack, and they exist
   assert.equal(COPIED.length, 17);
   for (const f of COPIED) assert.ok(existsSync(f), f);
 });
+
+test("the prototype's Went / Watched online / Missed words are Lifehack's (feast.js)", async () => {
+  const { SVC_STATUS, SVC_WHY } = await import('../public/js/core/feast.js');
+  const src = readFileSync('public/prototype/proto.js', 'utf8');
+  const grab = (name) => Function(`return ${src.match(new RegExp(`const ${name} = (.*);`))[1]}`)();
+  assert.deepEqual(grab('P_SVC_STATUS'), SVC_STATUS);
+  assert.deepEqual(grab('P_SVC_WHY'), SVC_WHY);
+});

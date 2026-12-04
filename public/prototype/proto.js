@@ -91,6 +91,29 @@ const PLANS = [
 const ASKS = [{ id: 'k1', kid: 'emma', fam: 'carsons', date: addDays(FEAST.start, 3), time: '15:00', place: 'golf', words: 'Can we go to Dino Mini Golf on Tuesday?', answer: 'waiting' }];
 const INVITES_IN = [{ id: 'i1', fam: 'carsons', from: 'The Parkers', title: 'Picnic at the park', date: addDays(FEAST.start, 5), time: '12:00', ans: '' }];
 
+// ---------- services: Went / Watched online / Missed (Lifehack's words, feast.js SVC_STATUS and SVC_WHY;
+// tests/prototype.test.js checks they still match) ----------
+const P_SVC_STATUS = { went: 'Went', online: 'Watched online', missed: 'Missed' };
+const P_SVC_WHY = [['sick', 'Sick'], ['weather', 'Weather'], ['travel', 'Travel'], ['car', 'Car trouble'], ['work', 'Work'], ['other', 'Other']];
+const svcWord = (m) => !m ? '' : m.status !== 'missed' ? P_SVC_STATUS[m.status] : `Missed${m.why ? `: ${(P_SVC_WHY.find((w) => w[0] === m.why) || ['', ''])[1].toLowerCase()}` : ''}`;
+const SVC_MARKS = {
+  [`sv-${FEAST.start}-am`]: { jen: { status: 'went' }, mike: { status: 'went' }, emma: { status: 'went' }, noah: { status: 'went' }, amy: { status: 'went' }, pop: { status: 'went' } },
+  [`sv-${FEAST.start}-pm`]: { jen: { status: 'went' }, mike: { status: 'went' }, emma: { status: 'went' }, noah: { status: 'online' }, amy: { status: 'online' } },
+  [`sv-${addDays(FEAST.start, 1)}-am`]: { jen: { status: 'went' }, mike: { status: 'missed', why: 'sick' }, emma: { status: 'went' }, noah: { status: 'online' }, pop: { status: 'went' } },
+};
+const svcCountOf = (pid, list) => { const c = { went: 0, online: 0, missed: 0, why: {} }; list.forEach((m) => { if (!m) return; c[m.status]++; if (m.status === 'missed' && m.why) c.why[m.why] = (c.why[m.why] || 0) + 1; }); return c; };
+const svcCountText = (c) => { const why = Object.entries(c.why).map(([k, n]) => `${(P_SVC_WHY.find((w) => w[0] === k) || ['', k])[1].toLowerCase()} ${n}`).join(', '); return [c.went ? `Went ${c.went}` : '', c.online ? `Watched online ${c.online}` : '', c.missed ? `Missed ${c.missed}${why ? ` (${why})` : ''}` : ''].filter(Boolean).join(' · ') || 'Nothing marked'; };
+// Past Feasts (sample): what each person did, and what the family planned and didn't go to.
+const feastOf = (y) => { const l = holyDaysOf(y); return { year: y, start: l.find((h) => h.key === 'tabernacles').date, end: l.find((h) => h.key === 'lgd').date }; };
+const PAST = [
+  { ...feastOf(2026), site: 'Panama City Beach, FL', svc: { jen: { went: 8, online: 1, missed: 1, why: { sick: 1 } }, mike: { went: 9, online: 0, missed: 1, why: { work: 1 } }, emma: { went: 9, online: 1, missed: 0, why: {} }, noah: { went: 6, online: 4, missed: 0, why: {} } },
+    went: [['Beach day', 'Sat, Sep 26', 'mountain'], ['Captain Anderson’s', 'Sun, Sep 27 · 4.5★', 'fork'], ['Family Day', 'Mon, Sep 28 · church activity', 'hall'], ['Shipwreck Island', 'Wed, Sep 30 · 4★', 'mountain']],
+    skipped: [['Dolphin cruise', 'Tue, Sep 29 · rained out'], ['Teen dance', 'Thu, Oct 1']] },
+  { ...feastOf(2025), site: 'Gatlinburg, TN', svc: { jen: { went: 10, online: 0, missed: 0, why: {} }, mike: { went: 10, online: 0, missed: 0, why: {} }, emma: { went: 7, online: 2, missed: 1, why: { sick: 1 } }, noah: { went: 5, online: 5, missed: 0, why: {} } },
+    went: [['Riverside Café', 'Wed, Oct 8 · 5★', 'fork'], ['Family Day', 'Thu, Oct 9 · church activity', 'hall'], ['Dino Mini Golf', 'Sat, Oct 11 · 4★', 'mountain']],
+    skipped: [['Scenic Overlook Trail', 'Sun, Oct 12 · weather']] },
+];
+
 // ---------- going ----------
 const GOING = { a1: new Set(['jen', 'mike', 'emma', 'noah', 'amy', 'dan', 'lily', 'ruth']), a2: new Set(['lily']), a5: new Set(['emma']), a3: new Set(['ruth']), a4: new Set(['tyler']), o1: new Set(['amy', 'dan', 'lily']), o2: new Set(['jen', 'mike', 'emma', 'noah']), o3: new Set() };
 const NOT_GOING = { a1: new Set(['pop']), a2: new Set(), a5: new Set(['noah']), a3: new Set(), a4: new Set(), o1: new Set(), o2: new Set(), o3: new Set() };
@@ -161,7 +184,8 @@ const INFO = {
   directory: ['Directory', 'Only what you turn on is listed, and only signed-in adults can see it. Listing is not consent to receive email from the app.'],
   canEdit: ['Calendar access', 'Off: the kid sees the plans and sends requests. On: the kid adds and changes family plans. Either way the kid keeps their own plans.'],
   rate: ['About this page', 'No account, name, email or location is kept. Ratings show once three or more are in.'],
-  admin: ['Admin', 'Nothing is published to the catalog without your OK or a site helper’s. Typed notes from the public page wait here.'],
+  admin: ['Admin', 'Nothing is published to the catalog without your OK or a site coordinator’s. Typed notes from the public page wait here.'],
+  coord: ['Site coordinator', 'A site coordinator keeps one Feast site up to date: services and speakers, church activities, hotels and places. They also OK typed notes, hide reported posts and print QR cards for that site. They need a Feast Planner account; the code links it to the site.'],
 };
 
 // ---------- state ----------
@@ -291,6 +315,29 @@ SCREENS.cal = () => {
   <div class="card flush">${shown.map((p) => { const [ico, t] = slotIcon(p); const attrs = p.svc ? `data-go="service" data-id="${p.id}"` : p.church ? `data-go="activity" data-id="${p.id}"` : p.open ? `data-go="open" data-id="${p.id}"` : `data-go="plan" data-id="${p.id}"`; return row({ time: time12(p.time).replace(' ', '<br>'), icon: ico, tint: t, name: esc(p.title), sub: esc(planSub(p)), attrs, end: ic('more') }); }).join('') || '<div class="empty">No plans</div>'}</div>
   <button class="btn main" data-act="addPlan">${ic('plus')} ${isKid() && !me().canEdit ? 'Ask to add' : 'Add plan'}</button>
   <div class="btns noprint"><button class="btn quiet" data-act="print">${ic('print')} Print day</button><button class="btn quiet" data-act="print">${ic('print')} Print trip</button></div>
+  <button class="btn quiet" data-go="past">${ic('book')} Past Feasts</button>
+</main>`;
+};
+SCREENS.past = () => bar('Past Feasts', 'book', { back: true }) + `<main class="screen">
+  ${S.when === 'during' ? `<div class="card flush">${row({ icon: 'calendar', tint: 't-gold', name: `${FEAST.start.slice(0, 4)} · ${esc(SITE.name)}`, sub: 'This Feast', attrs: 'data-go="pastYear" data-id="now"', chev: true })}</div>` : ''}
+  <div class="card flush">${PAST.map((y) => row({ icon: 'book', tint: 't-blue', name: `${y.year} · ${esc(y.site)}`, sub: rangeText(y.start, y.end), attrs: `data-go="pastYear" data-id="${y.year}"`, chev: true })).join('')}</div>
+</main>`;
+SCREENS.pastYear = (id) => {
+  const fam = famMembers(myFam());
+  const show = isFull() ? fam : fam.filter((m) => m.id === S.me);
+  let y;
+  if (id === 'now') {
+    const marks = (pid) => SERVICES.filter((s) => s.date <= today()).map((s) => (SVC_MARKS[s.id] || {})[pid]);
+    const past = PLANS.filter((p) => p.date < today() && canSee(p) && p.vis !== 'me');
+    y = { year: Number(FEAST.start.slice(0, 4)), site: SITE.name, start: FEAST.start, end: FEAST.end, svcText: (pid) => svcCountText(svcCountOf(pid, marks(pid))),
+      went: past.filter((p) => (p.went || {})[myFam()] !== 'no').map((p) => [p.title, dayShort(p.date), slotIcon(p)[0]]), skipped: past.filter((p) => (p.went || {})[myFam()] === 'no').map((p) => [p.title, dayShort(p.date)]) };
+  } else { const x = PAST.find((v) => String(v.year) === id); y = { ...x, svcText: (pid) => (x.svc[pid] ? svcCountText(x.svc[pid]) : 'Nothing marked') }; }
+  return bar(`${y.year} Feast`, '', { back: true }) + `<main class="screen">
+  <div class="card"><b style="font-size:var(--text-lg)">${esc(y.site)}</b><div class="sub" style="color:var(--muted)">${rangeText(y.start, y.end)}</div></div>
+  ${sec('Services')}<div class="card flush">${show.map((m) => row({ avatar: initials(m.name), name: esc(m.name), sub: esc(y.svcText(m.id)) })).join('')}</div>
+  ${sec('Went')}<div class="card flush">${y.went.map(([n, d, i]) => row({ icon: i, tint: i === 'fork' ? 't-orange' : i === 'hall' ? 't-blue' : 't-green', name: esc(n), sub: esc(d) })).join('') || '<div class="empty">Nothing yet</div>'}</div>
+  ${sec("Didn't go")}<div class="card flush">${y.skipped.map(([n, d]) => row({ icon: 'x', tint: 't-blue', name: esc(n), sub: esc(d) })).join('') || '<div class="empty">Nothing</div>'}</div>
+  <button class="btn quiet" data-act="print">${ic('print')} Print this Feast</button>
 </main>`;
 };
 
@@ -311,8 +358,9 @@ SCREENS.plan = (id) => {
     <div class="sub" style="color:var(--muted);font-size:var(--text-sm)">Added by ${esc(PEOPLE[p.by].name)}${p.fam !== myFam() ? ` (${esc(famName(p.fam))})` : ''}</div>
   </div>
   ${pl ? `<div class="card flush">${row({ icon: pl.icon, tint: pl.tint, name: esc(pl.name), sub: placeLine(pl), attrs: `data-go="place" data-id="${pl.id}"`, chev: true })}</div>` : ''}
+  ${p.date < today() && p.vis !== 'me' ? `${sec('Did you go?')}<div class="seg">${[['yes', 'Went'], ['no', "Didn't go"]].map(([k, l]) => `<button class="${(p.went || {})[myFam()] === k ? 'on' : ''}" data-act="planWent" data-id="${p.id}" data-v="${k}">${l}</button>`).join('')}</div>` : ''}
   ${shared ? `${sec("Who's going")}<div class="card flush">${(p.vis === 'group' ? Object.keys(FAMS) : [p.fam]).map((f) => { const ids = whoOf(p, f); return row({ avatar: initials(famName(f)), name: esc(famName(f)) + (f === myFam() ? ' (you)' : ''), sub: ids.length ? (ids.length === famMembers(f).length ? `Everyone: ${esc(names(ids))}` : esc(names(ids))) : 'Not going', attrs: f === myFam() && canChange ? `data-act="pickWho" data-id="${p.id}"` : '', chev: f === myFam() && canChange }); }).join('')}</div>` : ''}
-  ${p.vis === 'group' ? `<div class="btns"><button class="btn" data-act="late" data-id="${p.id}">${ic('clock')} I'm running late</button>${canChange ? `<button class="btn" data-act="change" data-id="${p.id}">${ic('bell')} Change of plans</button>` : ''}</div>` : ''}
+  ${p.vis === 'group' && p.date >= today() ? `<div class="btns"><button class="btn" data-act="late" data-id="${p.id}">${ic('clock')} I'm running late</button>${canChange ? `<button class="btn" data-act="change" data-id="${p.id}">${ic('bell')} Change of plans</button>` : ''}</div>` : ''}
   ${p.invited ? `${sec("Who's coming")}<div class="card flush">${row({ avatar: initials(famName(p.fam)), name: esc(famName(p.fam)), sub: familyLine(famHeads(p.fam, p.date)), end: 'Host' })}${p.invited.map((i) => row({ avatar: initials(i.fam), name: esc(i.fam), sub: familyLine(i.c), end: i.ans || 'Waiting' })).join('')}</div>
     <div class="card"><b>About ${money((pl ? pl.adult * heads.adults + pl.kid * heads.kids : 0))} for ${p.invited.filter((i) => i.ans !== "Can't").length + 1} families (${familyLine(heads)})</b></div>` : ''}
   <div class="btns">${mine && !isKid() ? `<button class="btn" data-act="invite" data-id="${p.id}">${ic('userPlus')} Invite</button>` : ''}${!isKid() ? `<button class="btn" data-act="logExpense" data-note="${esc(p.title)}">${ic('wallet')} Log expense</button>` : ''}</div>
@@ -327,6 +375,7 @@ SCREENS.service = (id) => {
   <div><b>${S.when === 'before' ? 'Speaker not posted' : esc(s.speaker)}</b></div>
   <div class="sub" style="color:var(--muted)">${esc(SITE.hall)}</div>
   </div>
+  ${s.date <= today() ? `${sec(isKid() || !isFull() ? 'Did you go?' : 'Who went')}<div class="card flush">${(isFull() ? famMembers(myFam()).filter((m) => m.id === S.me || m.access === 'kid') : [{ id: S.me, ...me() }]).map((m) => { const mk = (SVC_MARKS[s.id] || {})[m.id]; return `<div class="row" style="cursor:default;flex-wrap:wrap"><span class="avatar">${initials(m.name)}</span><span class="txt"><span class="name">${esc(m.name)}${m.id === S.me ? ' (you)' : ''}</span><span class="sub">${esc(svcWord(mk)) || 'Not marked'}</span></span><span class="seg" style="flex-basis:100%">${Object.entries(P_SVC_STATUS).map(([k, l]) => `<button class="${mk?.status === k ? 'on' : ''}" data-act="svcMark" data-id="${s.id}" data-m="${m.id}" data-v="${k}">${l}</button>`).join('')}</span></div>`; }).join('')}</div>` : ''}
   <div class="card flush">${row({ icon: 'hall', name: 'Feast site', sub: `${esc(SITE.name)} · ${esc(SITE.hall)}`, attrs: 'data-go="site"', chev: true })}</div></main>`;
 };
 
@@ -389,7 +438,7 @@ SCREENS.open = (id) => {
     <div class="btns"><button class="btn quiet" data-act="newOpen" data-id="${o.id}">${ic('edit')} Change</button><button class="btn danger" data-act="cancelOpen" data-id="${o.id}">Cancel activity</button></div>`
     : isKid() ? `<button class="btn main" data-act="askGo" data-id="${o.id}">${me().canEdit ? 'Ask to join' : 'I want to go'}</button>`
       : `${joined ? whoGoing(o.id, o.date) : ''}<div style="display:flex;gap:.4rem;align-items:center">${joined ? `<button class="btn wide" data-act="leaveOpen" data-id="${o.id}">Can't go anymore</button>` : `<button class="btn main" data-act="joinOpen" data-id="${o.id}">${ic('check')} Join</button>`}${info('join')}</div>`}
-  ${!mineHost ? `<button class="btn quiet" data-act="toast" data-msg="Reported. Jen or the site helper will review it.">${ic('flag')} Report</button>` : ''}
+  ${!mineHost ? `<button class="btn quiet" data-act="toast" data-msg="Reported. Jen or the site coordinator will review it.">${ic('flag')} Report</button>` : ''}
 </main>`;
 };
 
@@ -559,7 +608,7 @@ SCREENS.board = () => {
 SCREENS.post = (id) => {
   const p = POSTS.find((x) => x.id === id);
   return bar(TOPICS.find((t) => t[0] === p.topic)[1], '', { back: true }) + `<main class="screen">
-  <div class="card"><b style="font-size:var(--text-lg)">${esc(p.title)}</b><div class="by" style="color:var(--muted);font-size:var(--text-xs)">${esc(p.by)} · ${esc(p.fam)} · ${p.when}</div><p style="margin:0">${esc(p.words)}</p><button class="btn quiet" style="align-self:flex-start;min-height:2.4rem" data-act="toast" data-msg="Reported. Jen or the site helper will review it.">${ic('flag')} Report</button></div>
+  <div class="card"><b style="font-size:var(--text-lg)">${esc(p.title)}</b><div class="by" style="color:var(--muted);font-size:var(--text-xs)">${esc(p.by)} · ${esc(p.fam)} · ${p.when}</div><p style="margin:0">${esc(p.words)}</p><button class="btn quiet" style="align-self:flex-start;min-height:2.4rem" data-act="toast" data-msg="Reported. Jen or the site coordinator will review it.">${ic('flag')} Report</button></div>
   ${p.replies.length ? sec('Replies') : ''}
   <div class="card flush">${p.replies.map((r) => `<div class="post" style="cursor:default"><span class="by">${esc(r.by)} · ${esc(r.fam)}</span><p>${esc(r.words)}</p></div>`).join('')}</div>
   ${isKid() ? '' : `<label class="field"><span>Reply</span><textarea class="input" data-input="reply" maxlength="500"></textarea></label><button class="btn main" data-act="reply" data-id="${p.id}">Post reply</button>`}
@@ -586,7 +635,7 @@ SCREENS.notifs = () => bar('Notifications', '', { back: true }) + `<main class="
 
 SCREENS.settings = () => {
   const tiles = isKid() ? [['phones', 'key', 'My PIN', 'Change PIN'], ['alerts', 'bell', 'Alerts', 'On'], ['signout', 'door', 'Sign out', '']]
-    : [['profile', 'user', 'My profile', esc(myName())], ['phones', 'phone', 'Phones', '2 phones'], ['recovery', 'print', 'Recovery sheet', 'Printed'], ['family', 'family', 'My family', esc(famName(myFam()))], ['group', 'users', 'Our group', `${Object.keys(FAMS).length} families`], ['site', 'hall', 'Feast site', SITE.short], ['walletSet', 'wallet', 'Wallet', 'Budget, categories'], ['friends', 'userPlus', 'Friends', `${FRIENDS[myFam()].length} families`], ['listing', 'book', 'Directory', MY_LISTING[myFam()]?.on ? 'Listed' : 'Not listed'], ['alerts', 'bell', 'Alerts', 'On'], ['linked', 'link', 'Linked apps', 'None'], ['signout', 'door', 'Sign out', '']];
+    : [['profile', 'user', 'My profile', esc(myName())], ['phones', 'phone', 'Phones', '2 phones'], ['recovery', 'print', 'Recovery sheet', 'Printed'], ['family', 'family', 'My family', esc(famName(myFam()))], ['group', 'users', 'Our group', `${Object.keys(FAMS).length} families`], ['site', 'hall', 'Feast site', SITE.short], ['past', 'book', 'Past Feasts', `${PAST.length} Feasts`], ['walletSet', 'wallet', 'Wallet', 'Budget, categories'], ['friends', 'userPlus', 'Friends', `${FRIENDS[myFam()].length} families`], ['listing', 'book', 'Directory', MY_LISTING[myFam()]?.on ? 'Listed' : 'Not listed'], ['alerts', 'bell', 'Alerts', 'On'], ['linked', 'link', 'Linked apps', 'None'], ['signout', 'door', 'Sign out', '']];
   return bar('Settings', 'gear', { back: true }) + `<main class="screen"><div class="tiles">${tiles.map(([k, i, n, s]) => `<button class="tile" data-act="settingsTile" data-k="${k}"><span class="sq t-blue">${ic(i)}</span><span>${n}<br><small>${s}</small></span></button>`).join('')}</div></main>`;
 };
 
@@ -644,6 +693,10 @@ SHEETS.change = (o) => sheetHead('Change of plans') + `<div class="field"><span>
   <div class="note">To: ${o.open ? `${o.count} families who joined` : `everyone in ${esc(GROUP.name)}`}</div>
   <button class="btn main" data-act="sendChange">Send</button>`;
 SHEETS.alerts = () => sheetHead('Alerts') + `<div class="card flush">${sw(true, "I'm running late and Change of plans", 'On the lock screen', 'data-act="toast" data-msg="Alerts turned off on this phone"')}</div>`;
+SHEETS.svcWhy = (o) => sheetHead(`Why ${PEOPLE[o.m].name} missed it`) + `<div class="chips" style="flex-wrap:wrap">${P_SVC_WHY.map(([k, l]) => `<button class="chip" data-act="svcWhy" data-v="${k}">${l}</button>`).join('')}</div>`;
+SHEETS.nameCoord = (o) => sheetHead('Name a site coordinator') + `<div class="field"><span>Feast site</span><div class="chips" style="flex-wrap:wrap">${COORD_SITES.map((x) => `<button class="chip ${o.site === x.site ? 'on' : ''}" data-act="sheetSet" data-k="site" data-v="${esc(x.site)}">${esc(x.site)}</button>`).join('')}</div></div>
+  <div class="card" style="align-items:center"><b>Coordinator code</b><div class="code" style="width:100%">SC7M-4QXT</div><div class="sub" style="color:var(--muted);font-size:var(--text-sm)">Works once, for 7 days · ${esc(o.site)}</div></div>
+  <div class="btns"><button class="btn" data-act="toast" data-msg="Code copied">${ic('share')} Share</button><button class="btn" data-act="toast" data-msg="Link copied">${ic('link')} Copy link</button></div> ${info('coord')}`;
 SHEETS.logExpense = (o) => sheetHead('Log expense') + `
   <div class="amount">${money(Number(o.amt || 0))}</div>
   <div class="numpad">${['1', '2', '3', '4', '5', '6', '7', '8', '9', '.', '0', '⌫'].map((k) => `<button data-act="pad" data-k="${k}">${k}</button>`).join('')}</div>
@@ -763,25 +816,34 @@ PAGES.rate = () => {
   <div class="note" style="text-align:center"><b>Feast Planner</b> · feast.immotus.app</div>
 </main>`;
 };
-PAGES.admin = () => {
+const COORD_SITES = [
+  { site: 'Gatlinburg, TN', who: ['Kate Lee'], updated: '2 days ago' },
+  { site: 'Panama City Beach, FL', who: ['Greg Hale'], updated: 'Today' },
+  { site: 'Hot Springs, AR', who: [], updated: '3 weeks ago' },
+  { site: 'Kerrville, TX', who: [], updated: 'Not yet' },
+];
+PAGES.coord = () => PAGES.admin(true);
+PAGES.admin = (coord = false) => {
+  if (coord && S.admin === 'sites') S.admin = 'queue';
   const t = S.admin;
-  const tabs = [['queue', 'Catalog'], ['held', 'Held'], ['reports', 'Reports'], ['helpers', 'Helpers'], ['qr', 'QR cards']];
+  const site = coord ? 'Panama City Beach, FL' : (S.coordSite || SITE.name);
+  const tabs = coord ? [['queue', 'Catalog'], ['held', 'Held'], ['reports', 'Reports'], ['qr', 'QR cards']] : [['sites', 'Sites'], ['queue', 'Catalog'], ['held', 'Held'], ['reports', 'Reports'], ['qr', 'QR cards']];
   const body = {
-    queue: () => `<label class="field"><span>Paste a page or list</span><textarea class="input" placeholder="Paste the Feast site page, speaker schedule or housing list"></textarea></label><button class="btn navy" data-act="toast" data-msg="Read 6 rows. Check each one below.">Read it</button>
-      ${sec('Waiting for your OK')}<div class="card flush">${[['Speaker schedule, Gatlinburg', '10 services · from cogwa.org'], ['Teen dance', 'Church activity · Tue, Oct 19 · from the site page'], ['Gatlinburg Inn', 'Hotel · group rate $149 · from the housing list']].map(([n, s]) => `<div class="row" style="cursor:default"><span class="txt"><span class="name">${n}</span><span class="sub">${s}</span></span><button class="btn" style="min-height:2.4rem;padding:.2rem .8rem" data-act="toast" data-msg="Published">Publish</button></div>`).join('')}</div>`,
+    sites: () => `<div class="card flush">${COORD_SITES.map((x) => row({ icon: 'hall', tint: x.who.length ? 't-blue' : 't-gold', name: esc(x.site), sub: `${x.who.length ? `Coordinator: ${esc(x.who.join(', '))}` : 'No coordinator'} · Updated ${esc(x.updated)}`, end: x.who.length ? '' : '<span class="tag gold">Name one</span>', attrs: `data-act="sheetSite" data-v="${esc(x.site)}"` })).join('')}</div><button class="btn main" data-act="nameCoord">${ic('userPlus')} Name a site coordinator</button>`,
+    queue: () => `${coord ? `<div class="card"><b>${esc(site)}</b></div>` : `<label class="field"><span>Feast site</span><select class="input" data-coordsite>${COORD_SITES.map((x) => `<option ${x.site === site ? 'selected' : ''}>${esc(x.site)}</option>`).join('')}</select></label>`}<label class="field"><span>Paste a page or list</span><textarea class="input" placeholder="Paste the Feast site page, speaker schedule or housing list"></textarea></label><button class="btn navy" data-act="toast" data-msg="Read 6 rows. Check each one below.">Read it</button>
+      ${sec('Waiting for your OK')}<div class="card flush">${[[`Speaker schedule, ${site.split(',')[0]}`, '10 services · from cogwa.org'], ['Teen dance', 'Church activity · Tue, Oct 19 · from the site page'], [site.startsWith('Gatlinburg') ? 'Gatlinburg Inn' : 'Edgewater Beach Resort', 'Hotel · group rate $149 · from the housing list']].map(([n, s]) => `<div class="row" style="cursor:default"><span class="txt"><span class="name">${n}</span><span class="sub">${s}</span></span><button class="btn" style="min-height:2.4rem;padding:.2rem .8rem" data-act="toast" data-msg="Published">Publish</button></div>`).join('')}</div>`,
     held: () => `<div class="card flush">${[['Riverside Café', '“Ask for the turkey sausage, it is great.”'], ['Seafood Shack', 'Tip: “Grilled chicken is the safe pick.”']].map(([n, s]) => `<div class="row" style="cursor:default"><span class="txt"><span class="name">${n}</span><span class="sub">${s}</span></span><button class="btn" style="min-height:2.4rem;padding:.2rem .8rem" data-act="toast" data-msg="Shown on the place">OK</button><button class="btn quiet" style="min-height:2.4rem;padding:.2rem .8rem" data-act="toast" data-msg="Hidden">Hide</button></div>`).join('')}</div>`,
     reports: () => `<div class="card flush">${[['Board post: “Selling cabin nights”', 'Reported by 2 people'], ['Open activity: “Poker night”', 'Reported by 1 person']].map(([n, s]) => `<div class="row" style="cursor:default"><span class="txt"><span class="name">${n}</span><span class="sub">${s}</span></span><button class="btn danger" style="min-height:2.4rem;padding:.2rem .8rem" data-act="toast" data-msg="Hidden">Hide</button><button class="btn quiet" style="min-height:2.4rem;padding:.2rem .8rem" data-act="toast" data-msg="Kept">Keep</button></div>`).join('')}</div>`,
-    helpers: () => `<div class="card flush">${row({ avatar: 'KL', name: 'Kate Lee', sub: 'Gatlinburg, TN' })}${row({ avatar: 'GH', name: 'Greg Hale', sub: 'Panama City Beach, FL' })}</div><button class="btn main" data-act="toast" data-msg="Helper invited">${ic('userPlus')} Name a site helper</button>`,
     qr: () => `<div class="card" style="align-items:center;text-align:center"><b style="font-size:var(--text-lg)">Rate the places you've been. Scan me.</b>${qrSvg()}<div>feast.immotus.app/rate/gatlinburg</div></div><button class="btn main" data-act="print">${ic('print')} Print card</button>`,
   };
-  return `<header class="bar"><h1>${ic('shield')}<span>Admin</span></h1>${info('admin')}</header><main class="screen"><div class="chips">${tabs.map(([k, l]) => `<button class="chip ${t === k ? 'on' : ''}" data-act="adminTab" data-t="${k}">${l}</button>`).join('')}</div>${body[t]()}</main>`;
+  return `<header class="bar"><h1>${ic('shield')}<span>${coord ? 'Site coordinator' : 'Admin'}</span></h1>${info(coord ? 'coord' : 'admin')}</header><main class="screen"><div class="chips">${tabs.map(([k, l]) => `<button class="chip ${t === k ? 'on' : ''}" data-act="adminTab" data-t="${k}">${l}</button>`).join('')}</div>${body[t]()}</main>`;
 };
 
 // ---------- the frame ----------
 const TABS = [['home', 'home', 'Home'], ['cal', 'calendar', 'Calendar'], ['explore', 'compass', 'Explore'], ['wallet', 'wallet', 'Wallet']];
 const KTABS = [['ktoday', 'sun', 'Today'], ['kmoney', 'wallet', 'My money'], ['kfeast', 'calendar', 'Whole Feast']];
 const demoBar = () => `<div class="demo noprint"><b>Prototype</b> · sample data
-  <select data-demo="page" aria-label="Page"><option value="app" ${S.page === 'app' ? 'selected' : ''}>The app</option><option value="signup" ${S.page === 'signup' ? 'selected' : ''}>Sign up</option><option value="rate" ${S.page === 'rate' ? 'selected' : ''}>Public rating page</option><option value="admin" ${S.page === 'admin' ? 'selected' : ''}>Admin page</option></select>
+  <select data-demo="page" aria-label="Page"><option value="app" ${S.page === 'app' ? 'selected' : ''}>The app</option><option value="signup" ${S.page === 'signup' ? 'selected' : ''}>Sign up</option><option value="rate" ${S.page === 'rate' ? 'selected' : ''}>Public rating page</option><option value="admin" ${S.page === 'admin' ? 'selected' : ''}>Admin page (Jen)</option><option value="coord" ${S.page === 'coord' ? 'selected' : ''}>Admin page (site coordinator)</option></select>
   <span class="seg demo-seg"><button class="${S.when === 'before' ? 'on' : ''}" data-demo-when="before">Before the Feast</button><button class="${S.when === 'during' ? 'on' : ''}" data-demo-when="during">During the Feast</button></span>
   <select data-demo="me" aria-label="Whose phone">${VIEWS.map((v) => `<option value="${v.id}" ${S.me === v.id ? 'selected' : ''}>${v.label}</option>`).join('')}</select></div>`;
 
@@ -816,6 +878,12 @@ const ACT = {
   addPlan: (d) => open('addPlan', d.id ? { ...PLANS.find((p) => p.id === d.id) } : { place: d.place || '' }),
   sheetSet: (d) => { S.sheet.o[d.k] = d.v; },
   calWho: (d) => { S.calWho = d.m; },
+  svcMark: (d) => { const m = (SVC_MARKS[d.id] = SVC_MARKS[d.id] || {}); if (d.v === 'missed') { open('svcWhy', { id: d.id, m: d.m }); return; } m[d.m] = { status: d.v }; toast(`${PEOPLE[d.m].name}: ${P_SVC_STATUS[d.v]}`); },
+  svcWhy: (d) => { const o = S.sheet.o; SVC_MARKS[o.id][o.m] = { status: 'missed', why: d.v }; close(); toast(`${PEOPLE[o.m].name}: ${svcWord(SVC_MARKS[o.id][o.m])}`); },
+  planWent: (d) => { const p = PLANS.find((x) => x.id === d.id); p.went = { ...(p.went || {}), [myFam()]: d.v }; toast(d.v === 'yes' ? 'Marked went' : "Marked didn't go"); },
+  coordSite: (d) => { S.coordSite = d.v; },
+  nameCoord: () => open('nameCoord', { site: S.coordSite || 'Panama City Beach, FL' }),
+  sheetSite: (d) => open('nameCoord', { site: d.v }),
   whoAll: () => { const o = S.sheet.o; const fam = famMembers(myFam()).map((m) => m.id); o.whoPick = (o.whoPick || fam).length === fam.length ? [] : fam; },
   whoOne: (d) => { const o = S.sheet.o; const l = [...(o.whoPick || famMembers(myFam()).map((m) => m.id))]; const i = l.indexOf(d.m); if (i >= 0) l.splice(i, 1); else l.push(d.m); o.whoPick = l; },
   pickWho: (d) => { const p = PLANS.find((x) => x.id === d.id); open('pickWho', { id: d.id, whoPick: [...whoOf(p, myFam())] }); },
@@ -903,7 +971,7 @@ const ACT = {
   answerAsk: (d) => { const a = ASKS.find((x) => x.id === d.id); a.answer = d.v; if (d.v === 'added') PLANS.push({ id: 'p' + nextId++, date: a.date, slot: 'Other', time: a.time, title: placeById(a.place).name, place: a.place, vis: 'family', fam: a.fam, by: S.me }); toast(d.v === 'added' ? 'Added to the family calendar' : 'Answered: Not this time'); },
   answerInvite: (d) => { const i = INVITES_IN.find((x) => x.id === d.id); i.ans = d.v; if (d.v !== "Can't") PLANS.push({ id: 'p' + nextId++, date: i.date, slot: 'Lunch', time: i.time, title: i.title, words: `With ${i.from}`, vis: 'family', fam: myFam(), by: S.me }); toast(`Answered: ${d.v}`); },
   letIn: (d) => open('letIn', { who: d.who, step: '' }), letInYes: () => { S.sheet.o.step = 'yes'; }, letInNo: () => { S.sheet.o.step = 'call'; }, letInDone: () => { close(); toast('Let back in'); },
-  settingsTile: (d) => { const m = { profile: () => toast('Name and display name'), phones: () => toast(isKid() ? 'Change your PIN' : 'This phone and Mike’s tablet. Add a phone shows a code.'), recovery: () => toast('Print a new recovery sheet'), family: () => S.stack.push({ r: 'family' }), group: () => S.stack.push({ r: 'group' }), site: () => S.stack.push({ r: 'site' }), walletSet: () => open('walletSettings'), friends: () => S.stack.push({ r: 'friends' }), listing: () => S.stack.push({ r: 'listing' }), linked: () => toast('Link Lifehack: shows a code on the other app'), alerts: () => open('alerts'), signout: () => toast('Signed out') }; m[d.k](); },
+  settingsTile: (d) => { const m = { profile: () => toast('Name and display name'), phones: () => toast(isKid() ? 'Change your PIN' : 'This phone and Mike’s tablet. Add a phone shows a code.'), recovery: () => toast('Print a new recovery sheet'), family: () => S.stack.push({ r: 'family' }), group: () => S.stack.push({ r: 'group' }), site: () => S.stack.push({ r: 'site' }), past: () => S.stack.push({ r: 'past' }), walletSet: () => open('walletSettings'), friends: () => S.stack.push({ r: 'friends' }), listing: () => S.stack.push({ r: 'listing' }), linked: () => toast('Link Lifehack: shows a code on the other app'), alerts: () => open('alerts'), signout: () => toast('Signed out') }; m[d.k](); },
   su: (d) => { S.signup = Number(d.n); }, suDone: () => { S.page = 'app'; S.signup = 0; S.tab = 'home'; S.stack = []; },
   rateTab: (d) => { S.rate.tab = d.t; }, ratePick: (d) => { Object.assign(S.rate, { step: 'place', place: d.id, stars: 0, tips: [], kids: '', again: '' }); },
   rateBack: () => { S.rate.step = 'list'; }, rateAnother: () => { S.rate.step = 'list'; }, rateSuggest: () => { S.rate.step = 'suggest'; }, rateSuggestSent: () => { S.rate.step = 'list'; toast('Sent for review'); },
@@ -926,8 +994,9 @@ root.addEventListener('click', (e) => {
   if (fn) { fn(el.dataset); render(); }
 });
 root.addEventListener('change', (e) => {
+  if (e.target.hasAttribute('data-coordsite')) { S.coordSite = e.target.value; render(); return; }
   const k = e.target.dataset.demo;
-  if (k === 'page') { S.page = e.target.value; S.sheet = null; }
+  if (k === 'page') { S.page = e.target.value; S.sheet = null; S.admin = S.page === 'admin' ? 'sites' : 'queue'; }
   if (k === 'me') { S.me = e.target.value; S.stack = []; S.sheet = null; S.tab = isKid() ? 'ktoday' : 'home'; }
   render();
 });

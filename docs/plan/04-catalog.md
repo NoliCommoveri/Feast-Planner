@@ -10,18 +10,24 @@ Public, plain, read by everyone, cached on phones for offline. One set per Feast
 | What | Where it comes from | How it gets in |
 |---|---|---|
 | Holy-day dates and Feast days | The holy-day table in `core/holydays.js` (already in Lifehack) | Copied in |
-| Church activities (Family Day, teen dance, seniors' lunch…) | Each site's posted activity schedule | The same admin page as the sites; site helpers keep their own site's list |
+| Church activities (Family Day, teen dance, seniors' lunch…) | Each site's posted activity schedule | The same admin page as the sites; site coordinators keep their own site's list |
 | Feast sites: city, hall, address, service times | COGWA's Feast pages, each year | **Admin page**: Jen pastes the page or list; Claude Haiku reads it into rows; Jen checks each one and taps **Publish**. A scheduled Haiku web search (Lifehack's H3 idea) can find new posts by itself and put them in Jen's queue, never live without her OK. |
-| Speaker schedules | Each site's posted schedule | The same admin page, plus a **site helper** role: a trusted person at each site Jen names, who can paste or fix that site's schedule from their phone. Speaker names matched to COGWA's minister list (the same list Lifehack's Bible study uses). |
+| Speaker schedules | Each site's posted schedule | The same admin page, plus a **site coordinator** role (below). Speaker names matched to COGWA's minister list (the same list Lifehack's Bible study uses). |
 | Hotels | Each site's housing list (group rates, booking links, cut-off dates) | Admin page, as above |
 | Restaurants and activities | **OpenStreetMap** (free; no key) within a set distance of the hall, refreshed weekly | The Worker pulls them by itself; Haiku adds a short clean-food note and a category only when the menu is public. OpenStreetMap often has no photo and spotty hours in small towns, so many Explore cards show the tinted icon square, not a photo. |
-| Reviews and tips | People using the app | **Suggest a place** and a 1 to 5 star "what we thought" from anyone signed in; shown as "4.6★ from 23 Feast families" once 3 or more rate it. Jen (or the site helper) can hide one. |
+| Reviews and tips | People using the app | **Suggest a place** and a 1 to 5 star "what we thought" from anyone signed in; shown as "4.6★ from 23 Feast families" once 3 or more rate it. Jen (or the site coordinator) can hide one. |
 
 **The map on Explore** uses a free map provider that allows apps (such as OpenFreeMap), not OpenStreetMap's own map servers, whose rules don't allow an app's heavy use. Its count goes on `/ops` against its limit. Picked in session 5.
 
-**To check in session 3:** whether COGWA's Feast housing lists and speaker schedules are public. If any are only on the member pages, they come from the site helper typing them in, never copied.
+**To check in session 3:** whether COGWA's Feast housing lists and speaker schedules are public. If any are only on the member pages, they come from the site coordinator typing them in, never copied.
 
 **Not copied:** anything behind a members-only sign-in (COGWA's member pages), Google or Yelp reviews (their terms forbid it, and Google's place data costs money). Every catalog entry links back to where it came from.
 
 
 **Other church groups' sites** (UCG, LCG and others keep the Feast too): the catalog has an `org` field from day one so they can be added later without changes. COGWA only to start (Jen, Dec 4).
+
+**Site coordinators (Jen, Dec 4).** Jen can't keep every Feast site current herself, especially sites she isn't attending, so she names a **site coordinator** for a site: a trusted person with a Feast Planner account. Several per site are allowed, and one person can coordinate more than one site.
+- Jen names one on the admin page: **Sites** → a site → **Name a site coordinator** shows a one-time code (7 days) to send them; they type it in while signed in. Jen can remove a coordinator there too.
+- **Sites** lists every site with its coordinators and when it was last updated; a site with no coordinator shows **Name one**.
+- A coordinator sees the same admin page, limited to their sites: **Catalog** (paste the site page, speaker schedule or housing list, check and **Publish**; fix a service or speaker; church activities, hotels and places), **Held** (OK or hide typed notes), **Reports** (hide or keep reported open activities and board posts), **QR cards**, and the church activity counts.
+- They can't name other coordinators, see other sites, or reach `/ops`. Everything they publish shows who published it, and Jen can undo it.

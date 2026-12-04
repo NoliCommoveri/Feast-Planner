@@ -7,6 +7,7 @@
 | A kid's wallet | That kid and the family's full-access adults (not brothers and sisters, not limited-access adults, not the rest of the group) | Yes, the kid's own wallet key |
 | A kid's own plans and asks | The kid and the family's full-access adults (asks); the whole family (their plans) | Yes, the family key |
 | Family plans, members, stays, saved places | Your family's members | Yes, the family key |
+| Went, Watched online or Missed for services; Went or Didn't go for plans; Past Feasts | Your family (a kid's own marks: the kid and the full-access adults) | Yes, the family key |
 | Group plans, the group's shared stay and its payments, shared costs and paybacks between the group's families | Everyone in the group | Yes, the group key |
 | An invited plan | Everyone invited | Yes, that plan's own key |
 | Your email | The server, to send sign-in links | Kept for sign-in only; never shown to anyone |

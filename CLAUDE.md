@@ -1,6 +1,6 @@
 # Feast Planner: rules for Claude
 
-**Who's who.** **Jen** owns, builds and runs Feast Planner. She's the only one who merges, and the only admin until she names site helpers. **Families** use it: parents, kids and friends in other families who keep the Feast. **Mom** is one of them. She also uses Lifehack (`NoliCommoveri/Lifehack`), Jen's app for her, and the two apps share Feast information so nobody types anything twice (`docs/plan/12-lifehack-link.md`).
+**Who's who.** **Jen** owns, builds and runs Feast Planner. She's the only one who merges, and the only admin until she names site coordinators. **Families** use it: parents, kids and friends in other families who keep the Feast. **Mom** is one of them. She also uses Lifehack (`NoliCommoveri/Lifehack`), Jen's app for her, and the two apps share Feast information so nobody types anything twice (`docs/plan/12-lifehack-link.md`).
 
 **Start every session with `docs/START.md`.** It says what to read and where everything goes. The plan is split by topic in `docs/plan/` (one short file each, plus `decisions.md` for Jen's answers); the order of work is in `docs/sessions/` (one file per session, with pointers to the plan files it needs); what each session did is in `docs/log/`; the look is in `docs/design/`. Read only what the session's file points to: Jen's apps grow past their first plans, and orienting must stay cheap.
 
@@ -28,7 +28,7 @@ The exceptions Jen already made (`docs/plan/03-kids.md`): a kid's calendar lock 
 ## 1c. Privacy and the catalog.
 
 - The server never sees anyone's plans, money, notes, names or kids in the clear: personal, family, kid-wallet and invited-plan records are encrypted on the phone (`docs/plan/10-privacy.md`, `docs/plan/01-sign-in.md`). Only the public catalog and public ratings are plain.
-- Nothing is published to the catalog without Jen's or a site helper's OK. Open activities and board posts are not the catalog: they show right away, with **Report** on each and **Hide** for Jen or the site helper (Jen, Dec 4). Typed words from the public rating page wait for an OK too; stars and tapped choices count right away.
+- Nothing is published to the catalog without Jen's or a site coordinator's OK. Open activities and board posts are not the catalog: they show right away, with **Report** on each and **Hide** for Jen or the site coordinator (Jen, Dec 4). Typed words from the public rating page wait for an OK too; stars and tapped choices count right away.
 - Never copy anything from behind a sign-in (COGWA's member pages), never copy Google or Yelp reviews, and link every catalog entry to its source.
 - The public rating page keeps no name, email, phone or location: only a one-way hash of the address with a salt that changes daily.
 
