@@ -1,10 +1,12 @@
 # Review 02: Catalog, sites and site coordinators
 
-**Status:** in progress. Prototype only (decision 46): nothing is built in the app.
+**Status:** next. Prototype only (decision 46): nothing is built in the app.
 
 **The feature:** Pick a Feast site; its days, hall, services and speakers; hotels, places and things to do; save, suggest and rate; the group's shared stay; the admin page with Jen's Sites tab and naming a site coordinator; **Open COGWA Events** and the links to COGWA's registration, payment and hotel pages (decision 48); the site's **Facebook group** link (decision 50).
 
 **Views to show:** a family member, a site coordinator (their admin page, their sites only), Jen (the full admin page).
+
+**Start with (left from Dec 4):** build the decided links (decisions 48, 50): **Open COGWA Events** and **Facebook group** on the Feast site page, **Open COGWA Events** on services and church activities, **From COGWA** links (registration, hotel, payment, parking), and **Site links** on the admin page's Catalog tab. Then ask Jen: should Settings show an **Admin** tile for her and site coordinators (today the admin page is reached only from the prototype's top menu)? Then: who picks the Feast site, per family (recommended), per person or per group?
 
 **Read for this review** (nothing else unless one of these points to it):
 - `docs/plan/04-catalog.md`
