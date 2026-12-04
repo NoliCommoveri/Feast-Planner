@@ -1,10 +1,37 @@
 # Sessions
 
-One session is one pull request: prototype first, then the app. Each file says what people can do after it, which plan files to read, and what Jen does. Mark the status here and in the file when a session starts and when it merges.
+**Prototype first, then the app (Jen, Dec 4, decision 46).** The work runs in two phases:
+
+1. **Prototype reviews (R01 to R11).** One feature at a time: Claude walks Jen through that feature's plan file, asks her questions one at a time, and builds or changes the feature **in the prototype only**, seen from every view it touches (a family member, an organizer, a kid, a site coordinator, Jen). Each review ends with the prototype rebuilt and republished on claude.ai and Jen's OK. Nothing is built in the app during this phase.
+2. **The app (S01 to S12).** Starts only when every review is done. Each build session makes its screens match the prototype exactly, in wording and styling (CLAUDE.md rule 3), and uses the prototype as the finished design, not as a draft.
+
+**One release (decision 47).** Families get everything at once: sign-up stays closed to everyone but Jen until every build session is done and she turns on **Open sign-up to everyone** on `/ops`, before the 2027 Feast (Oct 16). No feature waits for "after the Feast".
+
+A session is one pull request. Each file says what it delivers, which plan files to read, and what Jen does. Mark the status here and in the file when a session starts and when it merges.
+
+## Phase 1: prototype reviews
+
+| Review | Feature | Views to show | Status |
+|---|---|---|---|
+| [R01](R01-families-and-groups.md) | Families and groups | a family member, an organizer, a limited-access adult | next |
+| [R02](R02-catalog-and-site-coordinators.md) | Catalog, sites and site coordinators | a family member, a site coordinator, Jen | planned |
+| [R03](R03-social.md) | Friends, the directory, invitations, the site's board | a family member, another family, an organizer, Jen or a coordinator (Hide) | planned |
+| [R04](R04-the-planner.md) | The planner and who's going on a plan | a family member, an organizer, a kid | planned |
+| [R05](R05-activities.md) | Church activities and open activities | a family member, the host family, an organizer | planned |
+| [R06](R06-kids.md) | Kids | a kid, a parent, a limited-access adult | planned |
+| [R07](R07-wallet-and-costs.md) | Second tithe wallet and shared costs | a family member, an organizer, a kid | planned |
+| [R08](R08-sign-in-and-phones.md) | Sign up, phones, recovery, Let them in | someone new, a family member | planned |
+| [R09](R09-rating-page.md) | The public rating page | anyone with the link, Jen or a coordinator | planned |
+| [R10](R10-phone-alerts-history.md) | On your phone: no signal, alerts, printing, Past Feasts | a family member | planned |
+| [R11](R11-lifehack-link.md) | The Lifehack link (the Feast Planner side) | a family member | planned |
+
+## Phase 2: the app
+
+Starts when R01 to R11 are done. Same order as before; each session matches its prototype screens exactly.
 
 | Session | Name | Status | What people can do after it |
 |---|---|---|---|
-| [S00](S00-foundations.md) | Foundations | pull request open | Open feast.immotus.app and click through the prototype: every planned screen, with Before / During the Feast and whose-phone switches. |
+| [S00](S00-foundations.md) | Foundations | merged | Open feast.immotus.app and click through the prototype: every planned screen, with Before / During the Feast and whose-phone switches. |
 | [S01](S01-sign-up.md) | Sign up | planned | Sign up with an email link or a 6-digit code, unlock with a fingerprint or PIN, print a recovery sheet, add a second phone. |
 | [S02](S02-families-and-groups.md) | Families and groups | planned | Start or join a family; add kids and people without accounts; full and limited access; leave or remove; start or join a group; organizers; the housing setting; let a family member back in. |
 | [S03](S03-catalog-sites-and-services.md) | Catalog: sites and services | planned | Pick a Feast site and see its days, hall, service times and speakers; church activities listed. |
@@ -22,6 +49,5 @@ One session is one pull request: prototype first, then the app. Each file says w
 | [S11b](S11b-alerts-on-your-lock-screen.md) | Alerts on your lock screen | planned | Get I'm running late and Change of plans on your lock screen, even with the app closed. |
 | [S12](S12-the-sites-board.md) | The site's board | planned | Read and post on your Feast site's board by topic, reply, report a post. |
 
-**Ready for the 2027 Feast (Oct 16; Jen, Dec 4).** S00 to S06, S04b, S05b and S11 are the must-haves, finished by **August 2027** so families can install it and plan before they travel. S11 (working with no signal) is on that list because signal at halls and hotels is often poor. S07, S07b, S08, S09, S10, S11b and S12 come next; if time runs short they follow after the Feast. The order stays; if the earlier sessions run late, S11 moves up ahead of S07.
 
 S09 and S10 change Lifehack, so they follow Lifehack's CLAUDE.md (prototype and app together, side-by-side check when Jen asks), in a Lifehack session.

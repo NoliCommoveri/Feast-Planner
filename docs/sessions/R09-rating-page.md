@@ -1,0 +1,20 @@
+# Review 09: The public rating page
+
+**Status:** planned. Prototype only (decision 46): nothing is built in the app.
+
+**The feature:** Rating places from a link or QR card with no app; how ratings show in Feast Planner; typed words waiting for an OK.
+
+**Views to show:** anyone with the link (no account), a family member seeing the ratings, Jen or a site coordinator approving words.
+
+**Read for this review** (nothing else unless one of these points to it):
+- `docs/plan/09-rating-page.md`
+- `docs/plan/decisions.md`, searching for the words above, not reading it all
+- `docs/design/README.md`
+
+**How it runs:**
+1. Open the prototype and click through this feature from each view above. Note what the plan says that the prototype doesn't show yet, and anything that breaks CLAUDE.md rule 4.
+2. Ask Jen one question at a time, each with a recommended answer (CLAUDE.md rule 5). Write each answer into `decisions.md` and the plan file.
+3. Build each answer into the prototype: every screen, button, word, empty state and toast, for every view above. Keep everything else the prototype already shows.
+4. Rebuild, click through in a browser at phone width, and republish "Feast Planner Prototype" on claude.ai.
+
+**Done when:** Jen OKs the feature in the prototype and asks for the pull request (CLAUDE.md rule 3), and `docs/log/R09.md` is written.

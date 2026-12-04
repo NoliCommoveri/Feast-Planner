@@ -1,6 +1,6 @@
 # Session 0: Foundations
 
-**Status:** pull request open, waiting for Jen to merge. Branch `ccr-8f7c52a8-7mwyld`.
+**Status:** merged. Branch `ccr-8f7c52a8-7mwyld`.
 
 **What people can do after it:** Open feast.immotus.app and click through the prototype: every planned screen, with Before / During the Feast and whose-phone switches.
 

@@ -1,6 +1,6 @@
 # Session 1: Sign up
 
-**Status:** planned. Branch and pull request: filled in when the session runs.
+**Status:** planned, after the prototype reviews (decision 46). Branch and pull request: filled in when the session runs.
 
 **What people can do after it:** Sign up with an email link or a 6-digit code, unlock with a fingerprint or PIN, print a recovery sheet, add a second phone.
 
