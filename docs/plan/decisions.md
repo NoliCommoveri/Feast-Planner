@@ -1,0 +1,40 @@
+# Jen's decisions
+
+Every answer Jen has given, numbered, newest at the bottom. All from Dec 4, 2026 so far. When an answer replaces an earlier one, the new one says so; the plan files hold only the current answer.
+
+1. **Name and address:** Feast Planner, at feast.immotus.app.
+2. **Who can sign up:** invite-only at first; a switch on `/ops` opens it later.
+3. **Church groups:** COGWA's sites only to start; others can be added later.
+4. **Sign-in:** email link or 6-digit code, sent with Resend's free tier (Jen makes the account and adds its key in the Cloudflare dashboard, click path in the new repo's README at session 1).
+5. **The catalog:** Jen runs the admin page and can name site helpers who keep their own site's schedule and hotels up to date.
+6. **Mom's app:** waits for Feast Planner's catalog rather than building Find places with AI and H3 itself.
+7. **Mom:** uses both apps.
+8. **Mom's money:** an **I track my tithes elsewhere** option for anyone, which Mom uses; her own app keeps her second tithe.
+9. **Ratings:** from all families (once 3 or more rate a place), plus your own family's.
+10. **Kids' ages:** a birth date, optional; kid or adult picked by hand without one.
+11. **Kids' phones:** any age; a parent decides.
+12. **Kids inviting other families:** a kid with editing on can, but a parent OKs it first.
+13. **Brothers and sisters:** can't see each other's wallets; only parents can.
+14. **Public ratings:** one number counting app families and public raters together, with the split a tap away.
+15. **Typed notes and tips on the public page:** shown only after Jen or a site helper OKs them.
+16. **Places not on the list:** the public can suggest them, held for an OK.
+17. **When the page is open:** year-round; older ratings count less.
+18. **Colors:** navy and gold, the top row of `docs/design/mockup-blue-and-red.png` (`docs/design/README.md`).
+19. **Installable app (PWA):** at the end, in session 11. Until then it's a web page in the browser.
+20. **Kids on the server:** a kid with a phone gets a kid account (no email), with their own plans kept apart from the family's, so the server checks the calendar lock on every save (file 01).
+21. **Public ratings:** one per place per phone; the scrambled address only spots floods, since families at the hall share Wi-Fi (file 09).
+22. **PIN:** the PIN-locked key stays on that phone, never on the server (file 01).
+23. **Full and limited access:** a family's adults have full access (the parents, several allowed) or limited access (no kids' Feast money, no family codes or removing people). Replaces "every adult the same" (Jen, Dec 4; file 02).
+24. **Ready for the Feast:** sessions 0 to 6, 5b and 11 by August 2027; the rest after if needed (docs/sessions).
+25. **Smaller fixes:** a weekly GitHub Action warns when the copied Lifehack rules drift; a free map provider for Explore with its count on `/ops`; Explore shows an icon square when a place has no photo; the server's friend list is named in file 10
+26. **Let them in:** the phone asks "Is Sam with you?"; if not, call or text Sam first and compare the 6 digits (file 01).
+27. **Church activities:** each family marks Going or Not going for each person; every family sees the count with kids by age band, never names (file 06).
+28. **Open activities:** a family can post an activity for everyone at their site; others join with one tap and see the host and the count (file 06).
+29. **Directory:** completely optional, every detail its own switch, adults only, kids never with contact details (file 07). Ideas from the MCCE co-op app's directory.
+30. **Friends and the board:** friends are family to family, added by code, QR, directory or link, with Accept or Not now; a board per Feast site for adults, by topic, with Report and Hide and no private messages (file 07). Ideas from the MCCE co-op app's RSVP counts, suggested events and channels.
+31. **How the app reads and works** (CLAUDE.md section 4): an average 11-year-old can use it; little to no automatic behavior that depends on marking something the right way; settings on one Settings page of tiles, with links to them from where people work; no explanatory copy on the page, help behind a small ⓘ; plain business-style wording that never talks down.
+32. **Open activities and board posts:** show right away, with **Report** on each and **Hide** for Jen or the site helper. The OK rule stays for the catalog and the public rating page's notes (CLAUDE.md 1c).
+33. **Prototype views:** a switch for **Before the Feast** / **During the Feast**, and one for whose phone it is: the group's organizer (a parent), a family's limited-access adult, a grown son in his own family, and a kid (Jen, Dec 4).
+34. **Families and groups:** a family is the parents and their kids who aren't grown; a grown son or daughter is their own family. A **group** is the families traveling together, with one shared calendar (**Our group**), paybacks between families, and invitations from anyone in it (file 02).
+35. **Words:** **Organizer** is the group's role. A family's adults have **Full access** or **Limited access** (Jen, Dec 4).
+36. **Housing is a group setting:** the organizer picks **We stay together** (one shared stay with payment due dates everyone sees) or **Each family books its own** (Jen, Dec 4).

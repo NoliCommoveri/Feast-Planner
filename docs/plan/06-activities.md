@@ -1,0 +1,16 @@
+# Church activities and open activities
+
+**Church activities: who's going (Jen, Dec 4).** The church runs activities at each Feast site (Family Day, the teen dance, the young adults' outing, the seniors' lunch, the kids' choir). They're in the catalog with the services, posted from the site's schedule on the admin page like everything else (file 04).
+- On each one, a family marks **Going** or **Not going** for each person: a tick list of the family's members with **Everyone** at the top, one save. Changeable up to the start. It goes on the family's calendar by itself.
+- **Every family sees the count**, never the names: "42 going: 30 adults, 12 kids (3 under 3, 4 ages 3 to 5, 3 ages 6 to 12, 2 teens 13 to 17)". A kid's age band comes from their birth date on the activity's day; a kid with no birth date counts as "kid, age not given".
+- Jen and that site's helpers see the same counts (whoever runs the activity at the church needs a number for chairs and food), and nobody sees names.
+- A kid with **Can change the family's plans** off taps **I want to go**, and it goes to a parent as an **Ask to add**, as any plan does.
+
+**Open activities: a family invites everyone (Jen, Dec 4).** Any adult in a family can post an activity open to every Feast Planner family at their site: "Beach volleyball, Tuesday 3 PM, south pier, bring a towel".
+- What, day, time, where (a catalog place or their own words), who it's for (everyone, kids, teens, adults, a set of ages), about how much each (adult and kid), an optional limit ("room for 30"), and a short note.
+- It shows on that site's **Open activities** list (on Home and Explore) with its **host** ("The Carsons") and the same count as church activities.
+- **Join** is one tap: it picks everyone in the family, with a tick list to change who. It goes on the family's calendar by itself. **Can't go anymore** takes it off.
+- The host sees which families joined and how many of each ("The Lees: 2 adults, 3 kids"), since joining shows your family's name to the host; the **ⓘ** on **Join** says so. Other families see only the count.
+- The host can change or cancel it; families who joined see "Cancelled by The Carsons" on their calendar.
+- Kids don't post open activities. A kid with editing off asks to join, as with any plan.
+- Only signed-in families at that Feast site see them, never the public rating page. Anyone can tap **Report**; Jen or the site helper can hide one.

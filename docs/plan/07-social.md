@@ -1,0 +1,25 @@
+# Directory, friends and the board
+
+**The directory (completely optional; Jen, Dec 4).** A list of families who chose to be in it, so you can find the people you met at the hall.
+- Off for everyone until a parent turns on **List our family in the directory**; each adult turns their own name, phone and email on or off. Each thing has its own switch: the family's name, which adults' names, their home congregation or town, this year's Feast site, a phone number, an email, a link (a family business, a page), and a picture. Turning on the phone number doesn't share the email.
+- **Kids are never listed by default.** An adult can add a kid's first name under the family, nothing more: no picture, phone or contact for a kid.
+- **Adults read it, and only adults.** The kids' version has no directory.
+- Search by name, congregation, town or Feast site. From an entry: **Add friend**.
+- A family owns its entry: only its adults change it, and turning a switch off removes that detail at once. Leaving Feast Planner removes the entry.
+- Being listed is not agreeing to get email from the app. The app sends no email except sign-in.
+
+**Friends (Jen, Dec 4).** Friends are **family to family**: once the Lees and the Carsons are friends, every adult in both families can invite the other family and see them in **Friends going**.
+- **Add a friend** three ways: show your **friend code** or QR on your phone and they scan or type it (in person at the hall); tap **Add friend** on their directory entry; or send a friend link in a text.
+- The other family gets "The Carsons want to be friends" with **Accept** or **Not now**. Any adult in that family can answer. **Not now** says nothing to the asker; it just stays waiting for them.
+- **Remove friend** from the family page, at any time, by any adult; the other family isn't told. Removing a friend takes them off future invitations, not plans they already joined.
+- A kid can tap **Add friend** on a friend's family; it goes to a parent first, as their invitations do.
+
+**The site's board (Jen, Dec 4).** A message board for each Feast site, for adults, with a few topics: **Rides and carpools**, **Kids and teens**, **Lost and found**, **Food and places**, **Rooms and housing**, **General**. A new site starts with these; Jen or a site helper can add or archive one.
+- A post has a title and words; replies sit under it. No pictures at first (nothing to check for pictures, as in MCCE's channels). Links are fine for adults.
+- **Adults only.** No board for kids and no messages to or from kids: kids at the Feast have the hall and their parents (MCCE's lesson: a kids' board needs someone reading every message).
+- **No private messages.** To reach someone directly, use their directory phone or email, or a plan's note.
+- Your name and family name show on everything you post. **Report** on every post and reply; Jen or the site helper can hide one, and it stays hidden. You can change your post for 10 minutes, then it stands; you can always delete your own.
+- A short set of house rules, written by Jen on the admin page, behind the board's **ⓘ**. The first post asks for a one-tap **I agree** to them.
+- Phone numbers and addresses in a post are held for the poster to confirm ("This shows your phone number to everyone at the site. Post it?").
+- Updates when you open it or pull down, not live, to stay within the free allowance.
+- The board is plain on the server like the catalog (everyone at the site reads it), so the board's **ⓘ** says so: "Visible to all Feast Planner users at Pigeon Forge."
