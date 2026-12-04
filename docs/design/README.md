@@ -49,7 +49,7 @@ Built in session 0: `public/prototype/`, online at `/prototype/` and on claude.a
 ## Moving pieces (Jen, Dec 4)
 
 **Flip cards** (decision 80): tap to turn, tap again to turn back. Used for each place in Explore's lists: the front reads like a row (picture square, name, the place line, heart) with a small navy turn icon in the top-right corner; the back holds the clean-food tip (or price or cost), **Directions** and **Details**, at about the same height as the front.
-- The turn icon is the cue; no "Tap to see more".
+- The turn icon is the cue; no "Tap to see more". Turns on a tap or click only, never on mouse hover (decision 81).
 - Buttons on a card (heart, Directions, Details) do their own thing and never turn it.
 - Both faces share one grid cell, so turning never changes the card's height, scrolls the page, moves focus or redraws anything else (CLAUDE.md 4.6).
 - Reduce motion: the card switches sides with no animation.
