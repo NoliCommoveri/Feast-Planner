@@ -2,7 +2,7 @@
 
 Jen's ask (Dec 4): "A whole standalone feast planner app that families could use to function like a shared calendar app but preloaded with feast info. The feast page we built is like a starting point. But this would be multi user. It would allow individuals to track their second tithe wallets, join a family for shared scheduling, and invite friends in other families to join them for activities. We would preload it with speaking schedules, housing, restaurant, and activities from various sites. No cost, encrypted data, easy magic link or 'input this code' for signups and family joins. Write me up a plan document to take to another repo. And plan to let us easily integrate into mom's app for relevant info so she doesn't have to type twice."
 
-**Status: plan only. Nothing is built. Jen answered all 18 questions on Dec 4 (part 11). It came from Lifehack's `docs/FEAST-APP-PLAN.md` and lives here now; this copy is the one kept up to date. The visual direction is in `docs/design/` (Dec 4).** The app is **Feast Planner** at **feast.immotus.app**. It's **invite-only at first**: Jen starts the first families, then anyone with a family code or an invitation joins; one switch on `/ops` opens sign-up to everyone later.
+**Status: plan only. Nothing is built. Jen answered all 19 questions on Dec 4 (part 11). It came from Lifehack's `docs/FEAST-APP-PLAN.md` and lives here now; this copy is the one kept up to date. The visual direction is in `docs/design/` (Dec 4).** The app is **Feast Planner** at **feast.immotus.app**. It's **invite-only at first**: Jen starts the first families, then anyone with a family code or an invitation joins; one switch on `/ops` opens sign-up to everyone later.
 
 How to read it: parts 1 to 3 say what people can do; parts 4 to 7 say how it's built; part 8 is how it joins up with Mom's app; parts 9 and 10 are the order of sessions; part 11 is Jen's answers.
 
@@ -53,7 +53,7 @@ How to read it: parts 1 to 3 say what people can do; parts 4 to 7 say how it's b
 - It never polices anyone: going over says so and saves anyway (Lifehack's rule).
 - **I track my tithes elsewhere** (Jen, Dec 4): anyone can turn this on in Settings. The wallet, its tile and Log Feast expense go away for them; shared costs still work (what others owe them, what they owe). Mom uses it, because her own app keeps her second tithe; with her apps linked (part 8), a shared cost from Feast Planner shows up in her own app, where one tap logs it as a second tithe expense.
 
-**Works with no signal.** The whole app is kept on the phone, as Lifehack is. Changes sync when signal comes back.
+**Works with no signal, and on the home screen (the last session, Jen, Dec 4).** Until then it's a web page opened in the phone's browser. In the last session it becomes an installable app (a PWA): **Add to home screen**, its own icon, opens with no signal, and changes made with no signal sync when it comes back, as Lifehack does.
 
 **Kids' version (Jen, Dec 4).** A kid in a family can have their own simpler Feast Planner on their own phone or tablet, run by their parents:
 - **Getting in:** a parent taps **Set up Emma's phone** on the kid's name in the family. The kid's phone shows a code; the parent types it (or scans it), both see the same 6 digits, and the parent taps **Yes**. No email, no password, nothing the kid types but a 4-digit PIN (or the phone's fingerprint).
@@ -104,7 +104,7 @@ Everything Jen already knows how to run, so there's nothing new to learn:
 
 - **One Cloudflare Worker** serves the app and the API from one address (`feast.immotus.app`). Deploys happen when Jen merges a pull request on GitHub.
 - **D1** database for accounts, families, encrypted records and the catalog. **R2** for receipt photos (encrypted) and catalog pictures.
-- **No build step** app: plain HTML, CSS and JavaScript modules, a service worker for offline, installable to the home screen.
+- **No build step** app: plain HTML, CSS and JavaScript modules. Records are kept on the phone (encrypted, in the browser's storage) from the start so syncing works the same all along; the service worker, the install and offline opening come in the last session (Jen, Dec 4: "We are gonna PWA at the end").
 - **Migrations apply themselves** (Lifehack's `worker/src/gate.js` pattern, copied over), and **`/ops`** with the `OPS_TOKEN` secret shows migrations, health and counts.
 - **A clickable prototype first**, in the new repo's `public/prototype/`, published on claude.ai, as Lifehack does it.
 - **Jen never runs a command** (part 10 carries the new repo's CLAUDE.md).
@@ -308,7 +308,7 @@ If it grows past this during the Feast, Cloudflare's paid Workers plan is $5 a m
 | **8. Shared costs** | Split a cost across families, track paybacks, I'll cover it, gifts | Copied Lifehack rules, cross-family shares |
 | **9. Lifehack reads the catalog** (Lifehack repo; replaces its own Find places with AI and H3) | In Mom's app: pick her site, add places and hotels from the Feast list, speakers filled in | CORS, catalog API, Lifehack prototype first |
 | **10. Lifehack link** (both repos) | In Mom's app: her family's plans and invitations show up; what she adds shows in Feast Planner | fpclient, fpId, two-way merge |
-| **11. Polish** | Offline everywhere, print the whole trip, the journal | Service worker, print pages |
+| **11. The app on your phone, and polish** (Jen, Dec 4: PWA at the end) | Add Feast Planner to the home screen with its own icon, open it and use it with no signal, print the whole trip, the journal | Service worker, web app manifest and icons, offline queue, the forced update (as Lifehack's), print pages |
 
 Sessions 9 and 10 change Lifehack, so they follow Lifehack's CLAUDE.md (prototype and app together, side-by-side check when Jen asks).
 
@@ -343,3 +343,4 @@ Sessions 9 and 10 change Lifehack, so they follow Lifehack's CLAUDE.md (prototyp
 16. **Places not on the list:** the public can suggest them, held for an OK.
 17. **When the page is open:** year-round; older ratings count less.
 18. **Colors:** navy and gold, the top row of `docs/design/mockup-blue-and-red.png` (`docs/design/README.md`).
+19. **Installable app (PWA):** at the end, in session 11. Until then it's a web page in the browser.

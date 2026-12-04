@@ -14,7 +14,7 @@ Nothing yet: this repo holds the plan and the visual direction (Dec 4).
 
 ## Still to come
 
-The sessions in `docs/PLAN.md` part 10, in order: 0 foundations and the prototype, 1 sign up, 2 families, 3 Feast sites and services, 4 the family planner, 5 places, hotels and activities, 5b the public rating page, 6 the second tithe wallet, 7 friends and invitations, 7b kids, 8 shared costs, 9 and 10 joining up with Lifehack, 11 polish.
+The sessions in `docs/PLAN.md` part 10, in order: 0 foundations and the prototype, 1 sign up, 2 families, 3 Feast sites and services, 4 the family planner, 5 places, hotels and activities, 5b the public rating page, 6 the second tithe wallet, 7 friends and invitations, 7b kids, 8 shared costs, 9 and 10 joining up with Lifehack, 11 the installable app (home screen and offline) and polish.
 
 ## Settings Jen makes
 
