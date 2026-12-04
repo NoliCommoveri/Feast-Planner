@@ -1,0 +1,62 @@
+# Feast Planner: rules for Claude
+
+**Who's who.** **Jen** owns, builds and runs Feast Planner. She's the only one who merges, and the only admin until she names site helpers. **Families** use it: parents, kids and friends in other families who keep the Feast. **Mom** is one of them. She also uses Lifehack (`NoliCommoveri/Lifehack`), Jen's app for her, and the two apps share Feast information so nobody types anything twice (`docs/PLAN.md` part 8).
+
+**The plan is `docs/PLAN.md`.** It has what people can do, how it's built, the order of sessions (part 10) and Jen's answers (part 11). The visual direction is in `docs/design/`. Read both before any session.
+
+The app is **Feast Planner** at **feast.immotus.app**. Words in the app say "you" and "your family", never "her".
+
+## 1. Jen has no command line. Nothing may require one.
+
+Jen has no terminal, CLI or Node install. Nothing in building, deploying or running Feast Planner may require Jen to run a command. That covers `npm`, `npx`, `wrangler`, `git`, `node`, `curl` and any shell.
+
+- **Everything Jen does is a tap or a click** on a phone or in a web browser: the Cloudflare dashboard, GitHub's website, the Feast Planner app and its admin page, or a message to Claude.
+- **Claude runs commands, Jen doesn't.** Tests, builds, the local dev server and scripts run in Claude's own sessions or in GitHub Actions. Never end a step with "run this command".
+- **Deploys happen by merging on GitHub.** Cloudflare builds the Worker from the repo on every push to `main`. Jen merges pull requests on github.com.
+- **Database changes apply themselves** (Lifehack's `worker/src/gate.js` pattern, copied in at session 0). The first request after a deploy applies any pending migration, all or nothing. The API answers 503 `maintenance` only while that runs or if it fails, and the app treats that as offline. A drifted migration is never touched automatically. Never ask Jen to paste SQL. Add a new numbered file in `worker/src/migrations/` plus a line in its `index.js`, and never edit a shipped one.
+- **`/ops` is the fallback**: a page on the Worker, signed in with the `OPS_TOKEN` secret, with no scripts. It shows each migration as applied, pending, drifted or orphaned. A pending one there means applying it failed, and **Apply pending** re-runs it and shows the error.
+- **Health is on `/ops` too.** It shows counts, times and each free allowance against its limit (amber at 70%), never anyone's records, names, emails, device names or keys. New things worth watching go there, not in a log Jen would need a terminal to read. The switch that opens sign-up to everyone lives there too.
+- **Cloudflare and other settings Jen must make** (creating the database, adding a secret like the Resend key, turning on Turnstile) are written as dashboard click paths, with the exact names of menus and buttons, in the README. If Jen needs to send Claude a value (like a database ID), say exactly where on the page to find it. Claude then puts it in `wrangler.jsonc` and pushes.
+- **Before writing any instructions for Jen, check them for commands.** If a step seems to need one, find the dashboard or GitHub way, or have the Worker or a GitHub Action do it.
+
+## 1b. Never gate anything on one person's phone.
+
+Nothing may work only on one phone or one kind of person's phone unless Jen explicitly says so: no feature, check, screen or button. A parent can do anything for a kid from any of their phones; any family member's phone can let a family member back in. If you think something should be limited to one phone or one role, propose it to Jen with the reason and wait for her OK; don't build it first.
+
+The exceptions Jen already made (`docs/PLAN.md`): a kid's calendar lock and their invitations to other families need a parent's OK, and a kid's wallet is seen only by that kid and the family's adults. **Those checks run on the server on every save**, never only on the kid's phone.
+
+## 1c. Privacy and the catalog.
+
+- The server never sees anyone's plans, money, notes, names or kids in the clear: personal, family, kid-wallet and invited-plan records are encrypted on the phone (`docs/PLAN.md` parts 2 and 5). Only the public catalog and public ratings are plain.
+- Nothing is published to the catalog without Jen's or a site helper's OK. Typed words from the public rating page wait for an OK too; stars and tapped choices count right away.
+- Never copy anything from behind a sign-in (COGWA's member pages), never copy Google or Yelp reviews, and link every catalog entry to its source.
+- The public rating page keeps no name, email, phone or location: only a one-way hash of the address with a salt that changes daily.
+
+## 1d. Rules copied from Lifehack stay the same.
+
+The holy-day dates, Feast days, places, planner slots, services, shared costs and paybacks, kid or adult, second tithe categories and going over, sync merge and encryption are copied from Lifehack (`docs/PLAN.md` part 4) so both apps agree on every date and dollar. Keep them the same: a change to one of them here goes into Lifehack too, in a Lifehack session the same week (Lifehack's own rules apply there). Never change Lifehack from a Feast Planner session. Tithes are never policed: going over says so and saves anyway.
+
+## 2. End every session with a recap for Jen.
+
+The last message of each session has two short parts, in plain words, no code or file names:
+
+- **What people can do now.** Only things a family can actually do in the app today: merged to `main` and deployed at feast.immotus.app. Say each as something they do ("Join your family with a code"), grouped by screen. Leave out anything not merged yet, built but hidden, planned, or behind the scenes (tests, sync code, `/ops`, migrations). If this session's work is waiting on a pull request, say so separately: "Once you merge it, families will also be able to …".
+- **Next session.** What the next planned session should deliver, from `docs/PLAN.md` part 10 and the README's "Still to come", again as things people will be able to do, plus anything Jen has to do first (a merge, a dashboard step).
+
+Check the recap against the code on `main`, not against memory or the plan. Keep the README's "What works now" in step with it.
+
+## 3. The prototype is the plan. Check it every session.
+
+The clickable prototype (`public/prototype/`, online at `/prototype/` and on claude.ai as "Feast Planner Prototype") shows what Feast Planner should look like and do. It follows the visual direction in `docs/design/`.
+
+- **Before building anything, open the prototype** and build the app to match its screens, words and flow. If the app and the prototype disagree, ask Jen which is right before changing either.
+- **Every new request goes into the prototype too.** A change Jen asks for (a screen, a button, wording, a layout) is made in the prototype as well as, or before, the app, so the prototype always shows the full plan, built or not.
+- Rebuild it after changing it, click through it in a browser, and republish the claude.ai "Feast Planner Prototype" page so Jen sees the same version on her phone.
+- **The app and the prototype never drift.** Every change goes into both, in the same pull request. Never write "the app follows once Jen OKs it"; if Jen hasn't OK'd a change, it doesn't go into either one.
+- **Match exactly.** Before the pull request, each screen the session touched must match between the prototype and the app exactly: the same words, buttons, tabs, order, icons, colors, tags, numbers and formats (dates, times, money), and the same empty states, toasts and printed pages. The only allowed difference is the spacing between lines. Check it screen by screen in a browser at phone width with the same sample data on both (a side-by-side script, as Lifehack's `tools/side-by-side.cjs`, with steps added for each screen touched), fix every difference in the same pull request, and say in the pull request that the check was done and found nothing left.
+- **Only what the session touched, and only when Jen asks.** The side-by-side check covers the screens built or changed in this session. Don't run it, and don't open the pull request, until Jen asks: she may have more requests first, and those go into the same session's work. Tests and the prototype rebuild still run as Claude goes.
+- Nothing in the prototype may be dropped by accident. When rebuilding a screen, keep everything it already shows unless Jen asked for it to go.
+
+## 4. Asking Jen
+
+Ask Jen questions **one at a time** (Jen, Dec 4), each with a recommended answer first. Write her answers into `docs/PLAN.md` part 11 (or the plan section they belong to) with the date.
