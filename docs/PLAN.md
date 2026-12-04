@@ -55,7 +55,7 @@ How to read it: parts 1 to 3 say what people can do; parts 4 to 7 say how it's b
 - What, day, time, where (a catalog place or their own words), who it's for (everyone, kids, teens, adults, a set of ages), about how much each (adult and kid), an optional limit ("room for 30"), and a short note.
 - It shows on that site's **Open activities** list (on Home and Explore) with the **organizer** ("The Carsons") and the same count as church activities.
 - **Join** is one tap: it picks everyone in the family, with a tick list to change who. It goes on the family's calendar by itself. **Can't go anymore** takes it off.
-- The organizer sees which families joined and how many of each ("The Lees: 2 adults, 3 kids"), since joining shows your family's name to the organizer; the screen says so on **Join**. Other families see only the count.
+- The organizer sees which families joined and how many of each ("The Lees: 2 adults, 3 kids"), since joining shows your family's name to the organizer; the **ⓘ** on **Join** says so. Other families see only the count.
 - The organizer can change or cancel it; families who joined see "Cancelled by The Carsons" on their calendar.
 - Kids don't post open activities. A kid with editing off asks to join, as with any plan.
 - Only signed-in families at that Feast site see them, never the public rating page. Anyone can tap **Report**; Jen or the site helper can hide one.
@@ -79,10 +79,10 @@ How to read it: parts 1 to 3 say what people can do; parts 4 to 7 say how it's b
 - **Adults only.** No board for kids and no messages to or from kids: kids at the Feast have the hall and their parents (MCCE's lesson: a kids' board needs someone reading every message).
 - **No private messages.** To reach someone directly, use their directory phone or email, or a plan's note.
 - Your name and family name show on everything you post. **Report** on every post and reply; Jen or the site helper can hide one, and it stays hidden. You can change your post for 10 minutes, then it stands; you can always delete your own.
-- A short set of house rules, written by Jen on the admin page, shown once before the first post and one tap away after.
+- A short set of house rules, written by Jen on the admin page, behind the board's **ⓘ**. The first post asks for a one-tap **I agree** to them.
 - Phone numbers and addresses in a post are held for the poster to confirm ("This shows your phone number to everyone at the site. Post it?").
 - Updates when you open it or pull down, not live, to stay within the free allowance.
-- The board is plain on the server like the catalog (everyone at the site reads it), so the app says so: "Everyone at Pigeon Forge who uses Feast Planner can read this."
+- The board is plain on the server like the catalog (everyone at the site reads it), so the board's **ⓘ** says so: "Visible to all Feast Planner users at Pigeon Forge."
 
 **Second tithe wallet (each person's own).**
 - Your balance, what you put in from each paycheck, and what you've spent, by Feast category (Lodging, Food, Travel, Entertainment, Gifts, Other, plus your own).
@@ -180,7 +180,7 @@ Lifehack has one household and one key. Feast Planner has many people, many fami
 
 - **New phone, old phone still around**: sign in by email, then type the code your old phone shows. Done.
 - **Every phone lost, recovery sheet kept**: sign in by email, scan the sheet.
-- **Every phone lost, no sheet**: your own wallet and journal are gone (that's what "the server can't read it" means), but your family can let you back in: any family member's phone sees "Sam's new phone wants back in" and asks **Is Sam with you?** **Yes**: check that Sam's new phone shows the same 6 digits, then **Let them in**. **No**: "Call or text Sam first and ask them to read you their 6 digits", and only when they match, **Let them in**. The digits only prove the two phones are talking to each other; seeing Sam, or hearing Sam, proves it's Sam (Jen, Dec 4). Family plans and shared costs come back. The app says this plainly at sign-up, next to **Print my recovery sheet**.
+- **Every phone lost, no sheet**: your own wallet and journal are gone (that's what "the server can't read it" means), but your family can let you back in: any family member's phone sees "Sam's new phone wants back in" and asks **Is Sam with you?** **Yes**: check that Sam's new phone shows the same 6 digits, then **Let them in**. **No**: "Call or text Sam first and ask them to read you their 6 digits", and only when they match, **Let them in**. The digits only prove the two phones are talking to each other; seeing Sam, or hearing Sam, proves it's Sam (Jen, Dec 4). Family plans and shared costs come back. The **ⓘ** next to **Print my recovery sheet** at sign-up says this.
 - Synced passkeys (Google Password Manager on Android, iCloud Keychain on iPhone) carry the unlock to a new phone of the same kind by themselves, where the phone supports it; the code and sheet cover the rest.
 
 **Sending the email.** Cloudflare can't send email to just anyone for free by itself. Plan: **Resend's free tier** (3,000 emails a month, 100 a day) with its key as a secret Jen adds in the Cloudflare dashboard. If that's ever used up, sign-in falls back to **Join with a code** from a phone already signed in, and `/ops` says so in red. (Jen, Dec 4: email link or code, with Resend.)
@@ -270,7 +270,7 @@ A page anyone can open, no app and no sign-in, at **feast.immotus.app/rate** (an
 - A place shows a public rating only once **3 or more** have come in, so one person can't make or break it.
 - Notes and typed clean-food lines are held until Jen or that site's helper taps **OK** on the admin page (stars and chip answers count right away; Jen, Dec 4). A batch of near-identical ratings in a short time (the same few addresses, all 1★ or all 5★) is held for a look and shown on `/ops`; ordinary ratings from a shared Wi-Fi are not.
 - **Hide** on any rating, on the admin page. A place owner can't remove ratings, but Jen can.
-- Words on the page: "Ratings come from people at the Feast. They're opinions, not checks of the kitchen."
+- Behind the page's **ⓘ**: "Ratings are opinions from Feast attendees, not kitchen inspections."
 
 **How it feeds the app**
 - Public ratings go into the same public catalog as the app's (part 7), so everyone in Feast Planner and Mom's own app (session 9 of part 10) sees them, with the clean-food tips and kid prices too: nobody types them twice.
@@ -413,3 +413,4 @@ Sessions 9 and 10 change Lifehack, so they follow Lifehack's CLAUDE.md (prototyp
 28. **Open activities:** a family can post an activity for everyone at their site; others join with one tap and see the organizer and the count (part 1, session 4b).
 29. **Directory:** completely optional, every detail its own switch, adults only, kids never with contact details (part 1, session 7). Ideas from the MCCE co-op app's directory.
 30. **Friends and the board:** friends are family to family, added by code, QR, directory or link, with Accept or Not now; a board per Feast site for adults, by topic, with Report and Hide and no private messages (part 1, sessions 7 and 12). Ideas from the MCCE co-op app's RSVP counts, suggested events and channels.
+31. **How the app reads and works** (CLAUDE.md section 4): an average 11-year-old can use it; little to no automatic behavior that depends on marking something the right way; settings on one Settings page of tiles, with links to them from where people work; no explanatory copy on the page, help behind a small ⓘ; plain business-style wording that never talks down.

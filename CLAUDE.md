@@ -57,6 +57,15 @@ The clickable prototype (`public/prototype/`, online at `/prototype/` and on cla
 - **Only what the session touched, and only when Jen asks.** The side-by-side check covers the screens built or changed in this session. Don't run it, and don't open the pull request, until Jen asks: she may have more requests first, and those go into the same session's work. Tests and the prototype rebuild still run as Claude goes.
 - Nothing in the prototype may be dropped by accident. When rebuilding a screen, keep everything it already shows unless Jen asked for it to go.
 
-## 4. Asking Jen
+## 4. How the app reads and works (Jen, Dec 4)
+
+1. **An average 11-year-old can find their way around and use every screen.** Plain navigation, big obvious tap targets, the same place for the same thing on every screen.
+2. **Little to no automatic behavior that depends on someone knowing how to mark something.** If a feature only works when a user tagged, flagged or filled in something the right way, rethink it. Settings that must exist live on **one clearly marked Settings page made of tiles**, with direct links ("doors") to the right setting from the screens where people actually work.
+3. **No explanatory copy on the page.** Help, notices and hints sit behind a small **ⓘ** that opens on tap. Labels, buttons, headings, counts and short confirmations or errors after an action are fine; sentences explaining the screen are not.
+4. **Don't talk down to anyone.** Even though kids can use it, every label, message and help text is written in a plain business-communication style: direct, specific, adult. No cute or narrated copy ("every day with your stuff, in order", "Yay!", "Oops!").
+
+Check every screen against these in the prototype and the app, and any wording written into `docs/PLAN.md`, before the pull request.
+
+## 5. Asking Jen
 
 Ask Jen questions **one at a time** (Jen, Dec 4), each with a recommended answer first. Write her answers into `docs/PLAN.md` part 11 (or the plan section they belong to) with the date.
