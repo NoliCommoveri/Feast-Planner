@@ -2,7 +2,7 @@
 
 **Status:** planned. Prototype only (decision 46): nothing is built in the app.
 
-**The feature:** Pick a Feast site; its days, hall, services and speakers; hotels, places and things to do; save, suggest and rate; the group's shared stay; the admin page with Jen's Sites tab and naming a site coordinator.
+**The feature:** Pick a Feast site; its days, hall, services and speakers; hotels, places and things to do; save, suggest and rate; the group's shared stay; the admin page with Jen's Sites tab and naming a site coordinator; **Open COGWA Events** and the links to COGWA's registration, payment and hotel pages (decision 48).
 
 **Views to show:** a family member, a site coordinator (their admin page, their sites only), Jen (the full admin page).
 
