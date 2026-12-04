@@ -4,7 +4,7 @@ One session is one pull request: prototype first, then the app. Each file says w
 
 | Session | Name | Status | What people can do after it |
 |---|---|---|---|
-| [S00](S00-foundations.md) | Foundations | built, pull request when Jen asks | Open feast.immotus.app and click through the prototype: every planned screen, with Before / During the Feast and whose-phone switches. |
+| [S00](S00-foundations.md) | Foundations | pull request open | Open feast.immotus.app and click through the prototype: every planned screen, with Before / During the Feast and whose-phone switches. |
 | [S01](S01-sign-up.md) | Sign up | planned | Sign up with an email link or a 6-digit code, unlock with a fingerprint or PIN, print a recovery sheet, add a second phone. |
 | [S02](S02-families-and-groups.md) | Families and groups | planned | Start or join a family; add kids and people without accounts; full and limited access; leave or remove; start or join a group; organizers; the housing setting; let a family member back in. |
 | [S03](S03-catalog-sites-and-services.md) | Catalog: sites and services | planned | Pick a Feast site and see its days, hall, service times and speakers; church activities listed. |
