@@ -1,0 +1,30 @@
+# Visual direction (Jen, Dec 4)
+
+Jen's mockups of the four main screens, in four color directions. They show **the look and the layout**. The words, numbers and places in them are sample data: the real Feast dates come from the holy-day table (the 2027 Feast is Oct 16 to Oct 23, not Oct 2 to 9), and the real places from the catalog.
+
+| File | Colors |
+|---|---|
+| [`mockup-green.jpg`](mockup-green.jpg) | Deep forest green and cream, gold and teal icons (a screenshot from Jen's phone) |
+| [`mockup-purple.png`](mockup-purple.png) | Royal purple and soft lavender-white |
+| [`mockup-blue-and-red.png`](mockup-blue-and-red.png) | Top row: navy and gold on cream. Bottom row: rust red and gold on cream |
+
+**Which color is the one isn't decided yet.** Ask Jen before session 0's prototype (one question, CLAUDE.md section 4).
+
+## What all four share (build to this)
+
+- **A colored header bar** with a white icon and the screen's name, and one action on the right (bell and profile on Home; family on Calendar; settings on Wallet).
+- **A bottom bar with four tabs: Home, Calendar, Explore, Wallet**, each an outline icon over its name; the open tab sits in a filled rounded block.
+- **Cream or near-white page, white rounded cards** with soft shadows; icons in small tinted squares on the left of each row; rounded pill chips; one big full-width rounded button at the bottom of a screen (**Add plan**, **Log expense**).
+- **Home**: "Good morning, Jen" with a leaf; a photo banner "Feast of Tabernacles" with the site and dates; three counts under it (days, Family of 4, 3 plans); **Today · Sat, Oct 2** with **View calendar ›** and the day's plans (icon, name, a small line, time on the right); **Friends going to this site** with **View all ›** and round photos, "+5".
+- **Calendar ("Family calendar")**: ‹ the day's name ›; a row of day chips (weekday over date, the picked one filled); each plan as a card with its time on the left (8:00 AM), icon, name, a small line (My family, Invited · 3 families, Maybe 2, Speaker: John Carter) and **⋯**; **+ Add plan**.
+- **Explore**: a search box "Search places and activities"; chips **All**, **Food**, **Hotels**, **Activities**; a map with pins (fork and knife, bed, mountain) around **Feast Hall**; then cards with a photo, name, "Breakfast · 1.2 mi · 4.6★", a heart to save, and a **Clean-food tip** line in a pale green box with a leaf.
+- **Wallet ("Feast wallet")**: "🔒 Only you can see this"; **Available $1,240** with **Feast budget $2,000** beside it, a progress bar, "62% used · $760 remaining"; **Spending by category** rows with an amount and ›; **Recent activity** with **View all ›** (Hotel deposit −$500, Family dinner −$48, Added from paycheck +$200); **+ Log expense**.
+
+## How it lines up with the plan (to settle in the prototype, not by guessing)
+
+- **Wallet categories**: the mockups show Lodging, Food, Travel, Entertainment; the plan has those plus Gifts, Other and your own (as Lifehack). Show all that have a budget or spending.
+- **I track my tithes elsewhere** (plan part 1): the Wallet tab goes away for that person, so their bottom bar has three tabs.
+- **Home's counts**: "8 days until the Feast" (purple, blue, red) is clearer than "8 days" (green), since the Feast itself is 8 days long. Before the Feast it counts down; during it, "Day 3 of 8".
+- **Today's rows**: the green one shows "Choose a place" for a lunch with no place yet, and "Speaker schedule" before a speaker is posted; others show the place and "Speaker: John Carter". Both are right, for different moments.
+- **Not drawn yet** (the prototype adds them in the same style): sign up and join a family, the family's page, a plan's page with Invite and Going / Maybe / Can't, a place's page with ratings, services, shared costs, the kids' version (Today, My Feast money as a jar, The whole Feast, Ask to add), settings, the admin page and the public **Rate these places** page.
+- **Photos** on Explore cards come from the catalog or the place's own site where allowed; without one, a tinted icon square in the same size.
