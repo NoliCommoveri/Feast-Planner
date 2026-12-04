@@ -11,10 +11,14 @@ const WIDTHS = [
   [320, 'small Android, iPhone SE 1st gen'],
   [360, 'common Android (Galaxy S, A series)'],
   [375, 'iPhone SE, iPhone mini'],
+  [384, "Galaxy S23 Ultra (Jen's phone)"],
   [390, 'iPhone 14/15'],
   [412, 'Pixel, Galaxy Plus'],
   [430, 'iPhone Pro Max / Plus'],
 ];
+// CLAUDE.md 4.7: no page or sheet longer than about 1.5 screens of Jen's Galaxy S23 Ultra (824px tall),
+// rounded down to 1100px (Jen, Dec 4). Checked at every width, since narrow phones wrap more.
+const MAX_LEN = 1100;
 
 // Each step: [name, async (p, h) => {...}] where h has helpers. Steps run in order on one page.
 const app = async (p, me, when = 'during') => { await p.selectOption('[data-demo="page"]', 'app'); await p.selectOption('[data-demo="me"]', me); await p.click(`[data-demo-when="${when}"]`); await p.click('[data-tab="home"]'); };
@@ -89,6 +93,12 @@ const probe = () => {
     const ia = fields[i].querySelector('input,select,textarea'), ib = fields[j].querySelector('input,select,textarea');
     if (ia && ib && Math.abs(ia.getBoundingClientRect().top - ib.getBoundingClientRect().top) > 1) bad.push(`fields not lined up: "${fields[i].textContent.trim().slice(0, 25)}" / "${fields[j].textContent.trim().slice(0, 25)}"`);
   }
+  // Length (4.7): the page (header to the end of its content, not the prototype's bar) and any open sheet.
+  const max = 1100; // MAX_LEN
+  const head = document.querySelector('header.bar'), main = document.querySelector('main');
+  if (head && main && !document.querySelector('.sheet')) { const len = Math.round(main.getBoundingClientRect().bottom - head.getBoundingClientRect().top); if (len > max) bad.push(`too long: ${len}px (limit ${max})`); }
+  const sh = document.querySelector('.sheet');
+  if (sh && sh.scrollHeight > max) bad.push(`sheet too long: ${sh.scrollHeight}px (limit ${max})`);
   return [...new Set(bad)].slice(0, 6);
 };
 
@@ -101,7 +111,7 @@ const probe = () => {
   const b = await chromium.launch();
   const problems = [], errors = [], failed = [];
   for (const [w, label] of WIDTHS) {
-    const p = await b.newPage({ viewport: { width: w, height: 760 } });
+    const p = await b.newPage({ viewport: { width: w, height: 824 } });
     p.setDefaultTimeout(4000);
     p.on('pageerror', (e) => errors.push(`${w}px: ${e.message}`));
     await p.goto('file://' + path.join(__dirname, '..', 'public', 'prototype', 'index.html'));
