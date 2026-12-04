@@ -1693,7 +1693,14 @@ function render() {
   const pop = S.pop ? `<div class="veil" data-pop-close style="align-items:center"><div class="pop" data-stop><b>${esc(INFO[S.pop][0])}</b><p>${esc(INFO[S.pop][1])}</p><button class="btn navy" data-pop-close>OK</button></div></div>` : '';
   const toast = S.toast ? `<div class="toast">${esc(S.toast.msg)}${S.toast.undo ? '<button data-act="undo">Undo</button>' : ''}</div>` : '';
   root.className = `app ${isKid() && S.page === 'app' ? 'kid' : ''}`;
-  root.innerHTML = demoBar() + html + sheet + pop + toast;
+  // Keep what's typed and where the sheet is scrolled when the same sheet redraws.
+  const oldSheet = root.querySelector('.sheet');
+  const keys = (box) => { const seen = {}; return [...box.querySelectorAll('input:not([type=checkbox]):not([type=radio]),textarea')].map((el) => { const b = el.dataset.cost || el.dataset.sheet || el.dataset.input || `${el.closest('label,.field')?.querySelector('span')?.textContent || ''}|${el.placeholder}`; seen[b] = (seen[b] || 0) + 1; return [el, `${b}#${seen[b]}`]; }); };
+  const kept = {}; let scroll = 0, sameSheet = false;
+  if (oldSheet && S.sheet && oldSheet.dataset.k === S.sheet.k) { sameSheet = true; scroll = oldSheet.scrollTop; keys(oldSheet).forEach(([el, k]) => { kept[k] = el.value; }); }
+  root.innerHTML = demoBar() + html + sheet.replace('class="sheet" data-stop', `class="sheet" data-stop data-k="${S.sheet ? S.sheet.k : ''}"`) + pop + toast;
+  const newSheet = root.querySelector('.sheet');
+  if (sameSheet && newSheet) { keys(newSheet).forEach(([el, k]) => { if (kept[k] !== undefined) el.value = kept[k]; }); newSheet.scrollTop = scroll; }
 }
 
 let toastTimer;
@@ -1834,7 +1841,7 @@ root.addEventListener('change', (e) => {
   const k = e.target.dataset.demo;
   if (k === 'page') { S.page = e.target.value; S.sheet = null; S.admin = S.page === 'admin' ? 'sites' : 'queue'; }
   if (k === 'me') { S.me = e.target.value; S.stack = []; S.sheet = null; S.tab = isKid() ? 'ktoday' : 'home'; }
-  render();
+  if (k) render(); // typing in a box never redraws the page (Jen, Dec 4: boxes jumped to the top)
 });
 root.addEventListener('input', (e) => {
   if (e.target.dataset.input === 'exploreQ') { S.exploreQ = e.target.value; const pos = e.target.selectionStart; render(); const i = root.querySelector('[data-input="exploreQ"]'); i.focus(); i.setSelectionRange(pos, pos); }
