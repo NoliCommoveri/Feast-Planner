@@ -2,7 +2,7 @@
 
 Jen's ask (Dec 4): "A whole standalone feast planner app that families could use to function like a shared calendar app but preloaded with feast info. The feast page we built is like a starting point. But this would be multi user. It would allow individuals to track their second tithe wallets, join a family for shared scheduling, and invite friends in other families to join them for activities. We would preload it with speaking schedules, housing, restaurant, and activities from various sites. No cost, encrypted data, easy magic link or 'input this code' for signups and family joins. Write me up a plan document to take to another repo. And plan to let us easily integrate into mom's app for relevant info so she doesn't have to type twice."
 
-**Status: plan only. Nothing is built. Jen answered all 19 questions on Dec 4 (part 11). It came from Lifehack's `docs/FEAST-APP-PLAN.md` and lives here now; this copy is the one kept up to date. The visual direction is in `docs/design/` (Dec 4).** The app is **Feast Planner** at **feast.immotus.app**. It's **invite-only at first**: Jen starts the first families, then anyone with a family code or an invitation joins; one switch on `/ops` opens sign-up to everyone later.
+**Status: plan only. Nothing is built. Jen answered all 19 questions on Dec 4, then took Claude's review fixes the same day (part 11, answers 20 to 25). It came from Lifehack's `docs/FEAST-APP-PLAN.md` and lives here now; this copy is the one kept up to date. The visual direction is in `docs/design/` (Dec 4).** The app is **Feast Planner** at **feast.immotus.app**. It's **invite-only at first**: Jen starts the first families, then anyone with a family code or an invitation joins; one switch on `/ops` opens sign-up to everyone later.
 
 How to read it: parts 1 to 3 say what people can do; parts 4 to 7 say how it's built; part 8 is how it joins up with Mom's app; parts 9 and 10 are the order of sessions; part 11 is Jen's answers.
 
@@ -23,10 +23,10 @@ How to read it: parts 1 to 3 say what people can do; parts 4 to 7 say how it's b
 - A printable **recovery sheet**, as in Lifehack, for when every phone is lost.
 
 **Families.**
-- **Start a family** ("The Carsons") or **Join a family** with a code the family's organizer reads out or texts (or a link that opens the app with the code filled in).
+- **Start a family** ("The Carsons") or **Join a family** with a code any adult in the family reads out or texts (or a link that opens the app with the code filled in).
 - A family holds its members: people with their own accounts, and people without one (kids, a grandparent who won't use a phone), each just a name and kid or adult, as Lifehack's Families do.
 - Everyone in the family sees and changes the family's plans. Each person's own things (wallet, journal, private plans) stay theirs.
-- Leave a family, or (for its organizer) remove someone; the family's key changes so they can't read what comes after.
+- Leave a family, or (any adult in the family) remove someone; the family's key changes so they can't read what comes after. There's no single organizer: every adult in the family can make a new code, add and remove people and set up a kid's phone, so no family is stuck if one person's phone is lost (Jen, Dec 4).
 
 **The Feast, preloaded.**
 - Pick your **Feast site** for the year from the list. The site's dates, hall, service times and (once posted) the **speaker schedule** are already there.
@@ -84,7 +84,7 @@ How to read it: parts 1 to 3 say what people can do; parts 4 to 7 say how it's b
 | Your email | The server, to send sign-in links | Kept for sign-in only; never shown to anyone |
 | Your display name and family name | Families and friends you've joined | Yes (inside the family or friend record) |
 
-What the server can always see: that an account exists, its email, which accounts are in which family and invited to which plans (it has to, to pass keys along), sizes and times. Not names, places, plans, money or notes.
+What the server can always see: that an account exists, its email (none for kids), which accounts are adults or kids in which family, who is friends with whom, who is invited to which plans (it has to, to pass keys along and to check a kid's saves), who made each change, sizes and times. Not names, places, plans, money or notes.
 
 ---
 
@@ -119,7 +119,7 @@ These are plain rules with no screens, already tested, and the same in both apps
 - `core/tithes.js`'s second tithe parts: Feast categories, going over, the tithe year
 - Lifehack's sync engine (field-by-field merge, one record per thing, newer edit wins safely) and its encryption helpers (AES-GCM, passkey PRF unlock, recovery sheet)
 
-Copied once, then kept in step: a change to one of these in either repo goes into the other in the same week (a line in each repo's CLAUDE.md says so). A shared package would need a build step or npm, which Jen can't run, so copying is the honest choice.
+Copied once, then kept in step: a change to one of these in either repo goes into the other in the same week (a line in each repo's CLAUDE.md says so). A GitHub Action (no command for Jen) compares the copied files with Lifehack's each week and opens an issue when they differ, so drift can't go unnoticed (Jen, Dec 4). A shared package would need a build step or npm, which Jen can't run, so copying is the honest choice.
 
 ---
 
@@ -127,7 +127,7 @@ Copied once, then kept in step: a change to one of these in either repo goes int
 
 Lifehack has one household and one key. Feast Planner has many people, many families and plans shared across families, so it needs a key for each:
 
-- **Each person** has their own key pair, made on their first phone, never sent anywhere readable. Their phones unlock it with the fingerprint (passkey) or a 6-digit PIN; the recovery sheet holds it too.
+- **Each person** has their own key pair, made on their first phone, never sent anywhere readable. Their phones unlock it with the fingerprint (passkey) or a 6-digit PIN; the recovery sheet holds it too. **The PIN-locked copy stays on that phone only, never on the server** (Jen, Dec 4): a 6-digit PIN has only a million choices, so a copy on the server could be guessed there. The copy the server keeps is locked only by a passkey, another phone or the recovery sheet.
 - **Each kid's wallet** has its own key, locked for the kid and the family's adults only, so brothers and sisters can't open it.
 - **Each family** has a family key. When someone joins, a family member's phone locks the family key for the new person's public key. The server only ever passes it along, locked.
 - **Each invited plan** has its own key, locked for each person invited.
@@ -142,7 +142,9 @@ Lifehack has one household and one key. Feast Planner has many people, many fami
 
 **Sending the email.** Cloudflare can't send email to just anyone for free by itself. Plan: **Resend's free tier** (3,000 emails a month, 100 a day) with its key as a secret Jen adds in the Cloudflare dashboard. If that's ever used up, sign-in falls back to **Join with a code** from a phone already signed in, and `/ops` says so in red. (Jen, Dec 4: email link or code, with Resend.)
 
-**Join codes.** 8 characters, no look-alike letters (no 0/O, 1/I), case doesn't matter. A family code works for 7 days and for as many people as the organizer allows (default 10); **New code** turns the old one off. A sign-in code works once, for 15 minutes. Five wrong tries locks that code for an hour. Rate limits per address, as Lifehack has.
+**Kids on the server (Jen, Dec 4).** A kid with their own phone gets a kid account: no email, tied to their family, and only an adult in that family can set up or remove its phones. Each kid's own plans and asks are kept under the kid's account (still locked with the family key, so the family's adults can read them), apart from the family's plans. So the server can check every save without reading anything: a kid with **Can change the family's plans** off can save only under their own account and their wallet; a save into the family's plans is refused. Whether the switch is on or off is kept plain on the server next to the kid's account, set only by an adult. The server stamps each save with who made it, which also gives "each change shows who made it".
+
+**Join codes.** 8 characters, no look-alike letters (no 0/O, 1/I), case doesn't matter. A family code works for 7 days and for as many people as the adult who made it allows (default 10); **New code** turns the old one off. A sign-in code works once, for 15 minutes. Five wrong tries locks that code for an hour. Rate limits per address, as Lifehack has.
 
 ---
 
@@ -150,7 +152,7 @@ Lifehack has one household and one key. Feast Planner has many people, many fami
 
 Same names and fields as Lifehack wherever the thing is the same, so moving data between the apps is a copy, not a translation.
 
-**Server tables (plain):** `accounts` (id, email, created, last seen), `devices` (per account, public key), `families` (id, created), `family_members` (family, account, role: organizer or member, locked family key), `shares` (plan id, account, locked plan key), `friends` (two accounts, agreed both ways), `codes` (sign-in, family join, add a phone; hashed, with expiry and tries), `records` (owner: account, family or share; id; kind; version; encrypted blob), `files` (R2 keys, sizes), and the catalog tables below.
+**Server tables (plain):** `accounts` (id, email (none for kids), kind: person or kid, canEdit (kids only, set by an adult), created, last seen), `devices` (per account, public key), `families` (id, created), `family_members` (family, account, role: adult or kid, locked family key), `shares` (plan id, account, locked plan key), `friends` (two accounts, agreed both ways), `codes` (sign-in, family join, add a phone; hashed, with expiry and tries), `records` (owner: account, kid account, family or share; id; kind; version; by: the account that saved it; encrypted blob), `files` (R2 keys, sizes), and the catalog tables below.
 
 **Inside the encrypted records**, the kinds and their fields, matching Lifehack:
 
@@ -185,8 +187,12 @@ Public, plain, read by everyone, cached on phones for offline. One set per Feast
 | Feast sites: city, hall, address, service times | COGWA's Feast pages, each year | **Admin page**: Jen pastes the page or list; Claude Haiku reads it into rows; Jen checks each one and taps **Publish**. A scheduled Haiku web search (Lifehack's H3 idea) can find new posts by itself and put them in Jen's queue, never live without her OK. |
 | Speaker schedules | Each site's posted schedule | The same admin page, plus a **site helper** role: a trusted person at each site Jen names, who can paste or fix that site's schedule from their phone. Speaker names matched to COGWA's minister list (the same list Lifehack's Bible study uses). |
 | Hotels | Each site's housing list (group rates, booking links, cut-off dates) | Admin page, as above |
-| Restaurants and activities | **OpenStreetMap** (free; no key) within a set distance of the hall, refreshed weekly | The Worker pulls them by itself; Haiku adds a short clean-food note and a category only when the menu is public |
+| Restaurants and activities | **OpenStreetMap** (free; no key) within a set distance of the hall, refreshed weekly | The Worker pulls them by itself; Haiku adds a short clean-food note and a category only when the menu is public. OpenStreetMap often has no photo and spotty hours in small towns, so many Explore cards show the tinted icon square, not a photo. |
 | Reviews and tips | People using the app | **Suggest a place** and a 1 to 5 star "what we thought" from anyone signed in; shown as "4.6★ from 23 Feast families" once 3 or more rate it. Jen (or the site helper) can hide one. |
+
+**The map on Explore** uses a free map provider that allows apps (such as OpenFreeMap), not OpenStreetMap's own map servers, whose rules don't allow an app's heavy use. Its count goes on `/ops` against its limit. Picked in session 5.
+
+**To check in session 3:** whether COGWA's Feast housing lists and speaker schedules are public. If any are only on the member pages, they come from the site helper typing them in, never copied.
 
 **Not copied:** anything behind a members-only sign-in (COGWA's member pages), Google or Yelp reviews (their terms forbid it, and Google's place data costs money). Every catalog entry links back to where it came from.
 
@@ -209,13 +215,13 @@ A page anyone can open, no app and no sign-in, at **feast.immotus.app/rate** (an
 **What's kept, and nothing else**
 - The stars and the optional answers, the place, the day.
 - No name, email, phone or location. No accounts, no cookies that follow anyone.
-- To stop someone rating the same place over and over: the browser remembers what it rated (on that phone only), and the Worker keeps a scrambled code of the address it came from (a one-way hash, with a salt that changes every day, so it can't be turned back into the address or tied together across days). One rating per place per address per day; a second one replaces the first.
+- To stop someone rating the same place over and over: the browser remembers what it rated (on that phone only), and the Worker keeps a scrambled code of the address it came from (a one-way hash, with a salt that changes every day, so it can't be turned back into the address or tied together across days). One rating per place **per phone** (the browser's memory); a second one from that phone replaces the first. The scrambled address is **not** used to count one rating each (Jen, Dec 4): at the hall or a hotel, dozens of families share one Wi-Fi, and phone carriers share addresses too, so they'd overwrite each other. It's used only to spot floods (say, 20 ratings of one place from one address in 10 minutes), which are held for a look.
 - **Cloudflare Turnstile** (free, no puzzles for real people, nothing to install) on Send, so bots can't flood it. Rate limits per address, as the app has.
 
 **Keeping it honest**
 - Every public rating is tagged **public** and kept apart from app families' ratings underneath, but **shown as one number** (Jen, Dec 4): "4.6★ from 31 people" counts both; tapping it shows the split ("18 Feast Planner families, 13 others").
 - A place shows a public rating only once **3 or more** have come in, so one person can't make or break it.
-- Notes and typed clean-food lines are held until Jen or that site's helper taps **OK** on the admin page (stars and chip answers count right away; Jen, Dec 4). A batch of near-identical ratings in a short time (the same few addresses, all 1★ or all 5★) is held for a look and shown on `/ops`.
+- Notes and typed clean-food lines are held until Jen or that site's helper taps **OK** on the admin page (stars and chip answers count right away; Jen, Dec 4). A batch of near-identical ratings in a short time (the same few addresses, all 1★ or all 5★) is held for a look and shown on `/ops`; ordinary ratings from a shared Wi-Fi are not.
 - **Hide** on any rating, on the admin page. A place owner can't remove ratings, but Jen can.
 - Words on the page: "Ratings come from people at the Feast. They're opinions, not checks of the kitchen."
 
@@ -285,6 +291,7 @@ These go into Lifehack's prototype and the README's roadmap only when Jen says t
 | OpenStreetMap | Free, with fair use | Weekly pull per site is well within it |
 | Resend email | 3,000 a month, 100 a day | 100 sign-ins a day; the rest use codes |
 | Cloudflare Turnstile | Free | Every public rating |
+| Map pictures (OpenFreeMap or similar) | Free, with fair use | Explore's map; count on `/ops` |
 | Claude Haiku (catalog reading only) | Not free: about a few dollars a year | Uses the Lifehack key or its own |
 
 If it grows past this during the Feast, Cloudflare's paid Workers plan is $5 a month and lifts every limit here far beyond need. `/ops` shows each count against its limit, amber at 70%. Users never pay.
@@ -297,18 +304,20 @@ If it grows past this during the Feast, Cloudflare's paid Workers plan is $5 a m
 |---|---|---|
 | **0. Foundations** | Open the app's address and see the prototype | Repo, Worker, D1, R2, migrations that apply themselves, `/ops`, copied Lifehack rules and tests, CLAUDE.md, README click paths |
 | **1. Sign up** | Sign up with an email link or code, set a fingerprint and PIN, print a recovery sheet, add a second phone | Accounts, devices, codes, Resend, rate limits, personal key |
-| **2. Families** | Start a family, join with a code or link, add kids and others without accounts, leave or remove | Family keys, key change on leaving, family-recovery (Let them in) |
+| **2. Families** | Start a family, join with a code or link, add kids and others without accounts, leave or remove (any adult) | Family keys, key change on leaving, family-recovery (Let them in), adult and kid roles on the server |
 | **3. Catalog: sites and services** | Pick a Feast site; see its days, hall, service times and speakers | Catalog tables, admin page with Haiku reading, site helper role |
 | **4. The family planner** | Plan each day with the family: meals, services, activities; print a day or the trip | Planner records, visibility, family sync |
 | **5. Catalog: stays, places, activities** | Browse hotels, places to eat and things to do near the hall; save them; suggest and rate | OSM weekly pull, clean-food notes, catalogId updates |
 | **5b. Rate these places** | Anyone, with no app, rates places at their Feast site from a link or QR card; ratings show in Feast Planner (and later Mom's app) | The public `/rate` page, Turnstile, held notes on the admin page, the printable QR card |
 | **6. Second tithe wallet** | Set your Feast budget, log money in and expenses with photos, see what's left | Personal records, photos in R2 |
 | **7. Friends and invitations** | Connect with friends, invite them to a plan, see Going / Maybe / Can't and the group cost | Friend links, plan keys, shares |
-| **7b. Kids** | Set up a kid's phone, give them Feast money, lock or unlock their calendar editing, see and answer their asks | Kid devices with a parent's OK, kid records, the server's edit check |
+| **7b. Kids** | Set up a kid's phone, give them Feast money, lock or unlock their calendar editing, see and answer their asks | Kid accounts (no email), kid devices with a parent's OK, kid records kept under the kid's account, the server's edit check on every save |
 | **8. Shared costs** | Split a cost across families, track paybacks, I'll cover it, gifts | Copied Lifehack rules, cross-family shares |
 | **9. Lifehack reads the catalog** (Lifehack repo; replaces its own Find places with AI and H3) | In Mom's app: pick her site, add places and hotels from the Feast list, speakers filled in | CORS, catalog API, Lifehack prototype first |
 | **10. Lifehack link** (both repos) | In Mom's app: her family's plans and invitations show up; what she adds shows in Feast Planner | fpclient, fpId, two-way merge |
 | **11. The app on your phone, and polish** (Jen, Dec 4: PWA at the end) | Add Feast Planner to the home screen with its own icon, open it and use it with no signal, print the whole trip, the journal | Service worker, web app manifest and icons, offline queue, the forced update (as Lifehack's), print pages |
+
+**Ready for the 2027 Feast (Oct 16; Jen, Dec 4).** Sessions **0 to 6, 5b and 11** are the must-haves, finished by **August 2027** so families can install it and plan before they travel. Session 11 (working with no signal) is on that list because signal at halls and hotels is often poor. Sessions 7, 7b, 8, 9 and 10 come next; if time runs short they follow after the Feast. The planned order stays; if the earlier sessions run late, session 11 moves up ahead of 7.
 
 Sessions 9 and 10 change Lifehack, so they follow Lifehack's CLAUDE.md (prototype and app together, side-by-side check when Jen asks).
 
@@ -344,3 +353,9 @@ Sessions 9 and 10 change Lifehack, so they follow Lifehack's CLAUDE.md (prototyp
 17. **When the page is open:** year-round; older ratings count less.
 18. **Colors:** navy and gold, the top row of `docs/design/mockup-blue-and-red.png` (`docs/design/README.md`).
 19. **Installable app (PWA):** at the end, in session 11. Until then it's a web page in the browser.
+20. **Kids on the server:** a kid with a phone gets a kid account (no email), with their own plans kept apart from the family's, so the server checks the calendar lock on every save (part 5).
+21. **Public ratings:** one per place per phone; the scrambled address only spots floods, since families at the hall share Wi-Fi (part 7).
+22. **PIN:** the PIN-locked key stays on that phone, never on the server (part 5).
+23. **No single organizer:** any adult in the family can do what the organizer did (part 1).
+24. **Ready for the Feast:** sessions 0 to 6, 5b and 11 by August 2027; the rest after if needed (part 10).
+25. **Smaller fixes:** a weekly GitHub Action warns when the copied Lifehack rules drift; a free map provider for Explore with its count on `/ops`; Explore shows an icon square when a place has no photo; the server's friend list is named in part 2; check in session 3 whether COGWA's housing and speaker lists are public.
