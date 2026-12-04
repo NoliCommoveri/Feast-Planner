@@ -1,6 +1,6 @@
 # Review 02: Catalog, sites and site coordinators
 
-**Status:** planned. Prototype only (decision 46): nothing is built in the app.
+**Status:** in progress. Prototype only (decision 46): nothing is built in the app.
 
 **The feature:** Pick a Feast site; its days, hall, services and speakers; hotels, places and things to do; save, suggest and rate; the group's shared stay; the admin page with Jen's Sites tab and naming a site coordinator; **Open COGWA Events** and the links to COGWA's registration, payment and hotel pages (decision 48); the site's **Facebook group** link (decision 50).
 
