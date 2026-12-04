@@ -203,6 +203,7 @@ const INFO = {
   grpCode: ['Group code', 'Each family joins with this code or link. Anyone in the group with full access can invite.'],
   group: ['Groups', 'A group is the families who plan the Feast together. A family traveling alone needs no group.'],
   leaveGroup: ['Leaving a group', 'Shared costs and stay payments stay with both sides until each is marked Paid back. Group plans stay with the group. Your family plans, wallets and stay go with you. The group\'s key changes, so you no longer see the group.'],
+  growUp: ['Growing up', 'Their phone offers Start your own family. Their wallet, journal and Just-me plans go with them, and their Feast money becomes their wallet. They stay in your groups. Family plans stay with your family, and the family key changes.'],
   groups: ['Groups', 'Your family can be in more than one group. Each group sees only its own plans, stay and costs. Organizers are set in each group.'],
   access: ['Access levels', "Full access: plans, family codes, people, kids' phones and Feast money. Limited access: plans and their own wallet. Organizer: the group's settings and codes."],
   contact: ['Contact details', 'Your phone and email are visible to your family and the families in your group, and are used only to send codes and links. The sign-in email is separate and never shown. The directory listing has its own switches.'],
@@ -800,7 +801,7 @@ SHEETS.member = (o) => {
   ${m.access === 'kid' ? `${sw(m.canEdit, "Can change the family's plans", '', `data-act="canEdit" data-id="${o.id}"`)}<div style="padding:0 .85rem">${info('canEdit')}</div>
     ${row({ icon: 'phone', name: m.phone ? `Remove ${esc(m.name)}'s phone` : `Set up ${esc(m.name)}'s phone`, attrs: `data-act="${m.phone ? 'confirm' : 'kidPhone'}" data-id="${o.id}" data-msg="Remove ${esc(m.name)}'s phone?" data-ok="Phone removed"`, chev: true })}
     ${row({ icon: 'wallet', name: 'Feast money', sub: `${money(kidLeft(o.id))} left`, attrs: `data-go="kidmoney" data-id="${o.id}"`, chev: true })}
-    ${row({ icon: 'user', name: `Make ${esc(m.name)} an adult`, attrs: `data-act="toast" data-msg="${esc(m.name)} is now an adult and can add an email."` })}`
+    ${row({ icon: 'user', name: `Make ${esc(m.name)} an adult`, attrs: `data-act="confirm" data-msg="Make ${esc(m.name)} an adult?" data-sub="${esc(m.name)}'s phone: Start your own family" data-i="growUp" data-ok="${esc(m.name)} is now an adult"` })}`
     : `${sw(m.access === 'full', 'Full access', '', `data-act="toggleAccess" data-id="${o.id}"`)}<div style="padding:0 .85rem">${info('access')}</div>
     ${isOrg() ? sw(cur().organizers.includes(o.id), 'Group organizer', '', `data-act="toggleOrg" data-id="${o.id}"`) : ''}`}
   ${row({ icon: 'trash', name: `Remove ${esc(m.name)} from the family`, attrs: `data-act="confirm" data-msg="Remove ${esc(m.name)}? The family's key changes." data-ok="${esc(m.name)} removed"` })}</div>`;
@@ -828,7 +829,7 @@ SHEETS.addCost = () => sheetHead('Add shared cost') + `<label class="field"><spa
   <button class="btn main" data-act="saveCost">Save</button>`;
 SHEETS.addMember = () => sheetHead('Add someone without an account') + `<label class="field"><span>Name</span><input class="input"></label><div class="field"><span>Kid or adult</span><div class="seg"><button class="on">Kid</button><button>Adult</button></div></div><label class="field"><span>Birth date (optional)</span><input class="input" type="date"></label><button class="btn main" data-act="saveMember">Add</button>`;
 SHEETS.kidPhone = (o) => sheetHead(`Set up ${PEOPLE[o.id].name}'s phone`) + `<div class="card"><div>On ${esc(PEOPLE[o.id].name)}'s phone, open feast.immotus.app and tap <b>I'm a kid</b>. Type the code it shows.</div><input class="input" placeholder="XXXX-XXXX" style="text-transform:uppercase"></div><div class="card"><div>Both phones show:</div><div class="digits">605 271</div></div><button class="btn main" data-act="kidPhoneDone" data-id="${o.id}">Yes, set it up</button>`;
-SHEETS.confirm = (o) => sheetHead(o.msg) + `${o.sub ? `<div class="card" style="flex-direction:row;align-items:center;justify-content:space-between;gap:.5rem"><span>${esc(o.sub)}</span>${info('leaveGroup')}</div>` : ''}<div class="btns"><button class="btn danger" data-act="confirmed" data-ok="${esc(o.ok)}">Yes</button><button class="btn quiet" data-act="close">Cancel</button></div>`;
+SHEETS.confirm = (o) => sheetHead(o.msg) + `${o.sub ? `<div class="card" style="flex-direction:row;align-items:center;justify-content:space-between;gap:.5rem"><span>${esc(o.sub)}</span>${info(o.i || 'leaveGroup')}</div>` : ''}<div class="btns"><button class="btn danger" data-act="confirmed" data-ok="${esc(o.ok)}">Yes</button><button class="btn quiet" data-act="close">Cancel</button></div>`;
 SHEETS.split = (o) => { const p = placeById(o.id); return sheetHead(`${p.stars.toFixed(1)}★ from ${p.app + p.pub} people`) + `<div class="card flush">${row({ icon: 'users', name: `${p.app} Feast Planner families` })}${row({ icon: 'star', name: `${p.pub} others` })}</div><div>${info('rating')}</div>`; };
 SHEETS.friendMenu = (o) => sheetHead(o.f) + `<div class="card flush">${row({ icon: 'userPlus', name: 'Invite to a plan', attrs: 'data-act="close"', chev: true })}${row({ icon: 'trash', name: 'Remove friend', attrs: `data-act="removeFriend" data-f="${esc(o.f)}"` })}</div>`;
 SHEETS.suggest = () => sheetHead('Suggest a place') + `<label class="field"><span>Name</span><input class="input"></label><label class="field"><span>Town</span><input class="input" value="${SITE.short}"></label><div class="field"><span>Kind</span><div class="seg"><button class="on">Food</button><button>Hotel</button><button>Activity</button></div></div><button class="btn main" data-act="toastClose" data-msg="Sent for review">Send</button>`;
@@ -1022,7 +1023,7 @@ const ACT = {
   canEdit: (d) => { PEOPLE[d.id].canEdit = !PEOPLE[d.id].canEdit; },
   kidPhone: (d) => open('kidPhone', { id: d.id }), kidPhoneDone: (d) => { PEOPLE[d.id].phone = true; close(); toast(`${PEOPLE[d.id].name}'s phone is set up`); },
   addMember: () => open('addMember'), saveMember: () => { close(); toast('Added to the family'); },
-  confirm: (d) => open('confirm', { msg: d.msg, ok: d.ok, sub: d.sub || '' }), confirmed: (d) => { close(); toast(d.ok); },
+  confirm: (d) => open('confirm', { msg: d.msg, ok: d.ok, sub: d.sub || '', i: d.i || '' }), confirmed: (d) => { close(); toast(d.ok); },
   acceptFriend: (d) => { const a = FRIEND_ASKS[myFam()]; a.splice(a.indexOf(d.f), 1); FRIENDS[myFam()].push(d.f); toast(`Friends with ${d.f}`); },
   notNow: (d) => { const a = FRIEND_ASKS[myFam()]; a.splice(a.indexOf(d.f), 1); toast('Request set aside'); },
   addFriend: () => open('addFriend'), sendFriend: () => { close(); toast('Request sent'); },
