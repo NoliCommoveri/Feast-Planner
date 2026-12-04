@@ -161,7 +161,7 @@ const KID_CATS = [['Food', 'fork', 't-orange'], ['Fun', 'smile', 't-green'], ['G
 const kidLeft = (k) => KIDMONEY[k].reduce((t, m) => t + (m.kind === 'in' ? m.amount : -m.amount), 0);
 const kidIn = (k) => KIDMONEY[k].filter((m) => m.kind === 'in').reduce((t, m) => t + m.amount, 0);
 const STAY = {
-  name: 'Mountain View Lodge, 3 cabins', place: 'lodge', checkIn: TRIP[0], checkOut: TRIP[TRIP.length - 1], confirm: 'MV-48213', total: 3240,
+  name: 'Mountain View Lodge, 3 cabins', place: 'lodge', setBy: 'jen', checkIn: TRIP[0], checkOut: TRIP[TRIP.length - 1], confirm: 'MV-48213', total: 3240,
   shares: { carsons: 1080, millers: 1080, ruth: 540, tyler: 540 },
   payments: [{ id: 'y1', what: 'Deposit', due: '2027-03-01', amount: 600, paidBy: 'carsons', paidOn: '2027-02-20' }, { id: 'y2', what: 'Second payment', due: '2027-08-15', amount: 1320, paidBy: 'millers', paidOn: '2027-08-10' }, { id: 'y3', what: 'Balance', due: '2027-10-01', amount: 1320, paidBy: '', paidOn: '' }],
 };
@@ -586,13 +586,13 @@ SCREENS.stay = () => {
   const paid = STAY.payments.filter((p) => p.paidOn).reduce((t, p) => t + p.amount, 0);
   const paidBy = {}; STAY.payments.forEach((p) => { if (p.paidOn) paidBy[p.paidBy] = (paidBy[p.paidBy] || 0) + p.amount; });
   return bar('Our stay', '', { back: true }) + `<main class="screen">
-  <div class="card"><b style="font-size:var(--text-lg)">${esc(STAY.name)}</b><div>${dayShort(STAY.checkIn)} – ${dayShort(STAY.checkOut)}</div><div>Confirmation ${esc(STAY.confirm)}</div><div><span class="tag">Our group</span> ${info('housing')}</div>
+  <div class="card"><b style="font-size:var(--text-lg)">${esc(STAY.name)}</b><div>${dayShort(STAY.checkIn)} – ${dayShort(STAY.checkOut)}</div>${STAY.confirm ? `<div>Confirmation ${esc(STAY.confirm)}</div>` : ''}<div><span class="tag">Our group</span> ${info('housing')}</div>${STAY.setBy ? `<div class="sub" style="color:var(--muted);font-size:var(--text-sm)">Stay set by ${esc(PEOPLE[STAY.setBy].name)}</div>` : ''}
   <div class="split"><div><div class="label">Total</div><div class="big" style="font-size:var(--text-xl)">${money(STAY.total)}</div></div><i></i><div><div class="label">Paid</div><div class="big" style="font-size:var(--text-xl)">${money(paid)}</div></div></div>
   <div class="progress"><span style="width:${Math.round((paid / STAY.total) * 100)}%"></span></div></div>
   ${sec('Payments')}
   <div class="card flush">${STAY.payments.map((p) => row({ icon: p.paidOn ? 'check' : 'clock', tint: p.paidOn ? 't-green' : 't-gold', name: `${p.what} · ${money(p.amount)}`, sub: p.paidOn ? `Paid by ${esc(famName(p.paidBy))} · ${dayShort(p.paidOn)}` : `Due ${dayShort(p.due)}`, end: p.paidOn ? '' : isKid() ? '' : '<span class="tag gold">Mark paid</span>', attrs: p.paidOn || isKid() ? '' : `data-act="payStay" data-id="${p.id}"` })).join('')}</div>
   <div class="card">${fold('shares', "Each family's share", `${cur().fams.length} families`, `<div class="flush">${cur().fams.map((f) => { const owes = STAY.shares[f] - (paidBy[f] || 0); return row({ avatar: initials(famName(f)), name: esc(famName(f)), sub: `Share ${money(STAY.shares[f])} · Paid ${money(paidBy[f] || 0)}`, end: owes > 0 ? `Owes ${money(owes)}` : owes < 0 ? `Owed ${money(-owes)}` : 'Settled' }); }).join('')}</div>`)}</div>
-  <div class="card flush">${row({ icon: 'bed', tint: 't-blue', name: 'Mountain View Lodge', sub: placeLine(placeById('lodge')), attrs: 'data-go="place" data-id="lodge"', chev: true })}</div>
+  <div class="card flush">${(() => { const pl = placeById(STAY.place); return row({ icon: 'bed', tint: 't-blue', name: esc(pl.name), sub: placeLine(pl), attrs: `data-go="place" data-id="${pl.id}"`, chev: true }); })()}</div>
 </main>`;
 };
 
@@ -783,6 +783,14 @@ SHEETS.change = (o) => sheetHead('Change of plans') + `<div class="field"><span>
   <button class="btn main" data-act="sendChange">Send</button>`;
 // Each family picks its Feast site; a full-access adult changes it for everyone in the family (decision 72).
 SHEETS.changeSite = () => sheetHead('Feast site') + `<div class="card flush">${COORD_SITES.map((x) => row({ icon: 'hall', tint: 't-blue', name: esc(x.site), sub: x.site === SITE.name ? `${esc(famName(myFam()))} · current` : '', end: x.site === SITE.name ? ic('check') : '', attrs: x.site === SITE.name ? '' : `data-act="confirm" data-msg="${esc(`Change ${famName(myFam())}'s Feast site to ${x.site}?`)}" data-ok="${esc(`Feast site: ${x.site}`)}"` })).join('')}</div>`;
+// Make this our stay (decision 77): the hotel filled in, dates default to the trip, one Save opens Our stay.
+SHEETS.makeStay = (o) => { const pl = placeById(o.id); const together = cur().housing === 'together'; const v = (k, d) => esc(o[k] ?? d);
+  return sheetHead(together ? 'Make this our stay' : 'Make this our stay') + `<label class="field"><span>Hotel</span><input class="input" data-sheet="name" value="${v('name', pl.name)}"></label>
+  <div class="cols"><label class="field sub"><span>Check-in</span><input class="input" type="date" data-sheet="checkIn" value="${v('checkIn', TRIP[0])}"></label><label class="field sub"><span>Check-out</span><input class="input" type="date" data-sheet="checkOut" value="${v('checkOut', TRIP[TRIP.length - 1])}"></label></div>
+  <label class="field"><span>Confirmation number</span><input class="input" data-sheet="confirm" value="${v('confirm', '')}"></label>
+  <label class="field"><span>Total cost</span><input class="input" inputmode="decimal" placeholder="$0" data-sheet="total" value="${v('total', '')}"></label>
+  ${together ? `<div class="field"><span>Payments</span>${Array.from({ length: o.pays }, (_, i) => `<div class="paybox"><label class="field sub"><span>What</span><input class="input" data-sheet="pay${i}what" placeholder="Deposit" value="${v(`pay${i}what`, '')}"></label><div class="cols rate pay"><label class="field sub"><span>Amount</span><input class="input" inputmode="decimal" placeholder="$0" data-sheet="pay${i}amount" value="${v(`pay${i}amount`, '')}"></label><label class="field sub"><span>Due</span><input class="input" type="date" data-sheet="pay${i}due" value="${v(`pay${i}due`, '')}"></label><button class="btn quiet x" data-act="delPay" data-i="${i}" aria-label="Remove payment">${ic('trash')}</button></div></div>`).join('')}<button class="btn quiet" data-act="addPay">${ic('plus')} New payment</button></div>` : ''}
+  <button class="btn main" data-act="saveStay">Save</button>`; };
 SHEETS.alerts = () => sheetHead('Alerts') + `<div class="card flush">${sw(true, "I'm running late and Change of plans", 'On the lock screen', 'data-act="toast" data-msg="Alerts turned off on this phone"')}</div>`;
 SHEETS.svcWhy = (o) => sheetHead(`Why ${PEOPLE[o.m].name} missed it`) + `<div class="chips" style="flex-wrap:wrap">${P_SVC_WHY.map(([k, l]) => `<button class="chip" data-act="svcWhy" data-v="${k}">${l}</button>`).join('')}</div>`;
 SHEETS.nameCoord = (o) => sheetHead('Name a site coordinator') + `<div class="field"><span>Feast site</span><div class="chips" style="flex-wrap:wrap">${COORD_SITES.map((x) => `<button class="chip ${o.site === x.site ? 'on' : ''}" data-act="sheetSet" data-k="site" data-v="${esc(x.site)}">${esc(x.site)}</button>`).join('')}</div></div>
@@ -1076,7 +1084,13 @@ const ACT = {
   addRate: () => { const o = S.sheet ? S.sheet.o : S.rate; o.rates = [...(o.rates || []), {}]; },
   delRate: (d) => { const o = S.sheet ? S.sheet.o : S.rate; o.rates = o.rates.filter((_, i) => i !== Number(d.i)); },
   sendRating: () => { const o = S.sheet ? S.sheet.o : S.rate; if (!ratesOk(o)) { toast('Each new rate needs an age range'); return; } if (S.sheet) { close(); toast('Rating saved'); } else { S.rate.step = 'thanks'; } },
-  makeStay: () => toast(GROUP.housing === 'together' ? 'Set as the group stay' : 'Set as your family stay'),
+  makeStay: (d) => open('makeStay', { id: d.id, pays: 1 }),
+  addPay: () => { S.sheet.o.pays++; },
+  delPay: (d) => { const o = S.sheet.o; const i = Number(d.i); for (let j = i; j < o.pays - 1; j++) ['what', 'amount', 'due'].forEach((k) => { o[`pay${j}${k}`] = o[`pay${j + 1}${k}`]; }); ['what', 'amount', 'due'].forEach((k) => delete o[`pay${o.pays - 1}${k}`]); o.pays--; },
+  saveStay: () => { const o = S.sheet.o; const pl = placeById(o.id); const name = o.name || pl.name; const num = (x) => Number(String(x || '').replace(/[^0-9.]/g, '')) || 0;
+    if (cur().housing === 'together') { const pays = Array.from({ length: o.pays }, (_, i) => ({ id: 'y' + nextId++, what: o[`pay${i}what`] || 'Payment', amount: num(o[`pay${i}amount`]), due: o[`pay${i}due`] || TRIP[0], paidBy: '', paidOn: '' })).filter((x) => x.amount); Object.assign(STAY, { name, place: o.id, checkIn: o.checkIn || TRIP[0], checkOut: o.checkOut || TRIP[TRIP.length - 1], confirm: o.confirm || '', total: num(o.total) || pays.reduce((t, x) => t + x.amount, 0), setBy: S.me, ...(pays.length ? { payments: pays } : {}) }); }
+    else Object.assign(OWN_STAYS[myFam()], { name, place: o.id, confirm: o.confirm || '' });
+    close(); S.stack.push({ r: 'stay' }); toast('Stay saved'); },
   suggest: () => open('suggest'),
   walletSettings: () => open('walletSettings'),
   addCost: () => open('addCost'), saveCost: () => { close(); toast('Shared cost added'); },
