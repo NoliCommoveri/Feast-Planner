@@ -1,0 +1,18 @@
+# Session 1: Sign up
+
+**Status:** planned. Branch and pull request: filled in when the session runs.
+
+**What people can do after it:** Sign up with an email link or a 6-digit code, unlock with a fingerprint or PIN, print a recovery sheet, add a second phone.
+
+**Behind the scenes:** Accounts, devices, codes, Resend, rate limits, the personal key; the sync engine adapted from Lifehack for many owners.
+
+**Read for this session** (nothing else unless one of these points to it):
+- `docs/plan/01-sign-in.md`
+- `docs/plan/11-architecture.md`
+- `docs/plan/decisions.md`, searching for the words above, not reading it all
+
+**Prototype screens it touches:** Sign up, Add a phone, Recovery sheet, Settings → Phones.
+
+**Jen's steps:** Make a Resend account and add its key as a secret (`docs/setup.md`, added that session).
+
+**Done when:** the prototype and the app match on every screen above (CLAUDE.md rule 3, when Jen asks), the tests pass, `README.md` lists what families can now do, and `docs/log/S01.md` is written.

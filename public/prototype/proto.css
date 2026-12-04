@@ -1,0 +1,7 @@
+/* Prototype only: the demo bar at the top. Everything else comes from ../theme.css. */
+.demo { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; padding: 0.45rem 0.6rem; background: #17213A; color: #fff; font-size: var(--text-xs); }
+.demo select { font: inherit; color: #17213A; background: #fff; font-size: var(--text-sm); min-height: 2.2rem; border-radius: 0.5rem; border: 0; padding: 0 0.4rem; max-width: 100%; }
+.demo .demo-seg { background: #2B3655; min-height: 2.2rem; }
+.demo .demo-seg button { color: #fff; font-size: var(--text-xs); min-height: 1.9rem; padding: 0 0.5rem; }
+.demo .demo-seg button.on { background: var(--gold); color: #17213A; }
+@media print { .demo { display: none; } }

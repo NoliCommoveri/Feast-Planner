@@ -1,0 +1,10 @@
+{
+  "name": "feast-planner",
+  "private": true,
+  "type": "module",
+  "description": "Feast Planner. No build step and no packages; package.json only runs the tests (Claude and GitHub Actions run them, never Jen).",
+  "scripts": {
+    "test": "node --test tests/*.test.js",
+    "prototype": "node public/prototype/build.mjs"
+  }
+}

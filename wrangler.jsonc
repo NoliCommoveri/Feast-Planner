@@ -1,0 +1,22 @@
+// Feast Planner: one Cloudflare Worker serves the app (public/), the API (/api/) and /ops.
+// Cloudflare builds and deploys this by itself on every merge to main (connected in the
+// dashboard, docs/setup.md step 2). Jen never runs wrangler.
+{
+  "name": "feast-planner",
+  "main": "worker/src/index.js",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*", "/ops", "/ops/*"]
+  },
+  // The address, feast.immotus.app, is attached in the dashboard (Settings → Domains & Routes).
+  // Sign-in with a fingerprint will be tied to it, so it must never change once families are on.
+  "vars": {
+    "ALLOWED_ORIGIN": "https://feast.immotus.app"
+  }
+
+  // The database (D1) and photo storage (R2) are added here once Jen creates them
+  // (docs/setup.md steps 5 and 6) and sends the database ID. Until then the Worker runs
+  // without them: the app loads and /ops says there is no database yet.
+}

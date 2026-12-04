@@ -17,6 +17,8 @@ Jen's mockups of the four main screens, in four color directions. They show **th
 
 The green, purple and rust versions stay here as the other directions she looked at.
 
+**How it reads (Jen, Dec 4; CLAUDE.md section 4):** usable by an average 11-year-old; settings on one Settings page of tiles, linked from where they're used; no explanatory text on screens (help behind a small ⓘ); plain business-style wording, never cute or talking down. Where a mockup shows a line of explanation (like "🔒 Only you can see this"), it becomes an ⓘ or an icon with no sentence.
+
 ## What all four share (build to this)
 
 - **A colored header bar** with a white icon and the screen's name, and one action on the right (bell and profile on Home; family on Calendar; settings on Wallet).
@@ -30,8 +32,12 @@ The green, purple and rust versions stay here as the other directions she looked
 ## How it lines up with the plan (to settle in the prototype, not by guessing)
 
 - **Wallet categories**: the mockups show Lodging, Food, Travel, Entertainment; the plan has those plus Gifts, Other and your own (as Lifehack). Show all that have a budget or spending.
-- **I track my tithes elsewhere** (plan part 1): the Wallet tab goes away for that person, so their bottom bar has three tabs.
+- **I track my tithes elsewhere** (`docs/plan/08-wallet-and-costs.md`): the Wallet tab goes away for that person, so their bottom bar has three tabs.
 - **Home's counts**: "8 days until the Feast" (purple, blue, red) is clearer than "8 days" (green), since the Feast itself is 8 days long. Before the Feast it counts down; during it, "Day 3 of 8".
 - **Today's rows**: the green one shows "Choose a place" for a lunch with no place yet, and "Speaker schedule" before a speaker is posted; others show the place and "Speaker: John Carter". Both are right, for different moments.
-- **Not drawn yet** (the prototype adds them in the same style): sign up and join a family, the family's page, a plan's page with Invite and Going / Maybe / Can't, a place's page with ratings, services, shared costs, the kids' version (Today, My Feast money as a jar, The whole Feast, Ask to add), settings, the admin page and the public **Rate these places** page.
+- **Not drawn yet** (the prototype adds them in the same style): sign up and join a family, the family's page, a plan's page with Invite and Going / Maybe / Can't, a place's page with ratings, services, shared costs, the kids' version (Today, My Feast money as a jar, The whole Feast, Ask to add), settings, the admin page, the group (its families, organizers, the housing setting, the shared stay with payment due dates, paybacks between families), the public **Rate these places** page, church activities with Going / Not going per person and the count, **Open activities** (post one, Join), the directory, friends (friend code, Accept / Not now) and the site's board.
 - **Photos** on Explore cards come from the catalog or the place's own site where allowed; without one, a tinted icon square in the same size.
+
+## The prototype
+
+Built in session 0: `public/prototype/`, online at `/prototype/` and on claude.ai as "Feast Planner Prototype" (https://claude.ai/artifact/GU9WNeLm759guBTHFrUEjb). The bar at its top switches Before / During the Feast, whose phone it is (Group organizer, Full access, Limited access, Kid), and the other pages (Sign up, the public rating page, Admin). Every screen in the not-drawn list above is now drawn there.

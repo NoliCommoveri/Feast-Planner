@@ -1,8 +1,8 @@
 # Feast Planner: rules for Claude
 
-**Who's who.** **Jen** owns, builds and runs Feast Planner. She's the only one who merges, and the only admin until she names site helpers. **Families** use it: parents, kids and friends in other families who keep the Feast. **Mom** is one of them. She also uses Lifehack (`NoliCommoveri/Lifehack`), Jen's app for her, and the two apps share Feast information so nobody types anything twice (`docs/PLAN.md` part 8).
+**Who's who.** **Jen** owns, builds and runs Feast Planner. She's the only one who merges, and the only admin until she names site coordinators. **Families** use it: parents, kids and friends in other families who keep the Feast. **Mom** is one of them. She also uses Lifehack (`NoliCommoveri/Lifehack`), Jen's app for her, and the two apps share Feast information so nobody types anything twice (`docs/plan/12-lifehack-link.md`).
 
-**The plan is `docs/PLAN.md`.** It has what people can do, how it's built, the order of sessions (part 10) and Jen's answers (part 11). The visual direction is in `docs/design/`. Read both before any session.
+**Start every session with `docs/START.md`.** It says what to read and where everything goes. The plan is split by topic in `docs/plan/` (one short file each, plus `decisions.md` for Jen's answers); the order of work is in `docs/sessions/` (one file per session, with pointers to the plan files it needs); what each session did is in `docs/log/`; the look is in `docs/design/`. Read only what the session's file points to: Jen's apps grow past their first plans, and orienting must stay cheap.
 
 The app is **Feast Planner** at **feast.immotus.app**. Words in the app say "you" and "your family", never "her".
 
@@ -16,34 +16,34 @@ Jen has no terminal, CLI or Node install. Nothing in building, deploying or runn
 - **Database changes apply themselves** (Lifehack's `worker/src/gate.js` pattern, copied in at session 0). The first request after a deploy applies any pending migration, all or nothing. The API answers 503 `maintenance` only while that runs or if it fails, and the app treats that as offline. A drifted migration is never touched automatically. Never ask Jen to paste SQL. Add a new numbered file in `worker/src/migrations/` plus a line in its `index.js`, and never edit a shipped one.
 - **`/ops` is the fallback**: a page on the Worker, signed in with the `OPS_TOKEN` secret, with no scripts. It shows each migration as applied, pending, drifted or orphaned. A pending one there means applying it failed, and **Apply pending** re-runs it and shows the error.
 - **Health is on `/ops` too.** It shows counts, times and each free allowance against its limit (amber at 70%), never anyone's records, names, emails, device names or keys. New things worth watching go there, not in a log Jen would need a terminal to read. The switch that opens sign-up to everyone lives there too.
-- **Cloudflare and other settings Jen must make** (creating the database, adding a secret like the Resend key, turning on Turnstile) are written as dashboard click paths, with the exact names of menus and buttons, in the README. If Jen needs to send Claude a value (like a database ID), say exactly where on the page to find it. Claude then puts it in `wrangler.jsonc` and pushes.
+- **Cloudflare and other settings Jen must make** (creating the database, adding a secret like the Resend key, turning on Turnstile) are written as dashboard click paths, with the exact names of menus and buttons, in `docs/setup.md`. If Jen needs to send Claude a value (like a database ID), say exactly where on the page to find it. Claude then puts it in `wrangler.jsonc` and pushes.
 - **Before writing any instructions for Jen, check them for commands.** If a step seems to need one, find the dashboard or GitHub way, or have the Worker or a GitHub Action do it.
 
 ## 1b. Never gate anything on one person's phone.
 
-Nothing may work only on one phone or one kind of person's phone unless Jen explicitly says so: no feature, check, screen or button. A parent can do anything for a kid from any of their phones; any family member's phone can let a family member back in. If you think something should be limited to one phone or one role, propose it to Jen with the reason and wait for her OK; don't build it first.
+Nothing may work only on one phone or one kind of person's phone unless Jen explicitly says so: no feature, check, screen or button. A parent (an adult with full access in the family) can do anything for a kid from any of their phones; any family member's phone can let a family member back in. If you think something should be limited to one phone or one role, propose it to Jen with the reason and wait for her OK; don't build it first.
 
-The exceptions Jen already made (`docs/PLAN.md`): a kid's calendar lock and their invitations to other families need a parent's OK, and a kid's wallet is seen only by that kid and the family's adults. **Those checks run on the server on every save**, never only on the kid's phone.
+The exceptions Jen already made (`docs/plan/03-kids.md`): a kid's calendar lock and their invitations to other families need a parent's OK, and a kid's wallet is seen only by that kid and the family's full-access adults (not limited-access adults, not grown brothers and sisters, not the rest of the group). "Organizer" is a group's role; in a family, adults have full or limited access, and "a parent" means full access. **Those checks run on the server on every save**, never only on the kid's phone.
 
 ## 1c. Privacy and the catalog.
 
-- The server never sees anyone's plans, money, notes, names or kids in the clear: personal, family, kid-wallet and invited-plan records are encrypted on the phone (`docs/PLAN.md` parts 2 and 5). Only the public catalog and public ratings are plain.
-- Nothing is published to the catalog without Jen's or a site helper's OK. Typed words from the public rating page wait for an OK too; stars and tapped choices count right away.
+- The server never sees anyone's plans, money, notes, names or kids in the clear: personal, family, kid-wallet and invited-plan records are encrypted on the phone (`docs/plan/10-privacy.md`, `docs/plan/01-sign-in.md`). Only the public catalog and public ratings are plain.
+- Nothing is published to the catalog without Jen's or a site coordinator's OK. Open activities and board posts are not the catalog: they show right away, with **Report** on each and **Hide** for Jen or the site coordinator (Jen, Dec 4). Typed words from the public rating page wait for an OK too; stars and tapped choices count right away.
 - Never copy anything from behind a sign-in (COGWA's member pages), never copy Google or Yelp reviews, and link every catalog entry to its source.
 - The public rating page keeps no name, email, phone or location: only a one-way hash of the address with a salt that changes daily.
 
 ## 1d. Rules copied from Lifehack stay the same.
 
-The holy-day dates, Feast days, places, planner slots, services, shared costs and paybacks, kid or adult, second tithe categories and going over, sync merge and encryption are copied from Lifehack (`docs/PLAN.md` part 4) so both apps agree on every date and dollar. Keep them the same: a change to one of them here goes into Lifehack too, in a Lifehack session the same week (Lifehack's own rules apply there). Never change Lifehack from a Feast Planner session. Tithes are never policed: going over says so and saves anyway.
+The holy-day dates, Feast days, places, planner slots, services, shared costs and paybacks, kid or adult, second tithe categories and going over, sync merge and encryption are copied from Lifehack (`docs/plan/11-architecture.md`) so both apps agree on every date and dollar. Keep them the same: a change to one of them here goes into Lifehack too, in a Lifehack session the same week (Lifehack's own rules apply there). Never change Lifehack from a Feast Planner session. Tithes are never policed: going over says so and saves anyway.
 
 ## 2. End every session with a recap for Jen.
 
 The last message of each session has two short parts, in plain words, no code or file names:
 
 - **What people can do now.** Only things a family can actually do in the app today: merged to `main` and deployed at feast.immotus.app. Say each as something they do ("Join your family with a code"), grouped by screen. Leave out anything not merged yet, built but hidden, planned, or behind the scenes (tests, sync code, `/ops`, migrations). If this session's work is waiting on a pull request, say so separately: "Once you merge it, families will also be able to …".
-- **Next session.** What the next planned session should deliver, from `docs/PLAN.md` part 10 and the README's "Still to come", again as things people will be able to do, plus anything Jen has to do first (a merge, a dashboard step).
+- **Next session.** What the next planned session should deliver, from `docs/sessions/README.md`, again as things people will be able to do, plus anything Jen has to do first (a merge, a dashboard step).
 
-Check the recap against the code on `main`, not against memory or the plan. Keep the README's "What works now" in step with it.
+Check the recap against the code on `main`, not against memory or the plan. Keep `README.md` in step with it: it lists only what families can do today, nothing planned and no history. Write `docs/log/SNN.md` for the session and mark its status in `docs/sessions/`.
 
 ## 3. The prototype is the plan. Check it every session.
 
@@ -57,6 +57,15 @@ The clickable prototype (`public/prototype/`, online at `/prototype/` and on cla
 - **Only what the session touched, and only when Jen asks.** The side-by-side check covers the screens built or changed in this session. Don't run it, and don't open the pull request, until Jen asks: she may have more requests first, and those go into the same session's work. Tests and the prototype rebuild still run as Claude goes.
 - Nothing in the prototype may be dropped by accident. When rebuilding a screen, keep everything it already shows unless Jen asked for it to go.
 
-## 4. Asking Jen
+## 4. How the app reads and works (Jen, Dec 4)
 
-Ask Jen questions **one at a time** (Jen, Dec 4), each with a recommended answer first. Write her answers into `docs/PLAN.md` part 11 (or the plan section they belong to) with the date.
+1. **An average 11-year-old can find their way around and use every screen.** Plain navigation, big obvious tap targets, the same place for the same thing on every screen.
+2. **Little to no automatic behavior that depends on someone knowing how to mark something.** If a feature only works when a user tagged, flagged or filled in something the right way, rethink it. Settings that must exist live on **one clearly marked Settings page made of tiles**, with direct links ("doors") to the right setting from the screens where people actually work.
+3. **No explanatory copy on the page.** Help, notices and hints sit behind a small **ⓘ** that opens on tap. Labels, buttons, headings, counts and short confirmations or errors after an action are fine; sentences explaining the screen are not.
+4. **Don't talk down to anyone.** Even though kids can use it, every label, message and help text is written in a plain business-communication style: direct, specific, adult. No cute or narrated copy ("every day with your stuff, in order", "Yay!", "Oops!").
+
+Check every screen against these in the prototype and the app, and any wording written into `docs/plan/`, before the pull request.
+
+## 5. Asking Jen
+
+Ask Jen questions **one at a time** (Jen, Dec 4), each with a recommended answer first. Write her answers into `docs/plan/decisions.md` (numbered, with the date) and into the plan file they belong to, so the plan files always hold only the current answer.
