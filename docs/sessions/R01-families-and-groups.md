@@ -2,7 +2,7 @@
 
 **Status:** in progress. Prototype only (decision 46): nothing is built in the app.
 
-**The feature:** Start or join a family; full and limited access; kids and people without accounts; leave or remove; start or join a group; organizers; the housing setting; Send to.
+**The feature:** Setting up: Start a family, Who's in your family, Invite your family, Join a family, Start a group, Invite families, Join a group (the prototype's Sign up, steps 5 and 6); start or join a family; full and limited access; kids and people without accounts; leave or remove; start or join a group; organizers; the housing setting; Send to.
 
 **Views to show:** a family member in another family of the group (not the organizer), the group organizer, a limited-access adult. The prototype's whose-phone switch has only Jen's family today, so add a phone for an adult in another family of the group.
 

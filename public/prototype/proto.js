@@ -189,6 +189,9 @@ const INFO = {
   letin: ['Letting someone back in', 'The six digits confirm the two phones are connected to each other. Seeing the person, or hearing them on a call, confirms who it is.'],
   board: ['Board', `Visible to all Feast Planner users at ${SITE.short}. House rules: be courteous, no selling, no private details about others. Posts can be reported and hidden.`],
   rating: ['Ratings', 'Ratings are opinions from Feast attendees, not kitchen inspections. Ratings from app families and the public page are combined.'],
+  famCode: ['Family code', 'Adults and kids with their own phone join with this code or link. People without an account are added by name.'],
+  grpCode: ['Group code', 'Each family joins with this code or link. Anyone in the group with full access can invite.'],
+  group: ['Groups', 'A group is the families who plan the Feast together. A family traveling alone needs no group.'],
   access: ['Access levels', "Full access: plans, family codes, people, kids' phones and Feast money. Limited access: plans and their own wallet. Organizer: the group's settings and codes."],
   contact: ['Contact details', 'Your phone and email are visible to your family and the families in your group, and are used only to send codes and links. The sign-in email is separate and never shown. The directory listing has its own switches.'],
   sendto: ['Send to', 'Lists people in your family and group who added a phone or email, and directory families who listed theirs. Nothing is sent from Feast Planner: your messages or email app opens with the code or link filled in.'],
@@ -202,7 +205,7 @@ const INFO = {
 // ---------- state ----------
 const S = {
   when: 'during', me: 'jen', page: 'app', tab: 'home', stack: [], day: '', sheet: null, pop: null, toast: null,
-  exploreCat: 'All', exploreQ: '', saved: new Set(['cafe', 'golf']), boardTopic: '', signup: 0, rate: { tab: 'eat', step: 'list', place: '', stars: 0, tips: new Set(), kids: '', again: '' }, admin: 'queue', kmTab: 'all',
+  exploreCat: 'All', exploreQ: '', saved: new Set(['cafe', 'golf']), boardTopic: '', signup: 'email', suHist: [], suAlone: false, rate: { tab: 'eat', step: 'list', place: '', stars: 0, tips: new Set(), kids: '', again: '' }, admin: 'queue', kmTab: 'all',
 };
 const me = () => PEOPLE[S.me];
 const myFam = () => me().fam;
@@ -806,18 +809,31 @@ const rateForm = (o) => `<div class="starpick">${[1, 2, 3, 4, 5].map((n) => `<bu
 
 // ---------- other pages: sign up, the public rating page, the admin page ----------
 const PAGES = {};
+const SU_STEP = { email: 1, check: 2, unlock: 3, recovery: 4, family: 5, famStart: 5, famPeople: 5, famCode: 5, famJoin: 5, group: 6, grpStart: 6, grpInvite: 6, grpJoin: 6 };
+const suHead = (t, i = '') => `<div style="display:flex;align-items:center;justify-content:space-between;gap:.5rem"><h2 style="font-size:var(--text-xl)">${t}</h2>${i ? info(i) : ''}</div>`;
+const suCode = (code, what, until) => `<div class="card" style="align-items:center">${qrSvg()}<div class="code" style="width:100%">${code}</div><div class="sub" style="color:var(--muted);font-size:var(--text-sm)">${until}</div></div><div class="btns"><button class="btn" data-act="sendTo" data-what="${what}">${ic('share')} Send to</button><button class="btn" data-act="toast" data-msg="Link copied">${ic('link')} Copy link</button></div>`;
 PAGES.signup = () => {
   const st = S.signup;
-  const steps = [
-    () => `<h2 style="font-size:var(--text-xl)">Sign in</h2><label class="field"><span>Email</span><input class="input" type="email" placeholder="you@example.com"></label><button class="btn main" data-act="su" data-n="1">Email me a link</button><button class="btn quiet" data-act="su" data-n="1">I have a code</button>`,
-    () => `<h2 style="font-size:var(--text-xl)">Check your email</h2><div>Tap the link, or type the 6-digit code from the same email.</div><input class="input digits" inputmode="numeric" maxlength="6" placeholder="000000"><button class="btn main" data-act="su" data-n="2">Continue</button>`,
-    () => `<h2 style="font-size:var(--text-xl)">Unlock on this phone</h2><button class="btn main" data-act="su" data-n="3">${ic('key')} Use fingerprint</button><button class="btn quiet" data-act="su" data-n="3">Use a 6-digit PIN</button>`,
-    () => `<h2 style="font-size:var(--text-xl)">Recovery sheet</h2><div class="card">${qrSvg()}<div class="code">TQ4M-8XKD-2PWE-HN7R</div></div><div style="display:flex;align-items:center;gap:.4rem"><button class="btn main" data-act="su" data-n="4">${ic('print')} Print my recovery sheet</button>${info('recovery')}</div><button class="btn quiet" data-act="su" data-n="4">Later</button>`,
-    () => `<h2 style="font-size:var(--text-xl)">Your family</h2><button class="btn main" data-act="su" data-n="5">${ic('plus')} Start a family</button><label class="field"><span>Or join with a code</span><input class="input" placeholder="XXXX-XXXX" style="text-transform:uppercase"></label><button class="btn" data-act="su" data-n="5">Join a family</button>`,
-    () => `<h2 style="font-size:var(--text-xl)">Your group</h2><button class="btn main" data-act="su" data-n="6">${ic('plus')} Start a group</button><label class="field"><span>Or join with a code</span><input class="input" placeholder="XXXX-XXXX" style="text-transform:uppercase"></label><button class="btn" data-act="su" data-n="6">Join a group</button><button class="btn quiet" data-act="su" data-n="6">We travel alone</button>`,
-    () => `<h2 style="font-size:var(--text-xl)">${ic('check')} Ready</h2><div>${esc(famName('carsons'))} · ${esc(GROUP.name)}</div><button class="btn main" data-act="suDone">Open Feast Planner</button>`,
-  ];
-  return bar('Feast Planner', 'wheat', { back: st > 0 }) + `<main class="screen"><div class="step" style="color:var(--muted);font-weight:700;font-size:var(--text-sm)">Step ${Math.min(st + 1, 6)} of 6</div><div class="card">${steps[st]()}</div></main>`;
+  const carsons = famMembers('carsons');
+  const mine = carsons.filter((m) => m.id === 'jen' || m.access === 'kid');
+  const steps = {
+    email: () => `<h2 style="font-size:var(--text-xl)">Sign in</h2><label class="field"><span>Email</span><input class="input" type="email" placeholder="you@example.com"></label><button class="btn main" data-act="su" data-n="check">Email me a link</button><button class="btn quiet" data-act="su" data-n="check">I have a code</button>`,
+    check: () => `<h2 style="font-size:var(--text-xl)">Check your email</h2><div>Tap the link, or type the 6-digit code from the same email.</div><input class="input digits" inputmode="numeric" maxlength="6" placeholder="000000"><button class="btn main" data-act="su" data-n="unlock">Continue</button>`,
+    unlock: () => `<h2 style="font-size:var(--text-xl)">Unlock on this phone</h2><button class="btn main" data-act="su" data-n="recovery">${ic('key')} Use fingerprint</button><button class="btn quiet" data-act="su" data-n="recovery">Use a 6-digit PIN</button>`,
+    recovery: () => `<h2 style="font-size:var(--text-xl)">Recovery sheet</h2><div class="card">${qrSvg()}<div class="code">TQ4M-8XKD-2PWE-HN7R</div></div><div style="display:flex;align-items:center;gap:.4rem"><button class="btn main" data-act="su" data-n="family">${ic('print')} Print my recovery sheet</button>${info('recovery')}</div><button class="btn quiet" data-act="su" data-n="family">Later</button>`,
+    family: () => `${suHead('Your family')}<button class="btn main" data-act="su" data-n="famStart">${ic('plus')} Start a family</button><label class="field"><span>Or join with a code</span><input class="input" placeholder="XXXX-XXXX" style="text-transform:uppercase"></label><button class="btn" data-act="su" data-n="famJoin">Join a family</button>`,
+    famStart: () => `${suHead('Start a family')}<label class="field"><span>Family name</span><input class="input" value="${esc(famName('carsons'))}"></label><button class="btn main" data-act="su" data-n="famPeople">Next</button>`,
+    famPeople: () => `${suHead("Who's in your family", 'access')}<div class="card flush">${mine.map((m) => row({ avatar: initials(m.name), name: `${esc(m.name)}${m.id === 'jen' ? ' (you)' : ''}`, sub: accessText(m) })).join('')}</div><button class="btn" data-act="addMember">${ic('userPlus')} Add someone without an account</button><button class="btn main" data-act="su" data-n="famCode">Next</button>`,
+    famCode: () => `${suHead('Invite your family', 'famCode')}${suCode(GROUP.familyCode.carsons, 'the family code', `Works until ${dayShort(addDays(today(), 7))} · 10 people`)}<button class="btn main" data-act="su" data-n="group">Next</button>`,
+    famJoin: () => `${suHead(`Join ${esc(famName('carsons'))}?`)}<div class="card flush">${carsons.map((m) => row({ avatar: initials(m.name), name: esc(m.name), sub: accessText(m) })).join('')}</div><button class="btn main" data-act="su" data-n="ready">Join</button><button class="btn quiet" data-back>Not this family</button>`,
+    group: () => `${suHead('Your group', 'group')}<button class="btn main" data-act="su" data-n="grpStart">${ic('plus')} Start a group</button><label class="field"><span>Or join with a code</span><input class="input" placeholder="XXXX-XXXX" style="text-transform:uppercase"></label><button class="btn" data-act="su" data-n="grpJoin">Join a group</button><button class="btn quiet" data-act="su" data-n="ready" data-alone="1">We travel alone</button>`,
+    grpStart: () => `${suHead('Start a group')}<label class="field"><span>Group name</span><input class="input" value="${esc(GROUP.name)}"></label><div class="field"><span>Housing ${info('housing')}</span><div class="seg"><button class="${GROUP.housing === 'together' ? 'on' : ''}" data-act="housing" data-v="together">We stay together</button><button class="${GROUP.housing === 'own' ? 'on' : ''}" data-act="housing" data-v="own">Each family books its own</button></div></div><button class="btn main" data-act="su" data-n="grpInvite">Next</button>`,
+    grpInvite: () => `${suHead('Invite families', 'grpCode')}${suCode(GROUP.code, 'the group code', `Works until ${dayShort(addDays(today(), 7))}`)}<button class="btn main" data-act="su" data-n="ready">Next</button>`,
+    grpJoin: () => `${suHead(`Join ${esc(GROUP.name)}?`)}<div class="sub" style="color:var(--muted)">Organizer: ${GROUP.organizers.map((o) => esc(PEOPLE[o].name)).join(', ')}</div><div class="card flush">${Object.keys(FAMS).filter((f) => f !== 'carsons').map((f) => row({ avatar: initials(famName(f)), name: esc(famName(f)), sub: famMembers(f).map((m) => esc(m.name)).join(', ') })).join('')}</div><button class="btn main" data-act="su" data-n="ready">Join</button><button class="btn quiet" data-back>Not this group</button>`,
+    ready: () => `${suHead(`${ic('check')} Ready`)}<div>${esc(famName('carsons'))}${S.suAlone ? '' : ` · ${esc(GROUP.name)}`}</div><button class="btn main" data-act="suDone">Open Feast Planner</button>`,
+  };
+  const n = SU_STEP[st];
+  return bar('Feast Planner', 'wheat', { back: S.suHist.length > 0 }) + `<main class="screen">${n ? `<div class="step" style="color:var(--muted);font-weight:700;font-size:var(--text-sm)">Step ${n} of 6</div>` : ''}<div class="card">${steps[st]()}</div></main>`;
 };
 PAGES.rate = () => {
   const R = S.rate;
@@ -994,7 +1010,7 @@ const ACT = {
   answerInvite: (d) => { const i = INVITES_IN.find((x) => x.id === d.id); i.ans = d.v; if (d.v !== "Can't") PLANS.push({ id: 'p' + nextId++, date: i.date, slot: 'Lunch', time: i.time, title: i.title, words: `With ${i.from}`, vis: 'family', fam: myFam(), by: S.me }); toast(`Answered: ${d.v}`); },
   letIn: (d) => open('letIn', { who: d.who, step: '' }), letInYes: () => { S.sheet.o.step = 'yes'; }, letInNo: () => { S.sheet.o.step = 'call'; }, letInDone: () => { close(); toast('Let back in'); },
   settingsTile: (d) => { const m = { profile: () => open('profile'), phones: () => toast(isKid() ? 'Change your PIN' : 'This phone and Mike’s tablet. Add a phone shows a code.'), recovery: () => toast('Print a new recovery sheet'), family: () => S.stack.push({ r: 'family' }), group: () => S.stack.push({ r: 'group' }), site: () => S.stack.push({ r: 'site' }), past: () => S.stack.push({ r: 'past' }), walletSet: () => open('walletSettings'), friends: () => S.stack.push({ r: 'friends' }), listing: () => S.stack.push({ r: 'listing' }), linked: () => toast('Link Lifehack: shows a code on the other app'), alerts: () => open('alerts'), signout: () => toast('Signed out') }; m[d.k](); },
-  su: (d) => { S.signup = Number(d.n); }, suDone: () => { S.page = 'app'; S.signup = 0; S.tab = 'home'; S.stack = []; },
+  su: (d) => { S.suHist.push(S.signup); if (d.alone) S.suAlone = true; S.signup = d.n; }, suDone: () => { S.page = 'app'; S.signup = 'email'; S.suHist = []; S.suAlone = false; S.tab = 'home'; S.stack = []; },
   rateTab: (d) => { S.rate.tab = d.t; }, ratePick: (d) => { Object.assign(S.rate, { step: 'place', place: d.id, stars: 0, tips: [], kids: '', again: '' }); },
   rateBack: () => { S.rate.step = 'list'; }, rateAnother: () => { S.rate.step = 'list'; }, rateSuggest: () => { S.rate.step = 'suggest'; }, rateSuggestSent: () => { S.rate.step = 'list'; toast('Sent for review'); },
   adminTab: (d) => { S.admin = d.t; },
@@ -1009,7 +1025,7 @@ root.addEventListener('click', (e) => {
   if (el.dataset.act === 'close' && el.classList.contains('veil') && t.closest('[data-stop]')) return;
   if (el.dataset.info) { S.pop = el.dataset.info; render(); return; }
   if (el.dataset.demoWhen) { S.when = el.dataset.demoWhen; S.day = ''; render(); return; }
-  if (el.hasAttribute('data-back')) { if (S.page === 'signup') S.signup = Math.max(0, S.signup - 1); else S.stack.pop(); render(); return; }
+  if (el.hasAttribute('data-back')) { if (S.page === 'signup') { S.signup = S.suHist.pop() || 'email'; if (S.signup === 'group') S.suAlone = false; } else S.stack.pop(); render(); return; }
   if (el.dataset.tab) { S.tab = el.dataset.tab; S.stack = []; S.day = ''; render(); window.scrollTo(0, 0); return; }
   if (el.dataset.go) { if (el.dataset.go !== 'cal') S.stack.push({ r: el.dataset.go, id: el.dataset.id }); close(); render(); window.scrollTo(0, 0); return; }
   const fn = ACT[el.dataset.act];
