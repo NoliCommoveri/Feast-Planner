@@ -1294,7 +1294,7 @@ SCREENS.group = () => {
   <div class="card"><b style="font-size:var(--text-lg)">${esc(GROUP.name)}</b><div class="sub" style="color:var(--muted)">${Object.keys(FAMS).length} families · Organizer: ${GROUP.organizers.map((o) => esc(PEOPLE[o].name)).join(', ')}</div>
   <div><span class="tag">${GROUP.housing === 'together' ? 'We stay together' : 'Each family books its own'}</span> ${info('housing')}</div></div>
   ${sec('Families')}
-  <div class="card flush">${Object.keys(FAMS).map((f) => row({ avatar: initials(famName(f)), name: `${esc(famName(f))}${f === myFam() ? ' (you)' : ''}`, sub: famMembers(f).map((m) => m.name).join(', '), attrs: f === myFam() ? 'data-go="family"' : '', chev: f === myFam() })).join('')}</div>
+  <div class="card flush">${Object.keys(FAMS).map((f) => row({ avatar: initials(famName(f)), name: `${esc(famName(f))}${f === myFam() ? ' (you)' : ''}`, sub: famMembers(f).map((m) => m.name).join(', '), attrs: f === myFam() ? 'data-go="family"' : `data-go="otherFam" data-id="${f}"`, chev: true })).join('')}</div>
   <div class="card flush">${row({ icon: 'bed', tint: 't-blue', name: 'Our stay', sub: GROUP.housing === 'together' ? nextPaymentText() : esc(OWN_STAYS[myFam()].name), attrs: 'data-go="stay"', chev: true })}${row({ icon: 'split', tint: 't-gold', name: 'Shared costs', sub: costSummary(), attrs: 'data-go="costs"', chev: true })}</div>
   ${isFull() ? `<button class="btn main" data-act="inviteGroup">${ic('userPlus')} Invite to the group</button>` : ''}
   ${org ? '' : `<button class="btn quiet" data-act="confirm" data-msg="Leave ${esc(GROUP.name)}?" data-ok="Left the group">${ic('door')} Leave group</button>`}
@@ -1313,6 +1313,17 @@ SCREENS.family = () => {
 </main>`;
 };
 
+SCREENS.otherFam = (f) => {
+  const fam = famMembers(f);
+  const reach = fam.filter((m) => m.access !== 'kid' && (typeof m.phone === 'string' || m.email));
+  return bar(famName(f), 'family', { back: true }) + `<main class="screen">
+  <div class="card flush">${fam.map((m) => row({ avatar: initials(m.name), name: esc(m.name), sub: m.access === 'kid' ? 'Kid' : 'Adult' })).join('')}</div>
+  ${reach.map((m) => `${sec(esc(m.name))}<div class="card flush">${typeof m.phone === 'string' ? contactRow('phone', m.phone, [['Call', 'Calls'], ['Text', 'Opens your messages to']]) : ''}${m.email ? contactRow('mail', m.email, [['Email', 'Opens your email to']]) : ''}</div>`).join('')}
+  <button class="btn main" data-act="toast" data-msg="Opens a chat with ${esc(famName(f))}">${ic('chat')} Message</button>
+  ${isOrg() ? `<button class="btn quiet" data-act="confirm" data-msg="Remove ${esc(famName(f))} from the group? The group's key changes." data-ok="${esc(famName(f))} removed">${ic('trash')} Remove from the group</button>` : ''}
+</main>`;
+};
+
 SCREENS.friends = () => {
   const f = myFam();
   return bar('Friends', 'users', { back: true }) + `<main class="screen">
@@ -1328,7 +1339,7 @@ SCREENS.directory = () => bar('Directory', 'book', { back: true, actions: info('
   <div class="card flush">${DIRECTORY.map((d, i) => row({ avatar: initials(d.fam), name: esc(d.fam), sub: [d.adults, d.from, d.site].filter(Boolean).map(esc).join(' · '), attrs: `data-go="dir" data-id="${i}"`, chev: true })).join('')}</div>
   ${isFull() ? `<button class="btn main" data-go="listing">${ic('edit')} Our listing</button>` : `<button class="btn main" data-go="listing">${ic('edit')} My listing</button>`}
 </main>`;
-const contactRow = (icon, v, acts) => `<div class="row" style="cursor:default"><span class="sq t-blue">${ic(icon)}</span><span class="txt"><span class="name">${esc(v)}</span></span>${acts.map(([l, m]) => `<button class="btn" style="min-height:2.4rem;padding:.2rem .8rem" data-act="toast" data-msg="${esc(m)} ${esc(v)}">${l}</button>`).join('')}</div>`;
+const contactRow = (icon, v, acts) => `<div class="row" style="cursor:default"><span class="sq t-blue">${ic(icon)}</span><span class="txt"><span class="name" style="white-space:nowrap">${esc(v)}</span></span>${acts.map(([l, m]) => `<button class="btn" style="min-height:2.4rem;padding:.2rem .8rem" data-act="toast" data-msg="${esc(m)} ${esc(v)}">${l}</button>`).join('')}</div>`;
 SCREENS.dir = (i) => {
   const d = DIRECTORY[i];
   const friend = FRIENDS[myFam()].includes(d.fam);
