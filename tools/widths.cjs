@@ -83,9 +83,12 @@ const REVIEWS = {
     ['jen: change site', async (p) => { await close(p); await app(p, 'jen'); await settings(p, 'site'); await p.click('[data-act="changeSite"]'); }],
     ['jen: settings', async (p) => { await close(p); await app(p, 'jen'); await settings(p); }],
     ['jen: admin tile opens admin', async (p) => { await p.click('[data-k="admin"]'); }],
-    ...[['sites', 'Sites'], ['queue', 'Catalog'], ['held', 'Held'], ['reports', 'Reports'], ['qr', 'QR cards']].map(([t, n]) => [`admin (Jen): ${n}`, async (p) => { await close(p); await p.selectOption('[data-demo="page"]', 'admin'); await p.click(`[data-act="adminTab"][data-t="${t}"]`); }]),
-    ['admin (Jen): name a coordinator', async (p) => { await p.click('[data-act="adminTab"][data-t="sites"]'); await p.click('[data-act="nameCoord"]'); }],
-    ...[['queue', 'Catalog'], ['held', 'Held'], ['reports', 'Reports'], ['qr', 'QR cards']].map(([t, n]) => [`site coordinator: ${n}`, async (p) => { await close(p); await p.selectOption('[data-demo="page"]', 'coord'); await p.click(`[data-act="adminTab"][data-t="${t}"]`); }]),
+    ...[['sites', 'Sites'], ['queue', 'Catalog (form)'], ['held', 'Held'], ['reports', 'Reports'], ['qr', 'QR cards']].map(([t, n]) => [`admin (Jen): ${n}`, async (p) => { await close(p); await p.selectOption('[data-demo="page"]', 'admin'); await p.click(`[data-act="adminTab"][data-t="${t}"]`); }]),
+    ['admin (Jen): site links (form)', async (p) => { await close(p); await p.selectOption('[data-demo="page"]', 'admin'); await p.click('[data-act="adminTab"][data-t="links"]'); }],
+    ['admin (Jen): copy to all sites (form)', async (p) => { await p.click('[data-act="copyLink"] >> nth=0'); }],
+    ['site coordinator: site links (form)', async (p) => { await p.selectOption('[data-demo="page"]', 'coord'); await p.click('[data-act="adminTab"][data-t="links"]'); }],
+    ['admin (Jen): name a coordinator', async (p) => { await p.selectOption('[data-demo="page"]', 'admin'); await p.click('[data-act="adminTab"][data-t="sites"]'); await p.click('[data-act="nameCoord"]'); }],
+    ...[['queue', 'Catalog (form)'], ['held', 'Held'], ['reports', 'Reports'], ['qr', 'QR cards']].map(([t, n]) => [`site coordinator: ${n}`, async (p) => { await close(p); await p.selectOption('[data-demo="page"]', 'coord'); await p.click(`[data-act="adminTab"][data-t="${t}"]`); }]),
   ],
 };
 
@@ -133,7 +136,7 @@ const probe = (longOk) => {
     await p.goto('file://' + path.join(__dirname, '..', 'public', 'prototype', 'index.html'));
     for (const [name, run] of steps) {
       try { await run(p); } catch (e) { failed.push(`${w}px ${name}: ${e.message.split('\n')[0]}`); continue; }
-      const bad = await p.evaluate(probe, /show more/i.test(name)); // after Show more the reader asked for the rest
+      const bad = await p.evaluate(probe, /show more|\(form\)/i.test(name)); // after Show more the reader asked for the rest; forms are exempt (4.7)
       bad.forEach((x) => problems.push(`${w}px (${label}) · ${name}: ${x}`));
       if (shots && (w === 320 || w === 430)) await p.screenshot({ path: path.join(shots, `${w}-${name.replace(/[^a-z0-9]+/gi, '-')}.png`), fullPage: true });
     }
