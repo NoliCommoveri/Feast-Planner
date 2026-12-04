@@ -105,6 +105,8 @@ button.row:hover { background: var(--cream); }
 .cols > .field { grid-row: span 2; display: grid; grid-template-rows: subgrid; gap: 0.3rem; }
 .cols > .field > span { align-self: end; }
 .field.sub > span { font-weight: 600; color: var(--muted); }
+.cols.rate { grid-template-columns: 1fr 1fr 1.3fr auto; margin-top: 0.5rem; }
+.cols.rate > .btn.x { grid-row: 2; align-self: stretch; min-width: var(--tap, 2.75rem); padding: 0 0.6rem; }
 @supports not (grid-template-rows: subgrid) { .cols > .field { display: flex; flex-direction: column; justify-content: flex-end; } }
 .input { min-height: var(--tap); border-radius: var(--radius-sm); border: 1.5px solid var(--line-strong); background: var(--surface); padding: 0.55rem 0.8rem; width: 100%; }
 textarea.input { min-height: 5rem; resize: vertical; }
@@ -807,7 +809,7 @@ const PLACES = [
   { id: 'shack', kind: 'eat', name: 'Seafood Shack', cat: 'Seafood', mi: 1.0, stars: 3.9, app: 5, pub: 4, tip: 'Most dishes have shellfish', adult: 24, kid: 12, ages: 'All ages', tint: 't-orange', icon: 'fork', x: 20, y: 30 },
   { id: 'trail', kind: 'do', name: 'Scenic Overlook Trail', cat: 'Outdoors', mi: 2.4, stars: 4.7, app: 14, pub: 11, adult: 0, kid: 0, ages: 'Over 6', tint: 't-green', icon: 'mountain', x: 16, y: 70 },
   { id: 'golf', kind: 'do', name: 'Dino Mini Golf', cat: 'Mini golf', mi: 0.9, stars: 4.5, app: 16, pub: 10, adult: 12, kid: 8, ages: 'All ages', tint: 't-green', icon: 'mountain', x: 84, y: 66 },
-  { id: 'water', kind: 'do', name: 'Wild Bear Falls', cat: 'Water park', mi: 3.1, stars: 4.3, app: 11, pub: 15, adult: 45, kid: 35, ages: 'Over 4', tint: 't-green', icon: 'mountain', x: 88, y: 22 },
+  { id: 'water', kind: 'do', name: 'Wild Bear Falls', cat: 'Water park', mi: 3.1, stars: 4.3, app: 11, pub: 15, adult: 45, kid: 35, rates: [{ a: 0, b: 2, c: 0 }], ages: 'All ages', tint: 't-green', icon: 'mountain', x: 88, y: 22 },
 ];
 const placeById = (id) => PLACES.find((p) => p.id === id);
 const CHURCH = [
@@ -1200,7 +1202,7 @@ SCREENS.open = (id) => {
   <div class="card"><div style="display:flex;gap:.7rem;align-items:center"><span class="sq t-gold">${ic('ticket')}</span><div><b style="font-size:var(--text-lg)">${esc(o.title)}</b><div class="sub" style="color:var(--muted)">${dayShort(o.date)} · ${time12(o.time)}</div></div></div>
   <div>${ic('pin')} ${esc(pl ? pl.name : o.words)}</div>
   <div><span class="tag gold">Host: ${esc(hostName(o))}</span> <span class="tag">${esc(o.forWho)}</span> ${o.limit ? `<span class="tag muted">Room for ${o.limit}</span>` : ''}</div>
-  <div>${o.adult || o.kid ? `Estimated cost: ${money(o.adult)} per adult, ${money(o.kid)} per kid` : 'Free'}</div>
+  <div>${costText(o)}</div>
   ${o.note ? `<div>${esc(o.note)}</div>` : ''}</div>
   ${o.status ? `<div class="card alert">${ic(o.status.kind === 'late' ? 'clock' : 'bell')}<b>${esc(statusText(o.status))}</b>${o.status.kind !== 'late' && !FAMS[o.status.by] && !PEOPLE[o.status.by] ? `<div>From ${esc(o.status.by)}</div>` : ''}</div>` : ''}
   ${countCard(openTotal(o))}
@@ -1235,7 +1237,7 @@ SCREENS.place = (id) => {
   <div class="card"><div style="display:flex;gap:.7rem;align-items:center"><span class="pic-sq ${p.tint}">${ic(p.icon)}</span><div style="flex:1"><b style="font-size:var(--text-lg)">${esc(p.name)}</b><div class="sub" style="color:var(--muted)">${p.cat} · ${p.mi} mi from the hall</div></div><button class="heart ${S.saved.has(p.id) ? 'on' : ''}" data-act="save" data-id="${p.id}" aria-label="Save">${ic(S.saved.has(p.id) ? 'heartFill' : 'heart')}</button></div>
   <div style="display:flex;align-items:center;gap:.3rem"><button class="row" style="padding:0;flex:1" data-act="split" data-id="${p.id}"><span class="txt"><span class="name"><span class="stars">${'★'.repeat(Math.round(p.stars))}${'☆'.repeat(5 - Math.round(p.stars))}</span> ${p.stars.toFixed(1)}★ from ${total} people</span></span></button>${info('rating')}</div>
   ${p.tip ? `<span class="tip">${ic('leaf')} ${esc(p.tip)}</span>` : ''}
-  ${p.kind === 'stay' ? `<div>${esc(p.price)}</div>` : `<div>Estimated cost: ${p.adult ? money(p.adult) : 'free'} per adult, ${p.kid ? money(p.kid) : 'free'} per kid · Suitable ages: ${p.ages}</div>`}
+  ${p.kind === 'stay' ? `<div>${esc(p.price)}</div>` : `<div>${costText(p)} · Suitable ages: ${p.ages}</div>`}
   <div class="note">${ic('link')} ${p.kind === 'stay' ? esc(p.link) : 'Source: OpenStreetMap'}</div></div>
   <div class="btns">${!isKid() ? `<button class="btn" data-act="addPlan" data-place="${p.id}">${ic('calendar')} Add to plan</button>` : `<button class="btn" data-act="addPlan" data-place="${p.id}">${ic('calendar')} Ask to add</button>`}${!isKid() ? `<button class="btn" data-act="ratePlace" data-id="${p.id}">${ic('star')} Rate</button>` : ''}</div>
   ${p.kind === 'stay' && !isKid() ? `<button class="btn main" data-act="makeStay" data-id="${p.id}">${ic('bed')} Make this our stay</button>` : ''}
@@ -1523,7 +1525,7 @@ SHEETS.newOpen = (o) => sheetHead(o.id ? 'Change open activity' : 'Post an open 
   <label class="field"><span>Time</span><input class="input" type="time" value="15:00"></label>
   <label class="field"><span>Where</span><input class="input" placeholder="A place or meeting spot"></label>
   <div class="field"><span>For</span><div class="chips" style="flex-wrap:wrap">${['Everyone', 'Kids', 'Teens', 'Adults'].map((c) => `<button class="chip ${(o.forWho || 'Everyone') === c ? 'on' : ''}" data-act="sheetSet" data-k="forWho" data-v="${c}">${c}</button>`).join('')}</div></div>
-  <div class="field"><span>Estimated cost:</span><div class="cols"><label class="field sub"><span>Per adult</span><input class="input" inputmode="decimal" placeholder="$0"></label><label class="field sub"><span>Per kid</span><input class="input" inputmode="decimal" placeholder="$0"></label></div></div>
+  ${costFields(o, o.forWho === 'Adults')}
   <label class="field"><span>Limit</span><input class="input" inputmode="numeric" placeholder="No limit"></label>
   <label class="field"><span>Note</span><input class="input" maxlength="200"></label>
   <button class="btn main" data-act="postOpen">${o.id ? 'Save' : 'Post'}</button>`;
@@ -1576,10 +1578,25 @@ SHEETS.split = (o) => { const p = placeById(o.id); return sheetHead(`${p.stars.t
 SHEETS.friendMenu = (o) => sheetHead(o.f) + `<div class="card flush">${row({ icon: 'userPlus', name: 'Invite to a plan', attrs: 'data-act="close"', chev: true })}${row({ icon: 'trash', name: 'Remove friend', attrs: `data-act="removeFriend" data-f="${esc(o.f)}"` })}</div>`;
 SHEETS.suggest = () => sheetHead('Suggest a place') + `<label class="field"><span>Name</span><input class="input"></label><label class="field"><span>Town</span><input class="input" value="${SITE.short}"></label><div class="field"><span>Kind</span><div class="seg"><button class="on">Food</button><button>Hotel</button><button>Activity</button></div></div><button class="btn main" data-act="toastClose" data-msg="Sent for review">Send</button>`;
 
+// Estimated cost: Per adult and Per kid, plus any kid rates by age range (Jen, Dec 4). Adults only drops the kid boxes.
+const costFields = (o, adultsOnly) => {
+  const rates = o.rates || [];
+  const box = (k, lab, ph, v) => `<label class="field sub"><span>${lab}</span><input class="input" inputmode="${k === 'c' || k === 'adult' || k === 'kid' ? 'decimal' : 'numeric'}" placeholder="${ph}" data-cost="${k}" value="${esc(v ?? '')}"></label>`;
+  return `<div class="field"><span>Estimated cost:</span>
+    <div class="cols">${box('adult', 'Per adult', '$0', o.adultCost)}${adultsOnly ? '' : box('kid', rates.length ? 'Other kids' : 'Per kid', '$0', o.kidCost)}</div>
+    ${adultsOnly ? '' : rates.map((r, i) => `<div class="cols rate">${box(i + ':a', 'Ages from', '3', r.a)}${box(i + ':b', 'To', '12', r.b)}${box(i + ':c', 'Cost', '$0', r.c)}<button class="btn quiet x" data-act="delRate" data-i="${i}" aria-label="Remove rate">${ic('trash')}</button></div>`).join('')}
+    ${adultsOnly ? '' : `<button class="btn quiet" data-act="addRate">${ic('plus')} New rate</button>`}</div>`;
+};
+const costText = (x) => {
+  if (!x.adult && !x.kid && !(x.rates || []).length) return 'Free';
+  const m = (n) => (n ? money(n) : 'free');
+  return `Estimated cost: ${m(x.adult)} per adult${x.adultsOnly || x.ages === 'Adults' ? '' : `, ${m(x.kid)} per kid${(x.rates || []).map((r) => `, ${m(r.c)} for ages ${r.a} to ${r.b}`).join('')}`}`;
+};
+const ratesOk = (o) => (o.rates || []).every((r) => String(r.a ?? '').trim() !== '' && String(r.b ?? '').trim() !== '');
 const rateForm = (o) => `<div class="starpick">${[1, 2, 3, 4, 5].map((n) => `<button class="${(o.stars || 0) >= n ? 'on' : ''}" data-act="rateStars" data-n="${n}" aria-label="${n} stars">★</button>`).join('')}</div>
   <div class="field"><span>Clean food tips</span><div class="chips" style="flex-wrap:wrap">${['Turkey or beef bacon', 'Most dishes have shellfish', 'Pork in a lot of dishes', "Substitutes on request"].map((t) => `<button class="chip ${(o.tips || []).includes(t) ? 'on' : ''}" data-act="rateTip" data-t="${esc(t)}">${esc(t)}</button>`).join('')}</div><input class="input" maxlength="120" placeholder="Your own tip"></div>
-  <div class="field"><span>Suitable ages:</span><div class="seg">${['All ages', 'Under', 'Over'].map((v) => `<button class="${o.ages === v ? 'on' : ''}" data-act="rateSet" data-k="ages" data-v="${v}">${v}</button>`).join('')}</div>${o.ages === 'Under' || o.ages === 'Over' ? `<label class="field sub"><span>${o.ages} age</span><input class="input" inputmode="numeric" maxlength="2" placeholder="12"></label>` : ''}</div>
-  <div class="field"><span>Estimated cost:</span><div class="cols"><label class="field sub"><span>Per adult</span><input class="input" inputmode="decimal" placeholder="$0"></label><label class="field sub"><span>Per kid</span><input class="input" inputmode="decimal" placeholder="$0"></label></div></div>
+  <div class="field"><span>Suitable ages:</span><div class="seg">${['All ages', 'Under', 'Over', 'Adults'].map((v) => `<button class="${o.ages === v ? 'on' : ''}" data-act="rateSet" data-k="ages" data-v="${v}">${v}</button>`).join('')}</div>${o.ages === 'Under' || o.ages === 'Over' ? `<label class="field sub"><span>${o.ages} age</span><input class="input" inputmode="numeric" maxlength="2" placeholder="12"></label>` : ''}</div>
+  ${costFields(o, o.ages === 'Adults')}
   <div class="field"><span>Would return:</span><div class="seg">${['Yes', 'No'].map((v) => `<button class="${o.again === v ? 'on' : ''}" data-act="rateSet" data-k="again" data-v="${v}">${v}</button>`).join('')}</div></div>
   <label class="field"><span>Note</span><textarea class="input" maxlength="200"></textarea></label>
   <button class="btn main" data-act="sendRating" ${o.stars ? '' : 'disabled'}>Send</button>`;
@@ -1749,7 +1766,9 @@ const ACT = {
   rateStars: (d) => { const o = S.sheet ? S.sheet.o : S.rate; o.stars = Number(d.n); },
   rateTip: (d) => { const o = S.sheet ? S.sheet.o : S.rate; o.tips = o.tips instanceof Set ? [...o.tips] : (o.tips || []); const i = o.tips.indexOf(d.t); if (i >= 0) o.tips.splice(i, 1); else o.tips.push(d.t); },
   rateSet: (d) => { const o = S.sheet ? S.sheet.o : S.rate; o[d.k] = d.v; },
-  sendRating: () => { if (S.sheet) { close(); toast('Rating saved'); } else { S.rate.step = 'thanks'; } },
+  addRate: () => { const o = S.sheet ? S.sheet.o : S.rate; o.rates = [...(o.rates || []), {}]; },
+  delRate: (d) => { const o = S.sheet ? S.sheet.o : S.rate; o.rates = o.rates.filter((_, i) => i !== Number(d.i)); },
+  sendRating: () => { const o = S.sheet ? S.sheet.o : S.rate; if (!ratesOk(o)) { toast('Each new rate needs an age range'); return; } if (S.sheet) { close(); toast('Rating saved'); } else { S.rate.step = 'thanks'; } },
   makeStay: () => toast(GROUP.housing === 'together' ? 'Set as the group stay' : 'Set as your family stay'),
   suggest: () => open('suggest'),
   walletSettings: () => open('walletSettings'),
@@ -1777,7 +1796,7 @@ const ACT = {
   newPost: () => open('newPost', { topic: S.boardTopic || 'general' }), postPost: () => { close(); POSTS.unshift({ id: 'b' + nextId++, topic: S.sheet?.o?.topic || S.boardTopic || 'general', title: 'New post', by: `${myName()} ${famName(myFam()).replace(/^The /, '').replace(/s$/, '')}`, fam: famName(myFam()), when: 'Just now', words: '', replies: [] }); toast('Posted'); },
   reply: (d) => { const p = POSTS.find((x) => x.id === d.id); p.replies.push({ by: myName(), fam: famName(myFam()), words: S.replyText || 'Thanks.' }); S.replyText = ''; toast('Reply posted'); },
   newOpen: (d) => open('newOpen', d.id ? { ...OPEN.find((o) => o.id === d.id) } : {}),
-  postOpen: () => { const o = S.sheet.o; close(); if (!o.id) { OPEN.push({ id: 'o' + nextId++, title: 'Beach volleyball', host: myFam(), date: o.date || addDays(FEAST.start, 3), time: '15:00', words: 'Riverside court', forWho: o.forWho || 'Everyone', adult: 0, kid: 0, limit: 0, note: '', joined: [] }); GOING['o' + (nextId - 1)] = new Set(); NOT_GOING['o' + (nextId - 1)] = new Set(); } toast(o.id ? 'Saved' : 'Posted to the site'); },
+  postOpen: () => { const o = S.sheet.o; if (o.forWho !== 'Adults' && !ratesOk(o)) { toast('Each new rate needs an age range'); return; } close(); if (!o.id) { OPEN.push({ id: 'o' + nextId++, title: 'Beach volleyball', host: myFam(), date: o.date || addDays(FEAST.start, 3), time: '15:00', words: 'Riverside court', forWho: o.forWho || 'Everyone', adult: 0, kid: 0, limit: 0, note: '', joined: [] }); GOING['o' + (nextId - 1)] = new Set(); NOT_GOING['o' + (nextId - 1)] = new Set(); } toast(o.id ? 'Saved' : 'Posted to the site'); },
   cancelOpen: (d) => { const i = OPEN.findIndex((o) => o.id === d.id); const [o] = OPEN.splice(i, 1); S.stack.pop(); toast('Activity cancelled', () => OPEN.splice(i, 0, o)); },
   joinOpen: (d) => { const o = OPEN.find((x) => x.id === d.id); famMembers(myFam()).forEach((m) => setGoing(o.id, m.id, true)); toast(`Joined ${o.title}`, () => famMembers(myFam()).forEach((m) => GOING[o.id].delete(m.id))); },
   leaveOpen: (d) => { famMembers(myFam()).forEach((m) => { GOING[d.id].delete(m.id); NOT_GOING[d.id].delete(m.id); }); toast("Marked can't go"); },
@@ -1820,6 +1839,7 @@ root.addEventListener('change', (e) => {
 root.addEventListener('input', (e) => {
   if (e.target.dataset.input === 'exploreQ') { S.exploreQ = e.target.value; const pos = e.target.selectionStart; render(); const i = root.querySelector('[data-input="exploreQ"]'); i.focus(); i.setSelectionRange(pos, pos); }
   if (e.target.dataset.input === 'reply') S.replyText = e.target.value;
+  if (e.target.dataset.cost) { const o = S.sheet ? S.sheet.o : S.rate; const [i, k] = e.target.dataset.cost.split(':'); if (k) o.rates[Number(i)][k] = e.target.value; else o[i + 'Cost'] = e.target.value; }
   if (e.target.dataset.sheet && S.sheet) S.sheet.o[e.target.dataset.sheet] = e.target.value;
   if (e.target.dataset.sheet === 'q' && S.sheet) { const pos = e.target.selectionStart; render(); const i = root.querySelector('[data-sheet="q"]'); i.value = S.sheet.o.q; i.focus(); i.setSelectionRange(pos, pos); }
 });
