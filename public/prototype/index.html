@@ -269,6 +269,30 @@ textarea.input { min-height: 5rem; resize: vertical; }
 .flip.mini .back .btn { min-height: 2.4rem; padding-top: 0.15rem; padding-bottom: 0.15rem; }
 .flip.mini .turn { top: 0.35rem; right: 0.35rem; width: 1.5rem; height: 1.5rem; }
 .flip.mini .turn .ic { width: 1rem; height: 1rem; }
+/* Sliding row (KennelPort's approach): only the row scrolls sideways, never the page */
+.slider { min-width: 0; }
+.slider .track { display: grid; grid-auto-flow: column; grid-auto-columns: 42%; gap: 0.75rem; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; padding: 4px 2px 8px; }
+.slider.wide .track { grid-auto-columns: 72%; }
+.slider.photos .track { grid-auto-columns: 86%; }
+.slider .track::-webkit-scrollbar { display: none; }
+.slider .track > * { scroll-snap-align: start; min-width: 0; }
+.slider-ctl { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-top: 0.3rem; }
+.slider .arrows { display: flex; gap: 0.5rem; }
+.slider .arrow { width: var(--tap); height: var(--tap); border-radius: var(--radius-sm); border: 1.5px solid var(--navy); background: var(--surface); color: var(--navy); display: grid; place-items: center; cursor: pointer; }
+.slider .arrow:disabled { opacity: .35; cursor: default; }
+.slider .count { font-variant-numeric: tabular-nums; color: var(--muted); font-size: var(--text-sm); font-weight: 700; }
+.slide-card { background: var(--surface); border: 1.5px solid transparent; border-radius: var(--radius); box-shadow: var(--shadow); padding: 0.8rem; display: flex; flex-direction: column; align-items: flex-start; gap: 0.25rem; text-align: left; font: inherit; color: inherit; position: relative; }
+button.slide-card { cursor: pointer; }
+.slide-card small { color: var(--muted); font-size: var(--text-xs); }
+.slide-card.on { border-color: var(--navy); }
+.slide-card .picked { position: absolute; top: 0.6rem; right: 0.6rem; width: 1.6rem; height: 1.6rem; border-radius: 999px; background: var(--gold, #F2C230); color: var(--navy); display: grid; place-items: center; }
+.slide-card .picked .ic { width: 1rem; height: 1rem; }
+.slide-card.person { align-items: center; text-align: center; }
+.slide-card.person .avatar { width: 3rem; height: 3rem; }
+.slide-photo { height: 10rem; border-radius: var(--radius); display: grid; place-items: center; position: relative; overflow: hidden; }
+.slide-photo .ic { width: 3rem; height: 3rem; }
+.slide-photo .cap { position: absolute; left: 0; right: 0; bottom: 0; background: var(--navy); color: #fff; font-weight: 700; font-size: var(--text-sm); padding: 0.35rem 0.7rem; }
+@media (prefers-reduced-motion: reduce) { .slider .track { scroll-behavior: auto; } }
 
 /* Prototype only: the demo bar at the top. Everything else comes from ../theme.css. */
 .demo { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; padding: 0.45rem 0.6rem; background: #17213A; color: #fff; font-size: var(--text-xs); }
@@ -872,6 +896,8 @@ const PLACES = [
   { id: 'water', kind: 'do', name: 'Wild Bear Falls', cat: 'Water park', mi: 3.1, stars: 4.3, app: 11, pub: 15, adult: 45, kid: 35, rates: [{ a: 0, b: 2, c: 0 }], ages: 'All ages', tint: 't-green', icon: 'mountain', x: 88, y: 22 },
 ];
 const placeById = (id) => PLACES.find((p) => p.id === id);
+// Photos come from the catalog or the hotel's own site where allowed; OpenStreetMap places usually have none.
+const PHOTOS = { lodge: [['Cabin', 't-blue', 'bed'], ['Lobby', 't-gold', 'hall'], ['Mountain view', 't-green', 'mountain'], ['Pool', 't-blue', 'sun']], inn: [['Room', 't-blue', 'bed'], ['Lobby', 't-gold', 'hall'], ['Breakfast room', 't-orange', 'fork']] };
 const CHURCH = [
   { id: 'a5', title: "Kids' choir", date: addDays(FEAST.start, 1), time: '15:00', until: '16:00', where: 'Hall, room B', addr: 'Gatlinburg Convention Center, room B', forWho: 'Ages 6 to 12', others: { adults: 4, kids: 38, a6: 38 } },
   { id: 'a1', title: 'Family Day', date: addDays(FEAST.start, 2), time: '13:00', until: '17:00', where: 'Gatlinburg City Park', addr: 'Gatlinburg City Park, 1158 Parkway, Gatlinburg, TN', forWho: 'Everyone', others: { adults: 118, kids: 64, u3: 9, a3: 14, a6: 27, teen: 14 } },
@@ -1022,7 +1048,7 @@ const INFO = {
 // ---------- state ----------
 const S = {
   when: 'during', me: 'jen', page: 'app', tab: 'home', stack: [], day: '', sheet: null, pop: null, toast: null,
-  folds: new Set(), flipped: new Set(), exploreQ: '', exSub: '', exMore: {}, svcDay: '', saved: new Set(['cafe', 'golf']), boardTopic: '', signup: 'email', suHist: [], suAlone: false, rate: { tab: 'eat', step: 'list', place: '', stars: 0, tips: new Set(), kids: '', again: '' }, admin: 'queue', kmTab: 'all', links: {}, adminPaste: '',
+  folds: new Set(), flipped: new Set(), slides: {}, exploreQ: '', exSub: '', exMore: {}, svcDay: '', saved: new Set(['cafe', 'golf']), boardTopic: '', signup: 'email', suHist: [], suAlone: false, rate: { tab: 'eat', step: 'list', place: '', stars: 0, tips: new Set(), kids: '', again: '' }, admin: 'queue', kmTab: 'all', links: {}, adminPaste: '',
 };
 const me = () => PEOPLE[S.me];
 const myFam = () => me().fam;
@@ -1215,9 +1241,10 @@ SCREENS.site = () => bar('Feast site', '', { back: true }) + `<main class="scree
   ${isFull() ? `<button class="btn quiet" data-act="changeSite">${ic('edit')} Change site</button>` : ''}</div>
   <div class="card flush">${row({ icon: 'service', tint: 't-blue', name: 'Services', sub: `${SERVICES.length} services · ${S.when === 'before' ? 'Speakers not posted' : 'Speakers posted'}`, attrs: 'data-go="services"', chev: true })}</div>
   <div class="btns two">${dirBtn(hallAddr())}${watchBtn()}</div>
+  ${sec('Church activities')}
+  ${slider('siteChurch', CHURCH.map((a) => { const c = churchTotal(a); return `<button class="slide-card act" data-go="activity" data-id="${a.id}"><span class="sq t-blue">${ic('hall')}</span><b>${esc(a.title)}</b><small>${dayShort(a.date)} · ${time12(a.time)}</small><small>${c.adults + c.kids} going</small></button>`; }), 'wide')}
   <div class="btns">${cogwaBtn()}${SITE.facebook ? `<button class="btn" data-act="toast" data-msg="Opens the Facebook group">${ic('users')} Facebook group</button>` : ''}</div>
-  ${sec('From COGWA')}
-  <div class="card flush">${SITE.cogwa.map(([, n, url]) => row({ icon: 'external', tint: 't-blue', name: n, sub: 'feast.cogwa.org', attrs: `data-act="toast" data-msg="${esc(`Opens ${url}`)}"` })).join('')}</div>
+  <div class="card">${fold('cogwa', 'From COGWA', `${SITE.cogwa.length} links`, `<div class="flush">${SITE.cogwa.map(([, n, url]) => row({ icon: 'external', tint: 't-blue', name: n, sub: 'feast.cogwa.org', attrs: `data-act="toast" data-msg="${esc(`Opens ${url}`)}"` })).join('')}</div>`)}</div>
 </main>`;
 SCREENS.services = () => {
   const days = [...new Set(SERVICES.map((s) => s.date))];
@@ -1328,6 +1355,7 @@ SCREENS.place = (id) => {
   ${p.tip ? `<span class="tip">${ic('leaf')} ${esc(p.tip)}</span>` : ''}
   ${p.kind === 'stay' ? `<div>${esc(p.price)}</div>` : `<div>${costText(p)} · Suitable ages: ${p.ages}</div>`}
   <div class="note">${ic('link')} ${p.kind === 'stay' ? esc(p.link) : 'Source: OpenStreetMap'}</div></div>
+  ${PHOTOS[p.id] ? `${slider(`photos-${p.id}`, PHOTOS[p.id].map(([cap, t, i]) => `<div class="slide-photo ${t}">${ic(i)}<span class="cap">${esc(cap)}</span></div>`), 'photos')}<div class="note">${ic('link')} Photos: ${esc(p.link)}</div>` : ''}
   <div class="btns">${dirBtn(`${p.name}, ${SITE.name}`)}</div>
   <div class="btns">${!isKid() ? `<button class="btn" data-act="addPlan" data-place="${p.id}">${ic('calendar')} Add to plan</button>` : `<button class="btn" data-act="addPlan" data-place="${p.id}">${ic('calendar')} Ask to add</button>`}${!isKid() ? `<button class="btn" data-act="ratePlace" data-id="${p.id}">${ic('star')} Rate</button>` : ''}</div>
   ${p.kind === 'stay' && !isKid() ? `<button class="btn main" data-act="makeStay" data-id="${p.id}">${ic('bed')} Make this our stay</button>` : ''}
@@ -1704,7 +1732,10 @@ const rateForm = (o) => `<div class="starpick">${[1, 2, 3, 4, 5].map((n) => `<bu
 // ---------- other pages: sign up, the public rating page, the admin page ----------
 const PAGES = {};
 const SU_STEP = { email: 1, check: 2, unlock: 3, recovery: 4, family: 5, famStart: 5, famPeople: 5, famCode: 5, famJoin: 5, group: 6, grpStart: 6, grpInvite: 6, grpJoin: 6 };
-const siteField = (picked, from = '') => `<label class="field"><span>Feast site</span><select class="input" data-input="suSite">${picked ? '' : '<option value="" selected>Pick a site</option>'}${COORD_SITES.map((x) => `<option ${x.site === picked ? 'selected' : ''}>${esc(x.site)}</option>`).join('')}</select></label>${from ? `<div class="note">${ic('users')} From ${esc(from)}</div>` : ''}`;
+// Sliding row (KennelPort's approach, decision 82): the row scrolls sideways and snaps, with Previous / Next and "2 / 5".
+const slider = (key, cards, cls = '') => `<div class="slider ${cls}" data-slider="${key}"><div class="track">${cards.join('')}</div><div class="slider-ctl"><span class="count" aria-live="polite"></span><span class="arrows"><button class="arrow prev" data-slide="-1" aria-label="Previous">${ic('chevL')}</button><button class="arrow next" data-slide="1" aria-label="Next">${ic('chevR')}</button></span></div></div>`;
+const personCard = (m, you = false) => `<div class="slide-card person"><span class="avatar">${initials(m.name)}</span><b>${esc(m.name)}${you ? ' (you)' : ''}</b><small>${esc(accessText(m))}</small></div>`;
+const sitePicker = (picked, from = '') => `<div class="field"><span>Feast site</span>${slider('sites', COORD_SITES.map((x) => `<button class="slide-card site ${x.site === picked ? 'on' : ''}" data-act="pickSite" data-v="${esc(x.site)}" aria-pressed="${x.site === picked}"><span class="sq t-blue">${ic('hall')}</span><b>${esc(x.site)}</b><small>${esc(x.hall)}</small><small>${rangeText(FEAST.start, FEAST.end)}</small>${x.site === picked ? `<span class="picked">${ic('check')}</span>` : ''}</button>`), 'wide')}</div>${from && picked ? `<div class="note">${ic('users')} From ${esc(from)}</div>` : ''}`;
 const suHead = (t, i = '') => `<div style="display:flex;align-items:center;justify-content:space-between;gap:.5rem"><h2 style="font-size:var(--text-xl)">${t}</h2>${i ? info(i) : ''}</div>`;
 const suCode = (code, what, until) => `<div class="card" style="align-items:center">${qrSvg()}<div class="code" style="width:100%">${code}</div><div class="sub" style="color:var(--muted);font-size:var(--text-sm)">${until}</div></div><div class="btns"><button class="btn" data-act="sendTo" data-what="${what}">${ic('share')} Send to</button><button class="btn" data-act="toast" data-msg="Link copied">${ic('link')} Copy link</button></div>`;
 PAGES.signup = () => {
@@ -1717,12 +1748,12 @@ PAGES.signup = () => {
     unlock: () => `<h2 style="font-size:var(--text-xl)">Unlock on this phone</h2><button class="btn main" data-act="su" data-n="recovery">${ic('key')} Use fingerprint</button><button class="btn quiet" data-act="su" data-n="recovery">Use a 6-digit PIN</button>`,
     recovery: () => `<h2 style="font-size:var(--text-xl)">Recovery sheet</h2><div class="card">${qrSvg()}<div class="code">TQ4M-8XKD-2PWE-HN7R</div></div><div style="display:flex;align-items:center;gap:.4rem"><button class="btn main" data-act="su" data-n="family">${ic('print')} Print my recovery sheet</button>${info('recovery')}</div><button class="btn quiet" data-act="su" data-n="family">Later</button>`,
     family: () => `${suHead('Your family')}<button class="btn main" data-act="su" data-n="famStart">${ic('plus')} Start a family</button><label class="field"><span>Or join with a code</span><input class="input" placeholder="XXXX-XXXX" style="text-transform:uppercase"></label><button class="btn" data-act="su" data-n="famJoin">Join a family</button>`,
-    famStart: () => `${suHead('Start a family')}<label class="field"><span>Family name</span><input class="input" value="${esc(famName('carsons'))}"></label>${S.suInvite ? siteField(S.suSite || SITE.name, S.suSite && S.suSite !== SITE.name ? '' : GROUP.name) : siteField(S.suSite)}<button class="btn main" data-act="su" data-n="famPeople">Next</button>`,
-    famPeople: () => `${suHead("Family members", 'access')}<div class="card flush">${mine.map((m) => row({ avatar: initials(m.name), name: `${esc(m.name)}${m.id === 'jen' ? ' (you)' : ''}`, sub: accessText(m) })).join('')}</div><button class="btn" data-act="addMember">${ic('userPlus')} Add someone without an account</button><button class="btn main" data-act="su" data-n="famCode">Next</button>`,
+    famStart: () => `${suHead('Start a family')}<label class="field"><span>Family name</span><input class="input" value="${esc(famName('carsons'))}"></label>${S.suInvite ? sitePicker(S.suSite || SITE.name, S.suSite && S.suSite !== SITE.name ? '' : GROUP.name) : sitePicker(S.suSite)}<button class="btn main" data-act="su" data-n="famPeople">Next</button>`,
+    famPeople: () => `${suHead("Family members", 'access')}${slider('famPeople', mine.map((m) => personCard(m, m.id === 'jen')))}<button class="btn" data-act="addMember">${ic('userPlus')} Add someone without an account</button><button class="btn main" data-act="su" data-n="famCode">Next</button>`,
     famCode: () => `${suHead('Invite your family', 'famCode')}${suCode(GROUP.familyCode.carsons, 'the family code', `Works until ${dayShort(addDays(today(), 7))} · 10 people`)}<button class="btn main" data-act="su" data-n="group">Next</button>`,
-    famJoin: () => `${suHead(`Join ${esc(famName('carsons'))}?`)}<div class="card flush">${carsons.map((m) => row({ avatar: initials(m.name), name: esc(m.name), sub: accessText(m) })).join('')}</div><button class="btn main" data-act="su" data-n="ready">Join</button><button class="btn quiet" data-back>Not this family</button>`,
+    famJoin: () => `${suHead(`Join ${esc(famName('carsons'))}?`)}${slider('famJoin', carsons.map((m) => personCard(m)))}<button class="btn main" data-act="su" data-n="ready">Join</button><button class="btn quiet" data-back>Not this family</button>`,
     group: () => `${suHead('Your group', 'group')}${S.suInvite ? `<button class="btn main" data-act="su" data-n="grpJoin">${ic('users')} Join ${esc(GROUP.name)}</button><button class="btn" data-act="su" data-n="grpStart">${ic('plus')} Start a group</button>` : `<button class="btn main" data-act="su" data-n="grpStart">${ic('plus')} Start a group</button>`}<label class="field"><span>Or join with a code</span><input class="input" placeholder="XXXX-XXXX" style="text-transform:uppercase"></label><button class="btn" data-act="su" data-n="grpJoin">Join a group</button><button class="btn quiet" data-act="su" data-n="ready" data-alone="1">No group</button>`,
-    grpStart: () => `${suHead('Start a group')}<label class="field"><span>Group name</span><input class="input" value="${esc(GROUP.name)}"></label>${siteField(S.suSite || SITE.name)}<div class="field"><span>Housing ${info('housing')}</span><div class="seg"><button class="${GROUP.housing === 'together' ? 'on' : ''}" data-act="housing" data-v="together">We stay together</button><button class="${GROUP.housing === 'own' ? 'on' : ''}" data-act="housing" data-v="own">Each family books its own</button></div></div><button class="btn main" data-act="su" data-n="grpInvite">Next</button>`,
+    grpStart: () => `${suHead('Start a group')}<label class="field"><span>Group name</span><input class="input" value="${esc(GROUP.name)}"></label>${sitePicker(S.suSite || SITE.name)}<div class="field"><span>Housing ${info('housing')}</span><div class="seg"><button class="${GROUP.housing === 'together' ? 'on' : ''}" data-act="housing" data-v="together">We stay together</button><button class="${GROUP.housing === 'own' ? 'on' : ''}" data-act="housing" data-v="own">Each family books its own</button></div></div><button class="btn main" data-act="su" data-n="grpInvite">Next</button>`,
     grpInvite: () => `${suHead('Invite families', 'grpCode')}${suCode(GROUP.code, 'the group code', `Works until ${dayShort(addDays(today(), 7))}`)}<button class="btn main" data-act="su" data-n="ready">Next</button>`,
     grpJoin: () => `${suHead(`Join ${esc(GROUP.name)}?`)}<div class="sub" style="color:var(--muted)">${esc(SITE.name)} · ${FEAST.start.slice(0, 4)} · Organizer: ${GROUP.organizers.map((o) => esc(PEOPLE[o].name)).join(', ')}</div><div class="card flush">${GROUP.fams.filter((f) => f !== 'carsons').map((f) => row({ avatar: initials(famName(f)), name: esc(famName(f)), sub: famMembers(f).map((m) => esc(m.name)).join(', ') })).join('')}</div><button class="btn main" data-act="su" data-n="ready">Join</button><button class="btn quiet" data-back>Not this group</button>`,
     ready: () => `${suHead(`${ic('check')} Ready`)}<div>${esc(famName('carsons'))}${S.suAlone ? '' : ` · ${esc(GROUP.name)}`}</div><button class="btn main" data-act="suDone">Open Feast Planner</button>`,
@@ -1753,10 +1784,10 @@ const PUBLISHED = [
   { id: 'u3', site: 'Panama City Beach, FL', what: 'Edgewater Beach Resort', kind: 'Hotel', by: 'Greg Hale', when: 'Today' },
 ];
 const COORD_SITES = [
-  { site: 'Gatlinburg, TN', who: ['Kate Lee', 'Amy Miller'], updated: '2 days ago' },
-  { site: 'Panama City Beach, FL', who: ['Greg Hale'], updated: 'Today' },
-  { site: 'Hot Springs, AR', who: [], updated: '3 weeks ago' },
-  { site: 'Kerrville, TX', who: [], updated: 'Not yet' },
+  { site: 'Gatlinburg, TN', hall: 'Gatlinburg Convention Center', who: ['Kate Lee', 'Amy Miller'], updated: '2 days ago' },
+  { site: 'Panama City Beach, FL', hall: 'Edgewater Beach Resort', who: ['Greg Hale'], updated: 'Today' },
+  { site: 'Hot Springs, AR', hall: 'Hot Springs Convention Center', who: [], updated: '3 weeks ago' },
+  { site: 'Kerrville, TX', hall: 'Inn of the Hills', who: [], updated: 'Not yet' },
 ];
 PAGES.coord = () => PAGES.admin(true);
 PAGES.admin = (coord = false) => {
@@ -1811,6 +1842,7 @@ function render() {
   root.innerHTML = demoBar() + html + sheet.replace('class="sheet" data-stop', `class="sheet" data-stop data-k="${S.sheet ? S.sheet.k : ''}"`) + pop + toast;
   const newSheet = root.querySelector('.sheet');
   if (sameSheet && newSheet) { keys(newSheet).forEach(([el, k]) => { if (kept[k] !== undefined) el.value = kept[k]; }); newSheet.scrollTop = scroll; }
+  slidersReady();
 }
 
 let toastTimer;
@@ -1939,6 +1971,7 @@ const ACT = {
   rateBack: () => { S.rate.step = 'list'; }, rateAnother: () => { S.rate.step = 'list'; }, rateSuggest: () => { S.rate.step = 'suggest'; }, rateSuggestSent: () => { S.rate.step = 'list'; toast('Sent for review'); },
   adminTab: (d) => { S.admin = d.t; },
   svcDay: (d) => { S.svcDay = d.d; },
+  pickSite: (d) => { S.suSite = d.v; },
   // Jen only: most site links are the same everywhere (Jen, Dec 4, decision 76).
   copyLink: (d) => { const own = `${d.site}|${d.k}`; const v = own in S.links ? S.links[own] : d.v; const before = {}; COORD_SITES.forEach((x) => { const key = `${x.site}|${d.k}`; before[key] = S.links[key]; S.links[key] = v; }); toast(`${d.n} copied to ${COORD_SITES.length} sites`, () => Object.entries(before).forEach(([key, old]) => { if (old === undefined) delete S.links[key]; else S.links[key] = old; })); },
   changeSite: () => open('changeSite'),
@@ -1947,10 +1980,17 @@ const ACT = {
   undo: () => { const u = S.toast?.undo; S.toast = null; if (u) u(); },
 };
 
+const slideStep = (track) => { const c = track.children[0]; return c ? c.getBoundingClientRect().width + (parseFloat(getComputedStyle(track).columnGap) || 12) : 300; };
+const slideUpdate = (sl) => { const track = sl.querySelector('.track'); const n = track.children.length; if (!n) return; const w = slideStep(track); const visible = Math.max(1, Math.floor((track.clientWidth + 2) / w)); const first = Math.round(track.scrollLeft / w) + 1; const max = track.scrollWidth - track.clientWidth - 2;
+  sl.querySelector('.count').textContent = n > visible ? `${Math.min(first, n)} / ${n}` : ''; sl.querySelector('.prev').disabled = track.scrollLeft <= 2; sl.querySelector('.next').disabled = track.scrollLeft >= max; sl.querySelector('.arrows').style.visibility = n > visible ? 'visible' : 'hidden'; };
+const slidersReady = () => root.querySelectorAll('[data-slider]').forEach((sl) => { const track = sl.querySelector('.track'); const k = sl.dataset.slider; if (S.slides[k]) track.scrollLeft = S.slides[k]; slideUpdate(sl); });
+root.addEventListener('scroll', (e) => { const tr = e.target; if (!tr.classList || !tr.classList.contains('track')) return; const sl = tr.closest('[data-slider]'); S.slides[sl.dataset.slider] = tr.scrollLeft; requestAnimationFrame(() => slideUpdate(sl)); }, true);
+addEventListener('resize', () => root.querySelectorAll('[data-slider]').forEach(slideUpdate));
 const turnCard = (f) => { const on = f.classList.toggle('flipped'); if (on) S.flipped.add(f.dataset.flip); else S.flipped.delete(f.dataset.flip); f.querySelector('.front').setAttribute('aria-hidden', on); f.querySelector('.back').setAttribute('aria-hidden', !on); };
 root.addEventListener('keydown', (e) => { const f = e.target.closest?.('.flip'); if (f && e.target === f && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); turnCard(f); } });
 root.addEventListener('click', (e) => {
   const t = e.target;
+  const arrow = t.closest('[data-slide]'); if (arrow) { const track = arrow.closest('[data-slider]').querySelector('.track'); track.scrollBy({ left: Number(arrow.dataset.slide) * slideStep(track), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); return; }
   if (!t.closest('a, button, input, select, label, textarea')) { const f = t.closest('.flip'); if (f) { turnCard(f); return; } }
   if (t.closest('[data-pop-close]') && (t.closest('[data-pop-close]') === t || !t.closest('[data-stop]') || t.closest('button[data-pop-close]'))) { S.pop = null; render(); return; }
   const el = t.closest('[data-info],[data-tip],[data-act],[data-go],[data-tab],[data-back],[data-demo-when]');

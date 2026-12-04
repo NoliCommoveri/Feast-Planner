@@ -261,3 +261,27 @@ textarea.input { min-height: 5rem; resize: vertical; }
 .flip.mini .back .btn { min-height: 2.4rem; padding-top: 0.15rem; padding-bottom: 0.15rem; }
 .flip.mini .turn { top: 0.35rem; right: 0.35rem; width: 1.5rem; height: 1.5rem; }
 .flip.mini .turn .ic { width: 1rem; height: 1rem; }
+/* Sliding row (KennelPort's approach): only the row scrolls sideways, never the page */
+.slider { min-width: 0; }
+.slider .track { display: grid; grid-auto-flow: column; grid-auto-columns: 42%; gap: 0.75rem; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; padding: 4px 2px 8px; }
+.slider.wide .track { grid-auto-columns: 72%; }
+.slider.photos .track { grid-auto-columns: 86%; }
+.slider .track::-webkit-scrollbar { display: none; }
+.slider .track > * { scroll-snap-align: start; min-width: 0; }
+.slider-ctl { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-top: 0.3rem; }
+.slider .arrows { display: flex; gap: 0.5rem; }
+.slider .arrow { width: var(--tap); height: var(--tap); border-radius: var(--radius-sm); border: 1.5px solid var(--navy); background: var(--surface); color: var(--navy); display: grid; place-items: center; cursor: pointer; }
+.slider .arrow:disabled { opacity: .35; cursor: default; }
+.slider .count { font-variant-numeric: tabular-nums; color: var(--muted); font-size: var(--text-sm); font-weight: 700; }
+.slide-card { background: var(--surface); border: 1.5px solid transparent; border-radius: var(--radius); box-shadow: var(--shadow); padding: 0.8rem; display: flex; flex-direction: column; align-items: flex-start; gap: 0.25rem; text-align: left; font: inherit; color: inherit; position: relative; }
+button.slide-card { cursor: pointer; }
+.slide-card small { color: var(--muted); font-size: var(--text-xs); }
+.slide-card.on { border-color: var(--navy); }
+.slide-card .picked { position: absolute; top: 0.6rem; right: 0.6rem; width: 1.6rem; height: 1.6rem; border-radius: 999px; background: var(--gold, #F2C230); color: var(--navy); display: grid; place-items: center; }
+.slide-card .picked .ic { width: 1rem; height: 1rem; }
+.slide-card.person { align-items: center; text-align: center; }
+.slide-card.person .avatar { width: 3rem; height: 3rem; }
+.slide-photo { height: 10rem; border-radius: var(--radius); display: grid; place-items: center; position: relative; overflow: hidden; }
+.slide-photo .ic { width: 3rem; height: 3rem; }
+.slide-photo .cap { position: absolute; left: 0; right: 0; bottom: 0; background: var(--navy); color: #fff; font-weight: 700; font-size: var(--text-sm); padding: 0.35rem 0.7rem; }
+@media (prefers-reduced-motion: reduce) { .slider .track { scroll-behavior: auto; } }

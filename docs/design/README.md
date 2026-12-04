@@ -56,4 +56,6 @@ Built in session 0: `public/prototype/`, online at `/prototype/` and on claude.a
 - A card is focusable and turns with Enter or Space; the hidden side is `aria-hidden`.
 - Kept off flip cards: anything a person acts on as their main task (Going / Not going, Add plan, Log expense, Save, Report, I'm running late), money totals and today's plans.
 
-Sliding rows and slider bars are still being reviewed (R02 add-on).
+**Sliding rows** (decision 82): cards in a row that swipe sideways and snap, with navy outline **Previous** / **Next** arrows and a count ("2 / 5") that show only when there are more cards than fit. Only the row scrolls sideways, never the page. A tap on a card (picking a site) keeps the row where it was. Reduce motion: the arrows jump instead of gliding. Used for hotel photos, the Feast site's church activities, the site picker in sign-up, and family members in sign-up.
+
+**Slider bars** are still to be reviewed (R07: budget and kid's Feast money), each with a number box beside it.
