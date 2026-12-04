@@ -43,6 +43,7 @@ const REVIEWS = {
     ['amy: add plan', async (p) => { await close(p); await app(p, 'amy'); await p.click('[data-tab="cal"]'); await p.click('[data-act="addPlan"]'); }],
     ['open activity sheet (estimated cost)', async (p) => { await close(p); await app(p, 'jen'); await p.click('[data-go="activities"] >> nth=1'); await p.click('[data-act="newOpen"]'); }],
     ['rating sheet (estimated cost)', async (p) => { await close(p); await app(p, 'jen'); await p.click('[data-tab="explore"]'); await p.click('[data-go="place"]'); await p.click('[data-act="ratePlace"]'); }],
+    ['rating sheet: age box', async (p) => { await p.click('[data-act="rateSet"][data-v="Over"]'); }],
     ...[['family', []], ['famStart', ['famStart']], ['famPeople', ['famStart', 'famPeople']], ['famCode', ['famStart', 'famPeople', 'famCode']], ['famJoin', ['famJoin']], ['group', ['famStart', 'famPeople', 'famCode', 'group']], ['grpStart', ['famStart', 'famPeople', 'famCode', 'group', 'grpStart']], ['grpInvite', ['famStart', 'famPeople', 'famCode', 'group', 'grpStart', 'grpInvite']], ['grpJoin', ['famStart', 'famPeople', 'famCode', 'group', 'grpJoin']], ['ready', ['famStart', 'famPeople', 'famCode', 'group', 'grpStart', 'grpInvite', 'ready']]]
       .map(([n, rest]) => [`sign up: ${n}`, async (p) => { await close(p); await signupTo(p, [...SU, ...rest]); }]),
   ],
