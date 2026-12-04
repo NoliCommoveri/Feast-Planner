@@ -217,7 +217,7 @@ const INFO = {
   group: ['Groups', 'A group is the families who plan the Feast together. A family traveling alone needs no group.'],
   leaveGroup: ['Leaving a group', 'Shared costs and stay payments stay with both sides until each is marked Paid back. Group plans stay with the group. Your family plans, wallets and stay go with you. The group\'s key changes, so you no longer see the group.'],
   growUp: ['Growing up', 'Their phone offers Start your own family. Their wallet, journal and Just-me plans go with them, and their Feast money becomes their wallet. They stay in your groups. Family plans stay with your family, and the family key changes.'],
-  groups: ['Groups', 'Your family can be in more than one group. Each group sees only its own plans, stay and costs. Organizers are set in each group.'],
+  groups: ['Groups', 'A group is the families at the same Feast site in a given year. Your family can be in more than one group at its site. Each group sees only its own plans, stay and costs. Organizers are set in each group.'],
   access: ['Access levels', "Full access: plans, family codes, people, kids' phones and Feast money. Limited access: plans and their own wallet. Organizer: the group's settings and codes."],
   contact: ['Contact details', 'Your phone and email are visible to your family and the families in your group, and are used only to send codes and links. The sign-in email is separate and never shown. The directory listing has its own switches.'],
   sendto: ['Send to', 'Lists people in your family and group who added a phone or email, and directory families who listed theirs. Nothing is sent from Feast Planner: your messages or email app opens with the code or link filled in.'],
@@ -610,7 +610,7 @@ SCREENS.group = (id) => {
   const g = cur();
   const org = isOrg();
   return bar(myGroups().length > 1 ? g.short : 'Our group', 'users', { back: true, actions: org ? act('groupSettings', 'gear', 'Group settings') : '' }) + `<main class="screen">
-  <div class="card"><b style="font-size:var(--text-lg)">${esc(g.name)}</b><div class="sub" style="color:var(--muted)">${g.fams.length} families · Organizer: ${g.organizers.map((o) => esc(PEOPLE[o].name)).join(', ')}</div>
+  <div class="card"><b style="font-size:var(--text-lg)">${esc(g.name)}</b><div>${ic('pin')} ${esc(SITE.name)} · ${FEAST.start.slice(0, 4)}</div><div class="sub" style="color:var(--muted)">${g.fams.length} families · Organizer: ${g.organizers.map((o) => esc(PEOPLE[o].name)).join(', ')}</div>
   <div><span class="tag">${g.housing === 'together' ? 'We stay together' : 'Each family books its own'}</span> ${info('housing')}</div></div>
   ${sec('Families')}
   <div class="card flush">${g.fams.map((f) => row({ avatar: initials(famName(f)), name: `${esc(famName(f))}${f === myFam() ? ' (you)' : ''}`, sub: famMembers(f).map((m) => m.name).join(', '), attrs: f === myFam() ? 'data-go="family"' : `data-go="otherFam" data-id="${f}"`, chev: true })).join('')}</div>
@@ -621,7 +621,7 @@ SCREENS.group = (id) => {
 };
 
 SCREENS.groups = () => bar('Groups', 'users', { back: true }) + `<main class="screen">
-  <div class="card flush">${myGroups().map((g) => row({ avatar: initials(g.short), name: esc(g.name), sub: `${g.fams.length} families · Organizer: ${g.organizers.map((o) => esc(PEOPLE[o].name)).join(', ')}`, attrs: `data-go="group" data-id="${g.id}"`, chev: true })).join('')}</div>
+  <div class="card flush">${myGroups().map((g) => row({ avatar: initials(g.short), name: esc(g.name), sub: `${esc(SITE.short)} · ${g.fams.length} families · Organizer: ${g.organizers.map((o) => esc(PEOPLE[o].name)).join(', ')}`, attrs: `data-go="group" data-id="${g.id}"`, chev: true })).join('')}</div>
   <div>${info('groups')}</div>
   ${isFull() ? `<button class="btn" data-act="toast" data-msg="Type the group's code to join">${ic('plus')} Join another group</button>` : ''}
 </main>`;

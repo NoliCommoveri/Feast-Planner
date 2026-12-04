@@ -28,4 +28,4 @@
 - **Shared costs and paybacks are between families in the group**: "The Carsons paid the water park, $240, split by people (kids at half): the Millers owe $96, Grandma owes $40." Each family taps **Paid back** on theirs. The same rules as Lifehack's shared costs and paybacks, with a family in place of a person.
 - Friends and invitations still reach other groups' families, as below.
 
-**A group's Feast site (Jen, Dec 4).** Starting a group picks its Feast site. A family started from a group invite has that site filled in on Start a family; joining a group shows its site and year.
+**A group's Feast site (Jen, Dec 4).** Starting a group picks its Feast site. A family started from a group invite has that site filled in on Start a family; joining a group shows its site and year. A group is the families physically at the same Feast site in a given year; a family can be in more than one group, all at its site (Jen, Dec 4).
