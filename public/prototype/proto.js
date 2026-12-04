@@ -28,7 +28,7 @@ const PEOPLE = {
   mike: { name: 'Mike', fam: 'carsons', access: 'full', born: '1988-09-21', phone: '(865) 555-0111' },
   emma: { name: 'Emma', fam: 'carsons', access: 'kid', born: '2017-03-14', phone: true, canEdit: false },
   noah: { name: 'Noah', fam: 'carsons', access: 'kid', born: '2021-05-02', phone: false, canEdit: false },
-  amy: { name: 'Amy', fam: 'millers', access: 'full', born: '1993-01-30', phone: '(865) 555-0123', email: 'amy@example.com' },
+  amy: { name: 'Amy', fam: 'millers', access: 'full', coordOf: 'Gatlinburg, TN', born: '1993-01-30', phone: '(865) 555-0123', email: 'amy@example.com' },
   dan: { name: 'Dan', fam: 'millers', access: 'full', born: '1991-11-11', phone: '(865) 555-0124' },
   pop: { name: 'Pop', fam: 'millers', access: 'limited', kidAdult: 'adult' },
   lily: { name: 'Lily', fam: 'millers', access: 'kid', born: '2012-01-20', phone: false, canEdit: false },
@@ -40,7 +40,7 @@ const PEOPLE = {
 };
 const VIEWS = [
   { id: 'jen', label: 'Group organizer (Jen, the Carsons)' },
-  { id: 'amy', label: 'Another family in the group (Amy, the Millers)' },
+  { id: 'amy', label: 'Another family in the group, site coordinator (Amy, the Millers)' },
   { id: 'pop', label: 'Limited access (Pop, the Millers)' },
   { id: 'tyler', label: 'Grown son, his own family (Tyler)' },
   { id: 'emma', label: 'Kid (Emma, 10, the Carsons)' },
@@ -70,6 +70,12 @@ const PLACES = [
   { id: 'grill', kind: 'eat', name: 'The Mountain Grill', cat: 'Steakhouse', mi: 0.5, stars: 4.4, app: 21, pub: 9, tip: "Substitutes on request", adult: 28, kid: 14, ages: 'All ages', tint: 't-orange', icon: 'fork', x: 58, y: 60 },
   { id: 'pancake', kind: 'eat', name: 'Smoky Pancake House', cat: 'Breakfast', mi: 0.3, stars: 4.2, app: 12, pub: 8, tip: 'Pork in a lot of dishes', adult: 11, kid: 6, ages: 'All ages', tint: 't-orange', icon: 'fork', x: 47, y: 72 },
   { id: 'shack', kind: 'eat', name: 'Seafood Shack', cat: 'Seafood', mi: 1.0, stars: 3.9, app: 5, pub: 4, tip: 'Most dishes have shellfish', adult: 24, kid: 12, ages: 'All ages', tint: 't-orange', icon: 'fork', x: 20, y: 30 },
+  { id: 'diner', kind: 'eat', name: 'Parkway Diner', cat: 'Breakfast', mi: 0.7, stars: 4.0, app: 7, pub: 3, adult: 10, kid: 6, ages: 'All ages', tint: 't-orange', icon: 'fork', x: 38, y: 64 },
+  { id: 'pizza', kind: 'eat', name: 'Old Town Pizza', cat: 'Pizza', mi: 0.6, stars: 4.3, app: 15, pub: 6, tip: 'Pepperoni is pork; ask for beef', adult: 14, kid: 8, ages: 'All ages', tint: 't-orange', icon: 'fork', x: 62, y: 44 },
+  { id: 'bistro', kind: 'eat', name: 'Creekside Bistro', cat: 'American', mi: 0.9, stars: 4.5, app: 10, pub: 5, adult: 22, kid: 11, ages: 'All ages', tint: 't-orange', icon: 'fork', x: 26, y: 42 },
+  { id: 'taco', kind: 'eat', name: 'Taco Cantina', cat: 'Mexican', mi: 1.1, stars: 4.2, app: 8, pub: 4, adult: 15, kid: 8, ages: 'All ages', tint: 't-orange', icon: 'fork', x: 66, y: 78 },
+  { id: 'bbq', kind: 'eat', name: 'Hickory Barbecue', cat: 'Barbecue', mi: 1.4, stars: 4.4, app: 13, pub: 9, tip: 'Beef brisket and chicken; ribs are pork', adult: 19, kid: 9, ages: 'All ages', tint: 't-orange', icon: 'fork', x: 80, y: 50 },
+  { id: 'noodle', kind: 'eat', name: 'Mountain Noodle House', cat: 'Asian', mi: 1.6, stars: 4.1, app: 6, pub: 3, adult: 16, kid: 9, ages: 'All ages', tint: 't-orange', icon: 'fork', x: 12, y: 52 },
   { id: 'trail', kind: 'do', name: 'Scenic Overlook Trail', cat: 'Outdoors', mi: 2.4, stars: 4.7, app: 14, pub: 11, adult: 0, kid: 0, ages: 'Over 6', tint: 't-green', icon: 'mountain', x: 16, y: 70 },
   { id: 'golf', kind: 'do', name: 'Dino Mini Golf', cat: 'Mini golf', mi: 0.9, stars: 4.5, app: 16, pub: 10, adult: 12, kid: 8, ages: 'All ages', tint: 't-green', icon: 'mountain', x: 84, y: 66 },
   { id: 'water', kind: 'do', name: 'Wild Bear Falls', cat: 'Water park', mi: 3.1, stars: 4.3, app: 11, pub: 15, adult: 45, kid: 35, rates: [{ a: 0, b: 2, c: 0 }], ages: 'All ages', tint: 't-green', icon: 'mountain', x: 88, y: 22 },
@@ -225,12 +231,14 @@ const INFO = {
 // ---------- state ----------
 const S = {
   when: 'during', me: 'jen', page: 'app', tab: 'home', stack: [], day: '', sheet: null, pop: null, toast: null,
-  exploreCat: 'All', exploreQ: '', saved: new Set(['cafe', 'golf']), boardTopic: '', signup: 'email', suHist: [], suAlone: false, rate: { tab: 'eat', step: 'list', place: '', stars: 0, tips: new Set(), kids: '', again: '' }, admin: 'queue', kmTab: 'all', links: {}, adminPaste: '',
+  folds: new Set(), exploreQ: '', exSub: '', exMore: {}, svcDay: '', saved: new Set(['cafe', 'golf']), boardTopic: '', signup: 'email', suHist: [], suAlone: false, rate: { tab: 'eat', step: 'list', place: '', stars: 0, tips: new Set(), kids: '', again: '' }, admin: 'queue', kmTab: 'all', links: {}, adminPaste: '',
 };
 const me = () => PEOPLE[S.me];
 const myFam = () => me().fam;
 const isKid = () => me().access === 'kid';
 const isFull = () => me().access === 'full';
+// Jen is the admin; a site coordinator sees the admin page for their sites only (decision 68).
+const isAdmin = () => S.me === 'jen' || !!me().coordOf;
 const cur = () => G(S.grp);
 const isOrg = () => cur().organizers.includes(S.me);
 const today = () => (S.when === 'before' ? '2026-12-04' : addDays(FEAST.start, 2));
@@ -277,6 +285,7 @@ const act = (name, icon, label, dot = 0, data = '') => `<button class="act" data
 const go = (route, icon, label, id = '', dot = 0) => `<button class="act" data-go="${route}" data-id="${id}" aria-label="${esc(label)}">${ic(icon)}${dot ? `<span class="dot">${dot}</span>` : ''}</button>`;
 const info = (key) => `<button class="info" data-info="${key}" aria-label="More information">${ic('info')}</button>`;
 const row = ({ icon, tint = 't-blue', name, sub = '', end = '', attrs = '', chev = false, avatar = '', time = '' }) => `<button class="row" ${attrs}>${time ? `<span class="time">${time}</span>` : ''}${avatar ? `<span class="avatar">${esc(avatar)}</span>` : icon ? `<span class="sq ${tint}">${ic(icon)}</span>` : ''}<span class="txt"><span class="name">${name}</span>${sub ? `<span class="sub">${sub}</span>` : ''}</span>${end ? `<span class="end">${end}</span>` : ''}${chev ? ic('chevR', 'chev') : ''}</button>`;
+const fold = (key, title, count, body) => { const on = S.folds.has(key); return `<button class="fold ${on ? 'on' : ''}" data-act="fold" data-k="${key}" aria-expanded="${on}"><span>${title}</span><span class="end">${count}${ic('chevR', 'chev')}</span></button>${on ? body : ''}`; };
 const sec = (title, more = '', moreAttrs = '') => `<div class="sec"><h2>${title}</h2>${more ? `<button class="more" ${moreAttrs}>${more} ›</button>` : ''}</div>`;
 const sw = (on, label, sub, attrs) => `<button class="switch ${on ? 'on' : ''}" ${attrs}><span class="txt"><span class="name">${label}</span>${sub ? `<br><span class="sub">${sub}</span>` : ''}</span><span class="knob"></span></button>`;
 const tick = (on, label, sub, attrs) => `<button class="row ${on ? 'on' : ''}" ${attrs}><span class="tick">${ic('check')}</span><span class="txt"><span class="name">${label}</span>${sub ? `<span class="sub">${sub}</span>` : ''}</span></button>`;
@@ -309,15 +318,8 @@ SCREENS.home = () => {
     </div>
   </div>
   ${sec(`${S.when === 'before' ? 'First day' : 'Today'} · ${dayShort(d)}`, 'View calendar', 'data-tab="cal"')}
-  <div class="card flush">${list.map(planRow).join('') || '<div class="empty">No plans</div>'}</div>
-  ${sec('Church activities', 'View all', 'data-go="activities"')}
-  <div class="card flush">${CHURCH.slice(0, 3).map(churchRow).join('')}</div>
-  ${sec('Open activities', 'View all', 'data-go="activities"')}
-  <div class="card flush">${OPEN.slice(0, 2).map(openRow).join('')}</div>
-  ${sec('Friends going to this site', 'View all', 'data-go="friends"')}
-  <div class="card"><button class="row" data-go="friends" style="padding:0"><span class="faces">${friendsHere.map((f) => `<span class="avatar">${initials(f)}</span>`).join('')}</span><span class="txt"><span class="sub">${friendsHere.length ? friendsHere.join(', ') : 'No friends at this site yet'}</span></span>${ic('chevR', 'chev')}</button></div>
-  ${sec('Site board', 'Open', 'data-go="board"')}
-  <div class="card flush">${POSTS.slice(0, 2).map((p) => row({ icon: TOPICS.find((t) => t[0] === p.topic)[2], tint: 't-blue', name: esc(p.title), sub: `${esc(p.fam)} · ${p.when}`, attrs: `data-go="post" data-id="${p.id}"`, chev: true })).join('')}</div>
+  <div class="card flush">${list.slice(0, 4).map(planRow).join('') || '<div class="empty">No plans</div>'}${list.length > 4 ? row({ icon: 'calendar', tint: 't-gold', name: `${list.length - 4} more ${S.when === 'before' ? 'that day' : 'today'}`, attrs: 'data-tab="cal"', chev: true }) : ''}</div>
+  <div class="tiles compact">${[['activities', 'church', 'hall', 't-blue', 'Church activities', `${CHURCH.length} activities`], ['activities', 'open', 'ticket', 't-gold', 'Open activities', `${OPEN.length} activities`], ['friends', '', 'users', 't-green', 'Friends here', friendsHere.length === 1 ? '1 family' : `${friendsHere.length} families`], ['board', '', 'chat', 't-orange', 'Site board', `${POSTS.length} posts`]].map(([r, id, i, t, n, sub]) => `<button class="tile" data-go="${r}" data-id="${id}"><span class="sq ${t}">${ic(i)}</span><span>${n}<br><small>${sub}</small></span></button>`).join('')}</div>
 </main>`;
 };
 const planRow = (p) => {
@@ -411,7 +413,7 @@ SCREENS.service = (id) => {
   <div><b>${S.when === 'before' ? 'Speaker not posted' : esc(s.speaker)}</b></div>
   <div class="sub" style="color:var(--muted)">${esc(SITE.hall)}</div>
   </div>
-  <div class="btns">${dirBtn(hallAddr())}${cogwaBtn()}</div>
+  <div class="btns two">${dirBtn(hallAddr())}${cogwaBtn()}</div>
   ${s.date <= today() ? `${sec(isKid() || !isFull() ? 'Did you go?' : 'Who went')}<div class="card flush">${(isFull() ? famMembers(myFam()).filter((m) => m.id === S.me || m.access === 'kid') : [{ id: S.me, ...me() }]).map((m) => { const mk = (SVC_MARKS[s.id] || {})[m.id]; return `<div class="row" style="cursor:default;flex-wrap:wrap"><span class="avatar">${initials(m.name)}</span><span class="txt"><span class="name">${esc(m.name)}${m.id === S.me ? ' (you)' : ''}</span><span class="sub">${esc(svcWord(mk)) || 'Not marked'}</span></span><span class="seg" style="flex-basis:100%">${Object.entries(P_SVC_STATUS).map(([k, l]) => `<button class="${mk?.status === k ? 'on' : ''}" data-act="svcMark" data-id="${s.id}" data-m="${m.id}" data-v="${k}">${l}</button>`).join('')}</span></div>`; }).join('')}</div>` : ''}
   <div class="card flush">${row({ icon: 'hall', name: 'Feast site', sub: `${esc(SITE.name)} · ${esc(SITE.hall)}`, attrs: 'data-go="site"', chev: true })}</div></main>`;
 };
@@ -419,24 +421,31 @@ SCREENS.service = (id) => {
 SCREENS.site = () => bar('Feast site', '', { back: true }) + `<main class="screen">
   <div class="card"><b style="font-size:var(--text-lg)">${esc(SITE.name)}</b><div>${esc(SITE.hall)}</div><div class="sub" style="color:var(--muted)">${esc(SITE.addr)}</div><div class="sub" style="color:var(--muted)">${rangeText(FEAST.start, FEAST.end)}</div><div class="note">${ic('link')} Source: feast.cogwa.org</div>
   ${isFull() ? `<button class="btn quiet" data-act="toast" data-msg="Opens the list of Feast sites">${ic('edit')} Change site</button>` : ''}</div>
+  <div class="card flush">${row({ icon: 'service', tint: 't-blue', name: 'Services', sub: `${SERVICES.length} services · ${S.when === 'before' ? 'Speakers not posted' : 'Speakers posted'}`, attrs: 'data-go="services"', chev: true })}</div>
   <div class="btns">${dirBtn(hallAddr())}</div>
   <div class="btns">${cogwaBtn()}${SITE.facebook ? `<button class="btn" data-act="toast" data-msg="Opens the Facebook group">${ic('users')} Facebook group</button>` : ''}</div>
   ${sec('From COGWA')}
   <div class="card flush">${SITE.cogwa.map(([, n, url]) => row({ icon: 'external', tint: 't-blue', name: n, sub: 'feast.cogwa.org', attrs: `data-act="toast" data-msg="${esc(`Opens ${url}`)}"` })).join('')}</div>
-  ${sec('Services')}
-  <div class="card flush">${SERVICES.map((s) => row({ icon: 'service', name: `${dayShort(s.date)} · ${time12(s.time)}`, sub: speakerLine(s), attrs: `data-go="service" data-id="${s.id}"` })).join('')}</div>
 </main>`;
+SCREENS.services = () => {
+  const days = [...new Set(SERVICES.map((s) => s.date))];
+  const d = days.includes(S.svcDay) ? S.svcDay : days.includes(today()) ? today() : days[0];
+  return bar('Services', '', { back: true }) + `<main class="screen">
+  <div class="card" style="padding:.5rem .6rem"><div class="days">${days.map((x) => `<button class="day ${x === d ? 'on' : ''}" data-act="svcDay" data-d="${x}"><span>${dowShort(x)}</span><b>${monthDay(x)}</b></button>`).join('')}</div></div>
+  ${sec(dayLong(d))}
+  <div class="card flush">${SERVICES.filter((s) => s.date === d).map((s) => row({ icon: 'service', name: `${s.title} · ${time12(s.time)}`, sub: speakerLine(s), attrs: `data-go="service" data-id="${s.id}"`, chev: true })).join('')}</div>
+  <div class="note">${ic('link')} Source: feast.cogwa.org</div>
+</main>`;
+};
 
-SCREENS.activities = () => bar('Activities', '', { back: true }) + `<main class="screen">
-  ${sec('Church activities')}
-  <div class="card flush">${CHURCH.map(churchRow).join('')}</div>
-  ${sec('Open activities')}
-  <div class="card flush">${OPEN.map(openRow).join('')}</div>
+SCREENS.activities = (id) => { const k = S.actKind || id || 'church'; return bar('Activities', '', { back: true }) + `<main class="screen">
+  <div class="chips"><button class="chip ${k === 'church' ? 'on' : ''}" data-act="actKind" data-k="church">Church activities</button><button class="chip ${k === 'open' ? 'on' : ''}" data-act="actKind" data-k="open">Open activities</button></div>
+  <div class="card flush">${(k === 'church' ? CHURCH.map(churchRow) : OPEN.map(openRow)).join('')}</div>
   ${isKid() ? '' : `<button class="btn main" data-act="newOpen">${ic('plus')} Post an open activity</button>`}
-</main>`;
+</main>`; };
 
-const countCard = (c) => `<div class="card"><div style="display:flex;align-items:center;justify-content:space-between"><b style="font-size:var(--text-lg)">${c.adults + c.kids} going</b>${info('going')}</div>
-  <div class="bars">${[['Adults', c.adults], ...BANDS.map((b) => [b.label[0].toUpperCase() + b.label.slice(1), c[b.id]]), ...(c.na ? [['Age not given', c.na]] : [])].map(([l, n]) => `<div class="band"><span>${l}</span><div class="progress"><span style="width:${Math.min(100, (n / Math.max(1, c.adults + c.kids)) * 100)}%"></span></div><b>${n}</b></div>`).join('')}</div></div>`;
+const countCard = (c, key = 'count') => { const on = S.folds.has(key); return `<div class="card"><div style="display:flex;align-items:center;gap:.3rem"><button class="fold ${on ? 'on' : ''}" data-act="fold" data-k="${key}" aria-expanded="${on}"><b style="font-size:var(--text-lg);white-space:nowrap">${c.adults + c.kids} going</b><span class="end">${c.adults} adults · ${c.kids} kids${ic('chevR', 'chev')}</span></button>${info('going')}</div>
+  ${on ? `<div class="bars">${[['Adults', c.adults], ...BANDS.map((b) => [b.label[0].toUpperCase() + b.label.slice(1), c[b.id]]), ...(c.na ? [['Age not given', c.na]] : [])].map(([l, n]) => `<div class="band"><span>${l}</span><div class="progress"><span style="width:${Math.min(100, (n / Math.max(1, c.adults + c.kids)) * 100)}%"></span></div><b>${n}</b></div>`).join('')}</div>` : ''}</div>`; };
 
 const whoGoing = (aid, date) => {
   const fam = famMembers(myFam());
@@ -456,7 +465,7 @@ SCREENS.activity = (id) => {
   return bar(a.title, '', { back: true }) + `<main class="screen">
   <div class="card"><div style="display:flex;gap:.7rem;align-items:center"><span class="sq t-blue">${ic('hall')}</span><div><b style="font-size:var(--text-lg)">${esc(a.title)}</b><div class="sub" style="color:var(--muted)">${dayShort(a.date)} · ${time12(a.time)} – ${time12(a.until)}</div></div></div>
   <div>${ic('pin')} ${esc(a.where)}</div><div><span class="tag">${esc(a.forWho)}</span> <span class="tag muted">Church activity</span></div></div>
-  <div class="btns">${dirBtn(a.addr || a.where)}${cogwaBtn()}</div>
+  <div class="btns two">${dirBtn(a.addr || a.where)}${cogwaBtn()}</div>
   ${countCard(churchTotal(a))}
   ${whoGoing(a.id, a.date)}
 </main>`;
@@ -484,18 +493,33 @@ SCREENS.open = (id) => {
 </main>`;
 };
 
+const EX_KINDS = [['eat', 'Food', 'fork', 't-orange'], ['stay', 'Hotels', 'bed', 't-blue'], ['do', 'Activities', 'mountain', 't-green'], ['saved', 'Saved', 'heart', 't-gold']];
+const EX_SHOW = 6; // the closest 6 to the hall, then Show more (decision 69)
+const exList = (k) => PLACES.filter((p) => (k === 'saved' ? S.saved.has(p.id) : p.kind === k)).sort((a, b) => a.mi - b.mi);
+const exRow = (p) => `<div class="row" style="cursor:default"><button class="pic-sq ${p.tint}" data-go="place" data-id="${p.id}" style="border:0;cursor:pointer">${ic(p.icon)}</button><button class="txt" data-go="place" data-id="${p.id}" style="background:none;border:0;text-align:left;cursor:pointer;padding:0"><span class="name">${esc(p.name)}</span><span class="sub">${placeLine(p)}</span></button>${p.tip ? `<button class="tipbtn" data-tip="${esc(p.id)}" aria-label="Clean-food tip">${ic('leaf')}</button>` : ''}<button class="heart ${S.saved.has(p.id) ? 'on' : ''}" data-act="save" data-id="${p.id}" aria-label="Save">${ic(S.saved.has(p.id) ? 'heartFill' : 'heart')}</button></div>`;
+const exRows = (list, key) => { const more = S.exMore[key] ? list.length : EX_SHOW; return `<div class="card flush">${list.slice(0, more).map(exRow).join('') || '<div class="empty">No places match</div>'}</div>${list.length > more ? `<button class="btn quiet" data-act="exMore" data-k="${esc(key)}">Show ${list.length - more} more</button>` : ''}`; };
 SCREENS.explore = () => {
-  const cat = S.exploreCat;
-  const kinds = { All: null, Food: 'eat', Hotels: 'stay', Activities: 'do' };
-  const list = PLACES.filter((p) => (!kinds[cat] || p.kind === kinds[cat]) && (!S.exploreQ || p.name.toLowerCase().includes(S.exploreQ.toLowerCase())));
+  const q = S.exploreQ.trim().toLowerCase();
+  const found = q ? PLACES.filter((p) => `${p.name} ${p.cat}`.toLowerCase().includes(q)).sort((a, b) => a.mi - b.mi) : PLACES;
   return bar('Explore', 'compass') + `<main class="screen">
   <label class="search">${ic('search')}<input data-input="exploreQ" value="${esc(S.exploreQ)}" placeholder="Search places and activities"></label>
-  <div class="chips">${[['All', ''], ['Food', 'fork'], ['Hotels', 'bed'], ['Activities', 'mountain']].map(([c, i]) => `<button class="chip ${cat === c ? 'on' : ''}" data-act="exCat" data-c="${c}">${i ? ic(i) : ''}${c}</button>`).join('')}</div>
-  <div class="map"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0 80 C30 70 40 90 70 75 S100 70 100 70 L100 100 L0 100Z" fill="#BFD7EA"/><path d="M0 40 L100 55" stroke="#fff" stroke-width="3"/><path d="M35 0 L55 100" stroke="#fff" stroke-width="2.5"/><path d="M70 0 C60 40 80 60 75 100" stroke="#fff" stroke-width="2"/>
-    ${list.map((p) => `<g data-go="place" data-id="${p.id}" style="cursor:pointer"><circle cx="${p.x}" cy="${p.y}" r="4.2" fill="${p.kind === 'eat' ? '#C2501F' : p.kind === 'stay' ? '#1B3A6B' : '#2E7A3A'}"/></g>`).join('')}
-    <rect x="44" y="44" width="16" height="8" rx="2" fill="#fff"/><text x="52" y="49.8" font-size="4" text-anchor="middle" fill="#17213A" font-weight="700">Feast Hall</text></svg></div>
-  <div class="card flush">${list.map((p) => `<div class="row" style="cursor:default"><button class="pic-sq ${p.tint}" data-go="place" data-id="${p.id}" style="border:0;cursor:pointer">${ic(p.icon)}</button><button class="txt" data-go="place" data-id="${p.id}" style="background:none;border:0;text-align:left;cursor:pointer;padding:0"><span class="name">${esc(p.name)}</span><span class="sub">${placeLine(p)}</span>${p.tip ? `<span class="tip">${ic('leaf')} ${esc(p.tip)}</span>` : ''}</button><button class="heart ${S.saved.has(p.id) ? 'on' : ''}" data-act="save" data-id="${p.id}" aria-label="Save">${ic(S.saved.has(p.id) ? 'heartFill' : 'heart')}</button></div>`).join('') || '<div class="empty">No places match</div>'}</div>
+  ${q ? '' : `<div class="map"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0 80 C30 70 40 90 70 75 S100 70 100 70 L100 100 L0 100Z" fill="#BFD7EA"/><path d="M0 40 L100 55" stroke="#fff" stroke-width="3"/><path d="M35 0 L55 100" stroke="#fff" stroke-width="2.5"/><path d="M70 0 C60 40 80 60 75 100" stroke="#fff" stroke-width="2"/>
+    ${found.map((p) => `<g data-go="place" data-id="${p.id}" style="cursor:pointer"><circle cx="${p.x}" cy="${p.y}" r="4.2" fill="${p.kind === 'eat' ? '#C2501F' : p.kind === 'stay' ? '#1B3A6B' : '#2E7A3A'}"/></g>`).join('')}
+    <rect x="44" y="44" width="16" height="8" rx="2" fill="#fff"/><text x="52" y="49.8" font-size="4" text-anchor="middle" fill="#17213A" font-weight="700">Feast Hall</text></svg></div>`}
+  ${q ? `${sec(`${found.length === 1 ? '1 place' : `${found.length} places`}`)}${exRows(found, 'q')}`
+    : `<div class="tiles">${EX_KINDS.map(([k, n, i, t]) => { const c = exList(k).length; return `<button class="tile" data-go="exCat" data-id="${k}"><span class="sq ${t}">${ic(i)}</span><span>${n}<br><small>${c === 1 ? '1 place' : `${c} places`}</small></span></button>`; }).join('')}</div>`}
   <button class="btn quiet" data-act="suggest">${ic('plus')} Suggest a place</button>
+</main>`;
+};
+SCREENS.exCat = (k) => {
+  const [, title] = EX_KINDS.find((x) => x[0] === k);
+  const all = exList(k);
+  const subs = k === 'saved' ? [] : [...new Set(all.map((p) => p.cat))];
+  const sub = subs.includes(S.exSub) ? S.exSub : '';
+  const list = all.filter((p) => !sub || p.cat === sub);
+  return bar(title, '', { back: true }) + `<main class="screen">
+  ${subs.length > 1 ? `<div class="chips"><button class="chip ${!sub ? 'on' : ''}" data-act="exSub" data-c="">All</button>${subs.map((c) => `<button class="chip ${sub === c ? 'on' : ''}" data-act="exSub" data-c="${esc(c)}">${esc(c)}</button>`).join('')}</div>` : ''}
+  ${exRows(list, `${k}|${sub}`)}
 </main>`;
 };
 
@@ -565,8 +589,7 @@ SCREENS.stay = () => {
   <div class="progress"><span style="width:${Math.round((paid / STAY.total) * 100)}%"></span></div></div>
   ${sec('Payments')}
   <div class="card flush">${STAY.payments.map((p) => row({ icon: p.paidOn ? 'check' : 'clock', tint: p.paidOn ? 't-green' : 't-gold', name: `${p.what} · ${money(p.amount)}`, sub: p.paidOn ? `Paid by ${esc(famName(p.paidBy))} · ${dayShort(p.paidOn)}` : `Due ${dayShort(p.due)}`, end: p.paidOn ? '' : isKid() ? '' : '<span class="tag gold">Mark paid</span>', attrs: p.paidOn || isKid() ? '' : `data-act="payStay" data-id="${p.id}"` })).join('')}</div>
-  ${sec("Each family's share")}
-  <div class="card flush">${cur().fams.map((f) => { const owes = STAY.shares[f] - (paidBy[f] || 0); return row({ avatar: initials(famName(f)), name: esc(famName(f)), sub: `Share ${money(STAY.shares[f])} · Paid ${money(paidBy[f] || 0)}`, end: owes > 0 ? `Owes ${money(owes)}` : owes < 0 ? `Owed ${money(-owes)}` : 'Settled' }); }).join('')}</div>
+  <div class="card">${fold('shares', "Each family's share", `${cur().fams.length} families`, `<div class="flush">${cur().fams.map((f) => { const owes = STAY.shares[f] - (paidBy[f] || 0); return row({ avatar: initials(famName(f)), name: esc(famName(f)), sub: `Share ${money(STAY.shares[f])} · Paid ${money(paidBy[f] || 0)}`, end: owes > 0 ? `Owes ${money(owes)}` : owes < 0 ? `Owed ${money(-owes)}` : 'Settled' }); }).join('')}</div>`)}</div>
   <div class="card flush">${row({ icon: 'bed', tint: 't-blue', name: 'Mountain View Lodge', sub: placeLine(placeById('lodge')), attrs: 'data-go="place" data-id="lodge"', chev: true })}</div>
 </main>`;
 };
@@ -698,7 +721,7 @@ SCREENS.notifs = () => bar('Notifications', '', { back: true }) + `<main class="
 
 SCREENS.settings = () => {
   const tiles = isKid() ? [['phones', 'key', 'My PIN', 'Change PIN'], ['alerts', 'bell', 'Alerts', 'On'], ['signout', 'door', 'Sign out', '']]
-    : [['profile', 'user', 'My profile', esc(myName())], ['phones', 'phone', 'Phones', '2 phones'], ['recovery', 'print', 'Recovery sheet', 'Printed'], ['family', 'family', 'My family', esc(famName(myFam()))], [myGroups().length > 1 ? 'groups' : 'group', 'users', myGroups().length > 1 ? 'Groups' : 'Our group', `${myGroups().length > 1 ? `${myGroups().length} groups` : `${GROUP.fams.length} families`}`], ['site', 'hall', 'Feast site', SITE.short], ['past', 'book', 'Past Feasts', `${PAST.length} Feasts`], ['walletSet', 'wallet', 'Wallet', 'Budget, categories'], ['friends', 'userPlus', 'Friends', `${FRIENDS[myFam()].length === 1 ? '1 family' : `${FRIENDS[myFam()].length} families`}`], ['listing', 'book', 'Directory', MY_LISTING[myFam()]?.on ? 'Listed' : 'Not listed'], ['alerts', 'bell', 'Alerts', 'On'], ['linked', 'link', 'Linked apps', 'None'], ['signout', 'door', 'Sign out', '']];
+    : [['profile', 'user', 'My profile', esc(myName())], ['phones', 'phone', 'Phones', '2 phones'], ['recovery', 'print', 'Recovery sheet', 'Printed'], ['family', 'family', 'My family', esc(famName(myFam()))], [myGroups().length > 1 ? 'groups' : 'group', 'users', myGroups().length > 1 ? 'Groups' : 'Our group', `${myGroups().length > 1 ? `${myGroups().length} groups` : `${GROUP.fams.length} families`}`], ['site', 'hall', 'Feast site', SITE.short], ['past', 'book', 'Past Feasts', `${PAST.length} Feasts`], ['walletSet', 'wallet', 'Wallet', 'Budget, categories'], ['friends', 'userPlus', 'Friends', `${FRIENDS[myFam()].length === 1 ? '1 family' : `${FRIENDS[myFam()].length} families`}`], ['listing', 'book', 'Directory', MY_LISTING[myFam()]?.on ? 'Listed' : 'Not listed'], ['alerts', 'bell', 'Alerts', 'On'], ['linked', 'link', 'Linked apps', 'None'], ...(isAdmin() ? [['admin', 'shield', 'Admin', S.me === 'jen' ? 'All sites' : esc(PEOPLE[S.me].coordOf)]] : []), ['signout', 'door', 'Sign out', '']];
   return bar('Settings', 'gear', { back: true }) + `<main class="screen"><div class="tiles">${tiles.map(([k, i, n, s]) => `<button class="tile" data-act="settingsTile" data-k="${k}"><span class="sq t-blue">${ic(i)}</span><span>${n}<br><small>${s}</small></span></button>`).join('')}</div></main>`;
 };
 
@@ -917,7 +940,7 @@ PAGES.rate = () => {
 </main>`;
 };
 const COORD_SITES = [
-  { site: 'Gatlinburg, TN', who: ['Kate Lee'], updated: '2 days ago' },
+  { site: 'Gatlinburg, TN', who: ['Kate Lee', 'Amy Miller'], updated: '2 days ago' },
   { site: 'Panama City Beach, FL', who: ['Greg Hale'], updated: 'Today' },
   { site: 'Hot Springs, AR', who: [], updated: '3 weeks ago' },
   { site: 'Kerrville, TX', who: [], updated: 'Not yet' },
@@ -926,18 +949,18 @@ PAGES.coord = () => PAGES.admin(true);
 PAGES.admin = (coord = false) => {
   if (coord && S.admin === 'sites') S.admin = 'queue';
   const t = S.admin;
-  const site = coord ? 'Panama City Beach, FL' : (S.coordSite || SITE.name);
-  const tabs = coord ? [['queue', 'Catalog'], ['held', 'Held'], ['reports', 'Reports'], ['qr', 'QR cards']] : [['sites', 'Sites'], ['queue', 'Catalog'], ['held', 'Held'], ['reports', 'Reports'], ['qr', 'QR cards']];
+  const site = coord ? (S.fromApp && me().coordOf ? me().coordOf : 'Panama City Beach, FL') : (S.coordSite || SITE.name);
+  const tabs = coord ? [['queue', 'Catalog'], ['links', 'Site links'], ['held', 'Held'], ['reports', 'Reports'], ['qr', 'QR cards']] : [['sites', 'Sites'], ['queue', 'Catalog'], ['links', 'Site links'], ['held', 'Held'], ['reports', 'Reports'], ['qr', 'QR cards']];
   const body = {
     sites: () => `<div class="card flush">${COORD_SITES.map((x) => row({ icon: 'hall', tint: x.who.length ? 't-blue' : 't-gold', name: esc(x.site), sub: `${x.who.length ? `Coordinator: ${esc(x.who.join(', '))}` : 'No coordinator'} · Updated ${esc(x.updated)}`, end: x.who.length ? '' : '<span class="tag gold">Name one</span>', attrs: `data-act="sheetSite" data-v="${esc(x.site)}"` })).join('')}</div><button class="btn main" data-act="nameCoord">${ic('userPlus')} Name a site coordinator</button>`,
     queue: () => `${coord ? `<div class="card"><b>${esc(site)}</b></div>` : `<label class="field"><span>Feast site</span><select class="input" data-coordsite>${COORD_SITES.map((x) => `<option ${x.site === site ? 'selected' : ''}>${esc(x.site)}</option>`).join('')}</select></label>`}<label class="field"><span>Paste a page or list</span><textarea class="input" data-input="adminPaste" placeholder="Paste the Feast site page, speaker schedule or housing list">${esc(S.adminPaste || '')}</textarea></label><button class="btn navy" data-act="toast" data-msg="Read 6 rows. Check each one below.">Read it</button>
-      ${sec('Waiting for your OK')}<div class="card flush">${[[`Speaker schedule, ${site.split(',')[0]}`, '10 services · from cogwa.org'], ['Teen dance', 'Church activity · Tue, Oct 19 · from the site page'], [site.startsWith('Gatlinburg') ? 'Gatlinburg Inn' : 'Edgewater Beach Resort', 'Hotel · group rate $149 · from the housing list']].map(([n, s]) => `<div class="row" style="cursor:default"><span class="txt"><span class="name">${n}</span><span class="sub">${s}</span></span><button class="btn" style="min-height:2.4rem;padding:.2rem .8rem" data-act="toast" data-msg="Published">Publish</button></div>`).join('')}</div>
-      ${sec('Site links')}<div class="card">${[['COGWA Events', 'events', 'cogwa.org/events/feast-' + site.split(',')[0].toLowerCase().replace(/ /g, '-')], ['Facebook group', 'facebook', site.startsWith('Gatlinburg') ? SITE.facebook : ''], ...SITE.cogwa.map(([k, n, url]) => [n, k, site.startsWith('Gatlinburg') ? url : ''])].map(([n, k, v]) => { const key = `${site}|${k}`; return `<label class="field"><span>${n}</span><input class="input" data-link="${esc(key)}" value="${esc(key in S.links ? S.links[key] : v)}" placeholder="Paste the link"></label>`; }).join('')}<button class="btn navy" data-act="toast" data-msg="Saved. Shows on the Feast site page.">Save links</button></div>`,
+      ${sec('Waiting for your OK')}<div class="card flush">${[[`Speaker schedule, ${site.split(',')[0]}`, '10 services · from cogwa.org'], ['Teen dance', 'Church activity · Tue, Oct 19 · from the site page'], [site.startsWith('Gatlinburg') ? 'Gatlinburg Inn' : 'Edgewater Beach Resort', 'Hotel · group rate $149 · from the housing list']].map(([n, s]) => `<div class="row" style="cursor:default"><span class="txt"><span class="name">${n}</span><span class="sub">${s}</span></span><button class="btn" style="min-height:2.4rem;padding:.2rem .8rem" data-act="toast" data-msg="Published">Publish</button></div>`).join('')}</div>`,
+    links: () => `${coord ? `<div class="card"><b>${esc(site)}</b></div>` : `<label class="field"><span>Feast site</span><select class="input" data-coordsite>${COORD_SITES.map((x) => `<option ${x.site === site ? 'selected' : ''}>${esc(x.site)}</option>`).join('')}</select></label>`}<div class="card">${[['COGWA Events', 'events', 'cogwa.org/events/feast-' + site.split(',')[0].toLowerCase().replace(/ /g, '-')], ['Facebook group', 'facebook', site.startsWith('Gatlinburg') ? SITE.facebook : ''], ...SITE.cogwa.map(([k, n, url]) => [n, k, site.startsWith('Gatlinburg') ? url : ''])].map(([n, k, v]) => { const key = `${site}|${k}`; return `<label class="field"><span>${n}</span><input class="input" data-link="${esc(key)}" value="${esc(key in S.links ? S.links[key] : v)}" placeholder="Paste the link"></label>`; }).join('')}<button class="btn navy" data-act="toast" data-msg="Saved. Shows on the Feast site page.">Save links</button></div>`,
     held: () => `<div class="card flush">${[['Riverside Café', '“Ask for the turkey sausage, it is great.”'], ['Seafood Shack', 'Tip: “Grilled chicken is the safe pick.”']].map(([n, s]) => `<div class="row" style="cursor:default"><span class="txt"><span class="name">${n}</span><span class="sub">${s}</span></span><button class="btn" style="min-height:2.4rem;padding:.2rem .8rem" data-act="toast" data-msg="Shown on the place">OK</button><button class="btn quiet" style="min-height:2.4rem;padding:.2rem .8rem" data-act="toast" data-msg="Hidden">Hide</button></div>`).join('')}</div>`,
     reports: () => `<div class="card flush">${[['Board post: “Selling cabin nights”', 'Reported by 2 people'], ['Open activity: “Poker night”', 'Reported by 1 person']].map(([n, s]) => `<div class="row" style="cursor:default"><span class="txt"><span class="name">${n}</span><span class="sub">${s}</span></span><button class="btn danger" style="min-height:2.4rem;padding:.2rem .8rem" data-act="toast" data-msg="Hidden">Hide</button><button class="btn quiet" style="min-height:2.4rem;padding:.2rem .8rem" data-act="toast" data-msg="Kept">Keep</button></div>`).join('')}</div>`,
     qr: () => `<div class="card" style="align-items:center;text-align:center"><b style="font-size:var(--text-lg)">Rate the places you've been. Scan me.</b>${qrSvg()}<div>feast.immotus.app/rate/gatlinburg</div></div><button class="btn main" data-act="print">${ic('print')} Print card</button>`,
   };
-  return `<header class="bar"><h1>${ic('shield')}<span>${coord ? 'Site coordinator' : 'Admin'}</span></h1>${info(coord ? 'coord' : 'admin')}</header><main class="screen"><div class="chips">${tabs.map(([k, l]) => `<button class="chip ${t === k ? 'on' : ''}" data-act="adminTab" data-t="${k}">${l}</button>`).join('')}</div>${body[t]()}</main>`;
+  return `<header class="bar">${S.fromApp ? `<button class="back" data-back aria-label="Back">${ic('back')}</button>` : ''}<h1>${S.fromApp ? '' : ic('shield')}<span>${coord ? 'Site coordinator' : 'Admin'}</span></h1>${info(coord ? 'coord' : 'admin')}</header><main class="screen"><div class="chips">${tabs.map(([k, l]) => `<button class="chip ${t === k ? 'on' : ''}" data-act="adminTab" data-t="${k}">${l}</button>`).join('')}</div>${body[t]()}</main>`;
 };
 
 // ---------- the frame ----------
@@ -961,7 +984,8 @@ function render() {
     html = screen + `<nav class="tabs">${tabs}</nav>`;
   }
   const sheet = S.sheet ? `<div class="veil" data-act="close"><div class="sheet" data-stop>${SHEETS[S.sheet.k](S.sheet.o)}</div></div>` : '';
-  const pop = S.pop ? `<div class="veil" data-pop-close style="align-items:center"><div class="pop" data-stop><b>${esc(INFO[S.pop][0])}</b><p>${esc(INFO[S.pop][1])}</p><button class="btn navy" data-pop-close>OK</button></div></div>` : '';
+  const popText = S.pop ? (S.pop.startsWith('tip:') ? (() => { const pl = placeById(S.pop.slice(4)); return ['Clean-food tip', `${pl.name}: ${pl.tip}`]; })() : INFO[S.pop]) : null;
+  const pop = S.pop ? `<div class="veil" data-pop-close style="align-items:center"><div class="pop" data-stop><b>${esc(popText[0])}</b><p>${esc(popText[1])}</p><button class="btn navy" data-pop-close>OK</button></div></div>` : '';
   const toast = S.toast ? `<div class="toast">${esc(S.toast.msg)}${S.toast.undo ? '<button data-act="undo">Undo</button>' : ''}</div>` : '';
   root.className = `app ${isKid() && S.page === 'app' ? 'kid' : ''}`;
   // Keep what's typed and where the sheet is scrolled when the same sheet redraws.
@@ -1037,7 +1061,7 @@ const ACT = {
   invite: (d) => open('invite', { id: d.id, picked: [] }),
   pickFriend: (d) => { const p = S.sheet.o.picked; const i = p.indexOf(d.f); if (i >= 0) p.splice(i, 1); else p.push(d.f); },
   sendInvite: () => { const o = S.sheet.o; close(); const p = PLANS.find((x) => x.id === o.id); if (p && o.picked.length) { p.vis = 'invited'; p.invited = [...(p.invited || []), ...o.picked.filter((f) => !(p.invited || []).some((i) => i.fam === f)).map((f) => ({ fam: f, ans: '', c: { adults: 2, kids: 2 } }))]; } toast(o.picked.length ? `Invited ${o.picked.join(', ')}` : 'Nobody picked'); },
-  exCat: (d) => { S.exploreCat = d.c; },
+  exSub: (d) => { S.exSub = d.c; }, exMore: (d) => { S.exMore[d.k] = true; },
   save: (d) => { if (S.saved.has(d.id)) S.saved.delete(d.id); else S.saved.add(d.id); toast(S.saved.has(d.id) ? 'Saved to your family list' : 'Removed from your list'); },
   split: (d) => open('split', { id: d.id }),
   ratePlace: (d) => open('ratePlace', { id: d.id, stars: 0, tips: [] }),
@@ -1085,32 +1109,36 @@ const ACT = {
   answerAsk: (d) => { const a = ASKS.find((x) => x.id === d.id); a.answer = d.v; if (d.v === 'added') PLANS.push({ id: 'p' + nextId++, date: a.date, slot: 'Other', time: a.time, title: placeById(a.place).name, place: a.place, vis: 'family', fam: a.fam, by: S.me }); toast(d.v === 'added' ? 'Added to the family calendar' : 'Answered: Not this time'); },
   answerInvite: (d) => { const i = INVITES_IN.find((x) => x.id === d.id); i.ans = d.v; if (d.v !== "Can't") PLANS.push({ id: 'p' + nextId++, date: i.date, slot: 'Lunch', time: i.time, title: i.title, words: `With ${i.from}`, vis: 'family', fam: myFam(), by: S.me }); toast(`Answered: ${d.v}`); },
   letIn: (d) => open('letIn', { who: d.who, step: '' }), letInYes: () => { S.sheet.o.step = 'yes'; }, letInNo: () => { S.sheet.o.step = 'call'; }, letInDone: () => { close(); toast('Let back in'); },
-  settingsTile: (d) => { const m = { profile: () => open('profile'), phones: () => toast(isKid() ? 'Change your PIN' : 'This phone and Mike’s tablet. Add a phone shows a code.'), recovery: () => toast('Print a new recovery sheet'), family: () => S.stack.push({ r: 'family' }), group: () => S.stack.push({ r: 'group' }), groups: () => S.stack.push({ r: 'groups' }), site: () => S.stack.push({ r: 'site' }), past: () => S.stack.push({ r: 'past' }), walletSet: () => open('walletSettings'), friends: () => S.stack.push({ r: 'friends' }), listing: () => S.stack.push({ r: 'listing' }), linked: () => toast('Link Lifehack: shows a code on the other app'), alerts: () => open('alerts'), signout: () => toast('Signed out') }; m[d.k](); },
+  settingsTile: (d) => { const m = { profile: () => open('profile'), phones: () => toast(isKid() ? 'Change your PIN' : 'This phone and Mike’s tablet. Add a phone shows a code.'), recovery: () => toast('Print a new recovery sheet'), family: () => S.stack.push({ r: 'family' }), group: () => S.stack.push({ r: 'group' }), groups: () => S.stack.push({ r: 'groups' }), site: () => S.stack.push({ r: 'site' }), past: () => S.stack.push({ r: 'past' }), walletSet: () => open('walletSettings'), friends: () => S.stack.push({ r: 'friends' }), listing: () => S.stack.push({ r: 'listing' }), linked: () => toast('Link Lifehack: shows a code on the other app'), alerts: () => open('alerts'), admin: () => { S.fromApp = true; S.page = S.me === 'jen' ? 'admin' : 'coord'; S.admin = S.me === 'jen' ? 'sites' : 'queue'; }, signout: () => toast('Signed out') }; m[d.k](); },
   su: (d) => { S.suHist.push(S.signup); if (d.alone) S.suAlone = true; S.signup = d.n; }, suDone: () => { S.page = 'app'; S.signup = 'email'; S.suHist = []; S.suAlone = false; S.tab = 'home'; S.stack = []; },
   rateTab: (d) => { S.rate.tab = d.t; }, ratePick: (d) => { Object.assign(S.rate, { step: 'place', place: d.id, stars: 0, tips: [], kids: '', again: '' }); },
   rateBack: () => { S.rate.step = 'list'; }, rateAnother: () => { S.rate.step = 'list'; }, rateSuggest: () => { S.rate.step = 'suggest'; }, rateSuggestSent: () => { S.rate.step = 'list'; toast('Sent for review'); },
   adminTab: (d) => { S.admin = d.t; },
+  svcDay: (d) => { S.svcDay = d.d; },
+  actKind: (d) => { S.actKind = d.k; },
+  fold: (d) => { if (S.folds.has(d.k)) S.folds.delete(d.k); else S.folds.add(d.k); },
   undo: () => { const u = S.toast?.undo; S.toast = null; if (u) u(); },
 };
 
 root.addEventListener('click', (e) => {
   const t = e.target;
   if (t.closest('[data-pop-close]') && (t.closest('[data-pop-close]') === t || !t.closest('[data-stop]') || t.closest('button[data-pop-close]'))) { S.pop = null; render(); return; }
-  const el = t.closest('[data-info],[data-act],[data-go],[data-tab],[data-back],[data-demo-when]');
+  const el = t.closest('[data-info],[data-tip],[data-act],[data-go],[data-tab],[data-back],[data-demo-when]');
   if (!el) return;
   if (el.dataset.act === 'close' && el.classList.contains('veil') && t.closest('[data-stop]')) return;
   if (el.dataset.info) { S.pop = el.dataset.info; render(); return; }
+  if (el.dataset.tip) { S.pop = `tip:${el.dataset.tip}`; render(); return; }
   if (el.dataset.demoWhen) { S.when = el.dataset.demoWhen; S.day = ''; render(); return; }
-  if (el.hasAttribute('data-back')) { if (S.page === 'signup') { S.signup = S.suHist.pop() || 'email'; if (S.signup === 'group') S.suAlone = false; } else S.stack.pop(); render(); return; }
+  if (el.hasAttribute('data-back')) { if ((S.page === 'admin' || S.page === 'coord') && S.fromApp) { S.page = 'app'; S.fromApp = false; render(); return; } if (S.page === 'signup') { S.signup = S.suHist.pop() || 'email'; if (S.signup === 'group') S.suAlone = false; } else S.stack.pop(); render(); return; }
   if (el.dataset.tab) { S.tab = el.dataset.tab; S.stack = []; S.day = ''; render(); window.scrollTo(0, 0); return; }
-  if (el.dataset.go) { if (el.dataset.go !== 'cal') S.stack.push({ r: el.dataset.go, id: el.dataset.id }); close(); render(); window.scrollTo(0, 0); return; }
+  if (el.dataset.go) { if (el.dataset.go === 'activities') S.actKind = ''; if (el.dataset.go !== 'cal') S.stack.push({ r: el.dataset.go, id: el.dataset.id }); close(); render(); window.scrollTo(0, 0); return; }
   const fn = ACT[el.dataset.act];
   if (fn) { fn(el.dataset); render(); }
 });
 root.addEventListener('change', (e) => {
   if (e.target.hasAttribute('data-coordsite')) { S.coordSite = e.target.value; render(); return; }
   const k = e.target.dataset.demo;
-  if (k === 'page') { S.page = e.target.value; S.sheet = null; S.admin = S.page === 'admin' ? 'sites' : 'queue'; }
+  if (k === 'page') { S.fromApp = false; S.page = e.target.value; S.sheet = null; S.admin = S.page === 'admin' ? 'sites' : 'queue'; }
   if (k === 'me') { S.me = e.target.value; S.stack = []; S.sheet = null; S.tab = isKid() ? 'ktoday' : 'home'; }
   if (k) render(); // typing in a box never redraws the page (Jen, Dec 4: boxes jumped to the top)
 });

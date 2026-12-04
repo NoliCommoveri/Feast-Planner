@@ -59,13 +59,27 @@ const REVIEWS = {
     ...['jen', 'amy', 'pop', 'emma'].map((me) => [`${me}: feast site`, async (p) => { await close(p); if (me === 'emma') await kidApp(p, me); else { await app(p, me); await p.click('[data-tab="cal"]'); } await p.click('[data-go="service"] >> nth=0'); await p.click('[data-go="site"]'); }]),
     ['jen: feast site before', async (p) => { await app(p, 'jen', 'before'); await p.click('[data-tab="cal"]'); await p.click('[data-go="service"] >> nth=0'); await p.click('[data-go="site"]'); }],
     ['jen: service', async (p) => { await app(p, 'jen'); await p.click('[data-tab="cal"]'); await p.click('[data-go="service"] >> nth=0'); }],
-    ['jen: church activity', async (p) => { await app(p, 'jen'); await p.click('[data-go="activity"] >> nth=0'); }],
+    ['jen: church activity', async (p) => { await app(p, 'jen'); await p.click('[data-go="activities"][data-id="church"]'); await p.click('[data-go="activity"][data-id="a1"]'); }],
     ['emma: church activity', async (p) => { await kidApp(p, 'emma'); await p.click('.days [data-act="day"] >> nth=2'); await p.click('[data-go="activity"] >> nth=0'); }],
     ['jen: explore', async (p) => { await app(p, 'jen'); await p.click('[data-tab="explore"]'); }],
-    ...['lodge', 'cafe', 'golf'].map((id) => [`jen: place ${id}`, async (p) => { await app(p, 'jen'); await p.click('[data-tab="explore"]'); await p.click(`[data-go="place"][data-id="${id}"] >> nth=0`); }]),
+    ['jen: explore search', async (p) => { await p.fill('[data-input="exploreQ"]', 'a'); }],
+    ['jen: explore search, show more', async (p) => { await p.click('[data-act="exMore"]'); }],
+    ...['eat', 'stay', 'do', 'saved'].map((k) => [`jen: explore ${k}`, async (p) => { await app(p, 'jen'); await p.click('[data-tab="explore"]'); await p.fill('[data-input="exploreQ"]', ''); await p.click(`[data-go="exCat"][data-id="${k}"]`); }]),
+    ['jen: explore food, show more', async (p) => { await p.click('[data-tab="explore"]'); await p.click('[data-go="exCat"][data-id="eat"]'); await p.click('[data-act="exMore"]'); }],
+    ['jen: explore food, breakfast', async (p) => { await p.click('[data-act="exSub"][data-c="Breakfast"]'); }],
+    ...[['stay', 'lodge'], ['eat', 'cafe'], ['do', 'golf']].map(([k, id]) => [`jen: place ${id}`, async (p) => { await app(p, 'jen'); await p.click('[data-tab="explore"]'); await p.click(`[data-go="exCat"][data-id="${k}"]`); await p.click(`.screen [data-go="place"][data-id="${id}"] >> nth=0`); }]),
+    ...['jen', 'emma'].map((me) => [`${me}: services`, async (p) => { await close(p); if (me === 'emma') await kidApp(p, me); else { await app(p, me); await p.click('[data-tab="cal"]'); } await p.click('[data-go="service"] >> nth=0'); await p.click('[data-go="site"]'); await p.click('[data-go="services"]'); }]),
+    ['jen: services, last day', async (p) => { await p.click('[data-act="svcDay"] >> nth=-1'); }],
+    ['amy: settings (admin tile)', async (p) => { await close(p); await app(p, 'amy'); await settings(p); }],
+    ['amy: admin tile opens her site', async (p) => { await p.click('[data-k="admin"]'); }],
     ['jen: our stay', async (p) => { await app(p, 'jen'); await p.click('[data-go="group"], [data-go="groups"] >> nth=0'); if (await p.$('[data-go="group"][data-id="cm"]')) await p.click('[data-go="group"][data-id="cm"]'); if (await p.$('[data-go="stay"]')) await p.click('[data-go="stay"]'); }],
     ['jen: suggest a place', async (p) => { await app(p, 'jen'); await p.click('[data-tab="explore"]'); await p.click('[data-act="suggest"]'); }],
+    ...[['church', 'activities'], ['open', 'activities']].map(([id, r]) => [`jen: home tile ${id} activities`, async (p) => { await close(p); await app(p, 'jen'); await p.click(`[data-go="${r}"][data-id="${id}"]`); }]),
+    ['jen: home tile friends', async (p) => { await app(p, 'jen'); await p.click('.tiles [data-go="friends"]'); }],
+    ['jen: home tile board', async (p) => { await app(p, 'jen'); await p.click('.tiles [data-go="board"]'); }],
+    ['jen: home before the Feast', async (p) => { await app(p, 'jen', 'before'); }],
     ['jen: settings', async (p) => { await close(p); await app(p, 'jen'); await settings(p); }],
+    ['jen: admin tile opens admin', async (p) => { await p.click('[data-k="admin"]'); }],
     ...[['sites', 'Sites'], ['queue', 'Catalog'], ['held', 'Held'], ['reports', 'Reports'], ['qr', 'QR cards']].map(([t, n]) => [`admin (Jen): ${n}`, async (p) => { await close(p); await p.selectOption('[data-demo="page"]', 'admin'); await p.click(`[data-act="adminTab"][data-t="${t}"]`); }]),
     ['admin (Jen): name a coordinator', async (p) => { await p.click('[data-act="adminTab"][data-t="sites"]'); await p.click('[data-act="nameCoord"]'); }],
     ...[['queue', 'Catalog'], ['held', 'Held'], ['reports', 'Reports'], ['qr', 'QR cards']].map(([t, n]) => [`site coordinator: ${n}`, async (p) => { await close(p); await p.selectOption('[data-demo="page"]', 'coord'); await p.click(`[data-act="adminTab"][data-t="${t}"]`); }]),
@@ -73,7 +87,7 @@ const REVIEWS = {
 };
 
 // What counts as a problem.
-const probe = () => {
+const probe = (longOk) => {
   const W = document.documentElement.clientWidth;
   const bad = [];
   const scrollsSideways = (el) => { for (let p = el.parentElement; p; p = p.parentElement) { const o = getComputedStyle(p).overflowX; if (o !== 'visible') return true; } return false; };
@@ -96,7 +110,7 @@ const probe = () => {
   // Length (4.7): the page (header to the end of its content, not the prototype's bar) and any open sheet.
   const max = 1100; // MAX_LEN
   const head = document.querySelector('header.bar'), main = document.querySelector('main');
-  if (head && main && !document.querySelector('.sheet')) { const len = Math.round(main.getBoundingClientRect().bottom - head.getBoundingClientRect().top); if (len > max) bad.push(`too long: ${len}px (limit ${max})`); }
+  if (!longOk && head && main && !document.querySelector('.sheet')) { const len = Math.round(main.getBoundingClientRect().bottom - head.getBoundingClientRect().top); if (len > max) bad.push(`too long: ${len}px (limit ${max})`); }
   // Pop-ups (sheets) and forms are exempt (Jen, Dec 4): the limit is for screens opened daily.
   return [...new Set(bad)].slice(0, 6);
 };
@@ -116,7 +130,7 @@ const probe = () => {
     await p.goto('file://' + path.join(__dirname, '..', 'public', 'prototype', 'index.html'));
     for (const [name, run] of steps) {
       try { await run(p); } catch (e) { failed.push(`${w}px ${name}: ${e.message.split('\n')[0]}`); continue; }
-      const bad = await p.evaluate(probe);
+      const bad = await p.evaluate(probe, /show more/i.test(name)); // after Show more the reader asked for the rest
       bad.forEach((x) => problems.push(`${w}px (${label}) · ${name}: ${x}`));
       if (shots && (w === 320 || w === 430)) await p.screenshot({ path: path.join(shots, `${w}-${name.replace(/[^a-z0-9]+/gi, '-')}.png`), fullPage: true });
     }

@@ -76,6 +76,7 @@ button.row:hover { background: var(--cream); }
 .btn:disabled { opacity: 0.45; cursor: default; }
 .btns { display: flex; gap: 0.6rem; flex-wrap: wrap; }
 .btns > .btn { flex: 1; }
+.btns.two { flex-wrap: nowrap; } .btns.two > .btn { min-width: 0; padding-left: .5rem; padding-right: .5rem; }
 
 /* chips */
 .chips { display: flex; gap: 0.45rem; overflow-x: auto; padding-bottom: 0.15rem; scrollbar-width: none; }
@@ -165,8 +166,8 @@ textarea.input { min-height: 5rem; resize: vertical; }
 /* explore */
 .map { position: relative; height: 10rem; border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); background: #E8EFD9; }
 .map svg { width: 100%; height: 100%; display: block; }
-.pic-sq { width: 4.6rem; height: 4.6rem; border-radius: 0.7rem; flex: none; display: grid; place-items: center; }
-.pic-sq .ic { width: 2rem; height: 2rem; }
+.pic-sq { width: clamp(3.2rem, 15vw, 4.6rem); height: clamp(3.2rem, 15vw, 4.6rem); border-radius: 0.7rem; flex: none; display: grid; place-items: center; }
+.pic-sq .ic { width: clamp(1.5rem, 6vw, 2rem); height: clamp(1.5rem, 6vw, 2rem); }
 .tip { display: flex; align-items: center; gap: 0.35rem; background: var(--green-soft); color: var(--green); border-radius: 0.5rem; padding: 0.2rem 0.5rem; font-size: var(--text-xs); font-weight: 700; align-self: flex-start; }
 .tip .ic { width: 0.95rem; height: 0.95rem; }
 .heart { background: none; border: 0; color: var(--navy); width: var(--tap); height: var(--tap); display: grid; place-items: center; cursor: pointer; flex: none; }
@@ -219,3 +220,18 @@ textarea.input { min-height: 5rem; resize: vertical; }
   body, .app { background: #fff; }
   .card { box-shadow: none; border: 1px solid #ccc; }
 }
+
+/* Clean-food tip behind a small leaf in lists; the pop-up shows the words (Jen, Dec 4) */
+.tipbtn { flex: none; width: var(--tap); height: var(--tap); border: 0; border-radius: 999px; background: #E3F1E4; color: #2E7A3A; display: grid; place-items: center; cursor: pointer; }
+.tipbtn .ic { width: 1.2rem; height: 1.2rem; }
+/* Collapse: a heading with a count that opens on tap (CLAUDE.md 4.7) */
+.fold { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; width: 100%; background: none; border: 0; padding: 0.4rem 0; min-height: var(--tap); font: inherit; font-weight: 700; color: var(--ink, #17213A); cursor: pointer; text-align: left; }
+.fold .end { display: flex; align-items: center; gap: 0.3rem; color: var(--muted); font-weight: 400; font-size: var(--text-sm); }
+.fold .chev { transition: transform .15s; }
+.fold.on .chev { transform: rotate(90deg); }
+/* Compact tiles: icon beside the words, for Home's doors (CLAUDE.md 4.7) */
+.tiles.compact .tile { min-height: 4rem; flex-direction: row; align-items: center; gap: 0.6rem; padding: 0.6rem 0.7rem; }
+.tiles.compact .tile .sq { flex: none; }
+.tiles.compact { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.tiles.compact .tile { min-width: 0; overflow-wrap: anywhere; }
+@media (max-width: 340px) { .tiles.compact .tile .sq { display: none; } }
