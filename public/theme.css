@@ -29,6 +29,7 @@ h1, h2, h3 { margin: 0; }
 .bar { position: sticky; top: 0; z-index: 5; background: var(--navy); color: #fff; display: flex; align-items: center; gap: 0.6rem; padding: 0.7rem 0.75rem 0.7rem 1rem; min-height: 3.6rem; }
 .bar h1 { font-size: var(--text-lg); font-weight: 700; flex: 1; display: flex; align-items: center; gap: 0.55rem; min-width: 0; }
 .bar h1 span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ic { width: 1.25rem; height: 1.25rem; flex: none; vertical-align: -0.2em; }
 .bar .ic { width: 1.5rem; height: 1.5rem; }
 .bar .back, .bar .act { background: none; border: 0; color: #fff; min-width: var(--tap); min-height: var(--tap); display: grid; place-items: center; border-radius: 50%; cursor: pointer; position: relative; }
 .bar .back:hover, .bar .act:hover { background: rgba(255, 255, 255, 0.1); }
@@ -43,7 +44,7 @@ h1, h2, h3 { margin: 0; }
 .card { background: var(--surface); border-radius: var(--radius); box-shadow: var(--shadow); padding: 0.85rem; display: flex; flex-direction: column; gap: 0.6rem; }
 .card.flush { padding: 0.35rem 0; gap: 0; }
 .sec { display: flex; justify-content: space-between; align-items: baseline; gap: 0.5rem; margin-top: 0.25rem; }
-.sec h2 { font-size: var(--text-lg); font-weight: 700; }
+.sec h2 { font-size: var(--text-lg); font-weight: 700; display: flex; align-items: center; gap: 0.3rem; }
 .sec .more { background: none; border: 0; color: var(--navy); font-weight: 700; font-size: var(--text-sm); cursor: pointer; padding: 0.4rem 0; min-height: 2.2rem; }
 .row { display: flex; align-items: center; gap: 0.7rem; padding: 0.55rem 0.85rem; min-height: var(--tap); width: 100%; background: none; border: 0; text-align: left; cursor: pointer; }
 .card.flush .row + .row { border-top: 1px solid var(--line); }

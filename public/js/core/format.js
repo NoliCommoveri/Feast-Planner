@@ -3,16 +3,16 @@
 // so they always match (CLAUDE.md rule 3). Feast Planner's own file.
 import { weekday, daysBetween } from './dates.js';
 
-const DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-const DOW_LONG = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const FMT_DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const FMT_MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const FMT_DOW_LONG = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 
-export const dowShort = (iso) => DOW[weekday(iso)];
-export const monthDay = (iso) => `${MON[Number(iso.slice(5, 7)) - 1]} ${Number(iso.slice(8, 10))}`;
+export const dowShort = (iso) => FMT_DOW[weekday(iso)];
+export const monthDay = (iso) => `${FMT_MON[Number(iso.slice(5, 7)) - 1]} ${Number(iso.slice(8, 10))}`;
 // "Sat, Oct 16"
 export const dayShort = (iso) => `${dowShort(iso)}, ${monthDay(iso)}`;
 // "Saturday, Oct 16"
-export const dayLong = (iso) => `${DOW_LONG[weekday(iso)]}, ${monthDay(iso)}`;
+export const dayLong = (iso) => `${FMT_DOW_LONG[weekday(iso)]}, ${monthDay(iso)}`;
 // "Oct 16 – Oct 23, 2027"
 export const rangeText = (a, b) => `${monthDay(a)} – ${monthDay(b)}, ${b.slice(0, 4)}`;
 
