@@ -6,7 +6,14 @@ const root = document.getElementById('app');
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const FEAST = comingFeast('2026-12-04'); // { start: 2027-10-16, end: 2027-10-23 }
 const TRIP = []; for (let d = addDays(FEAST.start, -1); d <= addDays(FEAST.end, 1); d = addDays(d, 1)) TRIP.push(d);
-const SITE = { name: 'Gatlinburg, TN', hall: 'Gatlinburg Convention Center', short: 'Gatlinburg' };
+const SITE = { name: 'Gatlinburg, TN', hall: 'Gatlinburg Convention Center', short: 'Gatlinburg', addr: '234 Historic Nature Trail, Gatlinburg, TN 37738',
+  // Links Jen or the site coordinator adds on the admin page's Catalog tab (decisions 48, 50).
+  facebook: 'facebook.com/groups/feast-gatlinburg',
+  cogwa: [['registration', 'Registration', 'feast.cogwa.org/gatlinburg/register'], ['hotel', 'Hotel reservations', 'feast.cogwa.org/gatlinburg/housing'], ['payment', 'Payment', 'feast.cogwa.org/gatlinburg/pay'], ['parking', 'Parking', 'feast.cogwa.org/gatlinburg/parking']] };
+const hallAddr = () => `${SITE.hall}, ${SITE.addr}`;
+// Directions opens the phone's own map app with the address (decision 64); the app never asks for location.
+const dirBtn = (addr) => `<button class="btn" data-act="toast" data-msg="${esc(`Opens your map app: ${addr}`)}">${ic('directions')} Directions</button>`;
+const cogwaBtn = () => `<button class="btn" data-act="toast" data-msg="Opens COGWA Events">${ic('external')} Open COGWA Events</button>`;
 
 // ---------- the sample group ----------
 const FAMS = {
@@ -57,8 +64,8 @@ TRIP.forEach((d) => {
   if (i === 0 || i >= 6) SERVICES.push({ id: `sv-${d}-pm`, date: d, time: '14:30', title: 'Afternoon service', speaker: SPEAKERS[(i + 5) % SPEAKERS.length] });
 });
 const PLACES = [
-  { id: 'lodge', kind: 'stay', name: 'Mountain View Lodge', cat: 'Lodging', mi: 1.2, stars: 4.8, app: 30, pub: 22, price: '$129 a night, Feast rate until Aug 15', link: 'mountainviewlodge.example.com', tint: 't-blue', icon: 'bed', x: 72, y: 38 },
-  { id: 'inn', kind: 'stay', name: 'Gatlinburg Inn', cat: 'Lodging', mi: 0.4, stars: 4.1, app: 9, pub: 6, price: '$149 a night', link: 'gatlinburginn.example.com', tint: 't-blue', icon: 'bed', x: 44, y: 30 },
+  { id: 'lodge', kind: 'stay', name: 'Mountain View Lodge', cat: 'Lodging', mi: 1.2, stars: 4.8, app: 30, pub: 22, price: '$129 per night · Feast rate until Aug 15', link: 'mountainviewlodge.example.com', tint: 't-blue', icon: 'bed', x: 72, y: 38 },
+  { id: 'inn', kind: 'stay', name: 'Gatlinburg Inn', cat: 'Lodging', mi: 0.4, stars: 4.1, app: 9, pub: 6, price: '$149 per night', link: 'gatlinburginn.example.com', tint: 't-blue', icon: 'bed', x: 44, y: 30 },
   { id: 'cafe', kind: 'eat', name: 'Riverside Café', cat: 'Breakfast', mi: 0.8, stars: 4.6, app: 18, pub: 13, tip: 'Turkey or beef bacon', adult: 12, kid: 7, ages: 'All ages', tint: 't-orange', icon: 'fork', x: 30, y: 52 },
   { id: 'grill', kind: 'eat', name: 'The Mountain Grill', cat: 'Steakhouse', mi: 0.5, stars: 4.4, app: 21, pub: 9, tip: "Substitutes on request", adult: 28, kid: 14, ages: 'All ages', tint: 't-orange', icon: 'fork', x: 58, y: 60 },
   { id: 'pancake', kind: 'eat', name: 'Smoky Pancake House', cat: 'Breakfast', mi: 0.3, stars: 4.2, app: 12, pub: 8, tip: 'Pork in a lot of dishes', adult: 11, kid: 6, ages: 'All ages', tint: 't-orange', icon: 'fork', x: 47, y: 72 },
@@ -69,11 +76,11 @@ const PLACES = [
 ];
 const placeById = (id) => PLACES.find((p) => p.id === id);
 const CHURCH = [
-  { id: 'a5', title: "Kids' choir", date: addDays(FEAST.start, 1), time: '15:00', until: '16:00', where: 'Hall, room B', forWho: 'Ages 6 to 12', others: { adults: 4, kids: 38, a6: 38 } },
-  { id: 'a1', title: 'Family Day', date: addDays(FEAST.start, 2), time: '13:00', until: '17:00', where: 'Gatlinburg City Park', forWho: 'Everyone', others: { adults: 118, kids: 64, u3: 9, a3: 14, a6: 27, teen: 14 } },
-  { id: 'a2', title: 'Teen dance', date: addDays(FEAST.start, 3), time: '19:00', until: '22:00', where: 'Hall ballroom', forWho: 'Teens 13 to 17', others: { adults: 6, kids: 52, teen: 52 } },
-  { id: 'a3', title: "Seniors' lunch", date: addDays(FEAST.start, 4), time: '12:00', until: '14:00', where: 'Hall, room A', forWho: '60 and over', others: { adults: 74 } },
-  { id: 'a4', title: "Young adults' hike", date: addDays(FEAST.start, 5), time: '09:00', until: '13:00', where: 'Scenic Overlook Trail', forWho: 'Ages 18 to 35', others: { adults: 41 } },
+  { id: 'a5', title: "Kids' choir", date: addDays(FEAST.start, 1), time: '15:00', until: '16:00', where: 'Hall, room B', addr: 'Gatlinburg Convention Center, room B', forWho: 'Ages 6 to 12', others: { adults: 4, kids: 38, a6: 38 } },
+  { id: 'a1', title: 'Family Day', date: addDays(FEAST.start, 2), time: '13:00', until: '17:00', where: 'Gatlinburg City Park', addr: 'Gatlinburg City Park, 1158 Parkway, Gatlinburg, TN', forWho: 'Everyone', others: { adults: 118, kids: 64, u3: 9, a3: 14, a6: 27, teen: 14 } },
+  { id: 'a2', title: 'Teen dance', date: addDays(FEAST.start, 3), time: '19:00', until: '22:00', where: 'Hall ballroom', addr: 'Gatlinburg Convention Center, ballroom', forWho: 'Teens 13 to 17', others: { adults: 6, kids: 52, teen: 52 } },
+  { id: 'a3', title: "Seniors' lunch", date: addDays(FEAST.start, 4), time: '12:00', until: '14:00', where: 'Hall, room A', addr: 'Gatlinburg Convention Center, room A', forWho: '60 and over', others: { adults: 74 } },
+  { id: 'a4', title: "Young adults' hike", date: addDays(FEAST.start, 5), time: '09:00', until: '13:00', where: 'Scenic Overlook Trail', addr: 'Scenic Overlook Trail, Gatlinburg, TN', forWho: 'Ages 18 to 35', others: { adults: 41 } },
 ];
 const OPEN = [
   { id: 'o1', title: 'Mini golf tournament', host: 'The Lees', date: addDays(FEAST.start, 3), time: '15:00', place: 'golf', forWho: 'Everyone', adult: 12, kid: 8, limit: 40, note: 'Teams of four. Prizes for the kids.', status: { kind: 'change', text: 'Starts at 4:00 PM', by: 'The Lees' }, joined: [{ fam: 'The Lees', c: { adults: 2, kids: 3, a6: 3 } }, { fam: 'The Parkers', c: { adults: 2, kids: 2, a3: 1, a6: 1 } }, { fam: 'The Hales', c: { adults: 2, kids: 1, teen: 1 } }] },
@@ -218,7 +225,7 @@ const INFO = {
 // ---------- state ----------
 const S = {
   when: 'during', me: 'jen', page: 'app', tab: 'home', stack: [], day: '', sheet: null, pop: null, toast: null,
-  exploreCat: 'All', exploreQ: '', saved: new Set(['cafe', 'golf']), boardTopic: '', signup: 'email', suHist: [], suAlone: false, rate: { tab: 'eat', step: 'list', place: '', stars: 0, tips: new Set(), kids: '', again: '' }, admin: 'queue', kmTab: 'all',
+  exploreCat: 'All', exploreQ: '', saved: new Set(['cafe', 'golf']), boardTopic: '', signup: 'email', suHist: [], suAlone: false, rate: { tab: 'eat', step: 'list', place: '', stars: 0, tips: new Set(), kids: '', again: '' }, admin: 'queue', kmTab: 'all', links: {}, adminPaste: '',
 };
 const me = () => PEOPLE[S.me];
 const myFam = () => me().fam;
@@ -404,13 +411,18 @@ SCREENS.service = (id) => {
   <div><b>${S.when === 'before' ? 'Speaker not posted' : esc(s.speaker)}</b></div>
   <div class="sub" style="color:var(--muted)">${esc(SITE.hall)}</div>
   </div>
+  <div class="btns">${dirBtn(hallAddr())}${cogwaBtn()}</div>
   ${s.date <= today() ? `${sec(isKid() || !isFull() ? 'Did you go?' : 'Who went')}<div class="card flush">${(isFull() ? famMembers(myFam()).filter((m) => m.id === S.me || m.access === 'kid') : [{ id: S.me, ...me() }]).map((m) => { const mk = (SVC_MARKS[s.id] || {})[m.id]; return `<div class="row" style="cursor:default;flex-wrap:wrap"><span class="avatar">${initials(m.name)}</span><span class="txt"><span class="name">${esc(m.name)}${m.id === S.me ? ' (you)' : ''}</span><span class="sub">${esc(svcWord(mk)) || 'Not marked'}</span></span><span class="seg" style="flex-basis:100%">${Object.entries(P_SVC_STATUS).map(([k, l]) => `<button class="${mk?.status === k ? 'on' : ''}" data-act="svcMark" data-id="${s.id}" data-m="${m.id}" data-v="${k}">${l}</button>`).join('')}</span></div>`; }).join('')}</div>` : ''}
   <div class="card flush">${row({ icon: 'hall', name: 'Feast site', sub: `${esc(SITE.name)} · ${esc(SITE.hall)}`, attrs: 'data-go="site"', chev: true })}</div></main>`;
 };
 
 SCREENS.site = () => bar('Feast site', '', { back: true }) + `<main class="screen">
-  <div class="card"><b style="font-size:var(--text-lg)">${esc(SITE.name)}</b><div>${esc(SITE.hall)}</div><div class="sub" style="color:var(--muted)">${rangeText(FEAST.start, FEAST.end)}</div><div class="note">Source: cogwa.org Feast site page</div>
+  <div class="card"><b style="font-size:var(--text-lg)">${esc(SITE.name)}</b><div>${esc(SITE.hall)}</div><div class="sub" style="color:var(--muted)">${esc(SITE.addr)}</div><div class="sub" style="color:var(--muted)">${rangeText(FEAST.start, FEAST.end)}</div><div class="note">${ic('link')} Source: feast.cogwa.org</div>
   ${isFull() ? `<button class="btn quiet" data-act="toast" data-msg="Opens the list of Feast sites">${ic('edit')} Change site</button>` : ''}</div>
+  <div class="btns">${dirBtn(hallAddr())}</div>
+  <div class="btns">${cogwaBtn()}${SITE.facebook ? `<button class="btn" data-act="toast" data-msg="Opens the Facebook group">${ic('users')} Facebook group</button>` : ''}</div>
+  ${sec('From COGWA')}
+  <div class="card flush">${SITE.cogwa.map(([, n, url]) => row({ icon: 'external', tint: 't-blue', name: n, sub: 'feast.cogwa.org', attrs: `data-act="toast" data-msg="${esc(`Opens ${url}`)}"` })).join('')}</div>
   ${sec('Services')}
   <div class="card flush">${SERVICES.map((s) => row({ icon: 'service', name: `${dayShort(s.date)} · ${time12(s.time)}`, sub: speakerLine(s), attrs: `data-go="service" data-id="${s.id}"` })).join('')}</div>
 </main>`;
@@ -435,7 +447,7 @@ const whoGoing = (aid, date) => {
   const all = fam.every((m) => GOING[aid].has(m.id));
   return `${sec(`Who's going from ${esc(famName(myFam()))}`)}<div class="card flush">
     ${tick(all, 'Everyone', '', `data-act="goAll" data-id="${aid}"`)}
-    ${fam.map((m) => `<div class="row" style="cursor:default"><span class="avatar">${initials(m.name)}</span><span class="txt"><span class="name">${esc(m.name)}</span><span class="sub">${accessText(m)}</span></span><span class="seg" style="width:11rem"><button class="${GOING[aid].has(m.id) ? 'on' : ''}" data-act="go1" data-id="${aid}" data-m="${m.id}" data-v="1">Going</button><button class="${NOT_GOING[aid].has(m.id) ? 'on' : ''}" data-act="go1" data-id="${aid}" data-m="${m.id}" data-v="0">Not going</button></span></div>`).join('')}
+    ${fam.map((m) => `<div class="row" style="cursor:default;flex-wrap:wrap"><span class="avatar">${initials(m.name)}</span><span class="txt" style="min-width:6.5rem"><span class="name">${esc(m.name)}</span><span class="sub">${accessText(m)}</span></span><span class="seg" style="width:11rem;margin-left:auto"><button class="${GOING[aid].has(m.id) ? 'on' : ''}" data-act="go1" data-id="${aid}" data-m="${m.id}" data-v="1">Going</button><button class="${NOT_GOING[aid].has(m.id) ? 'on' : ''}" data-act="go1" data-id="${aid}" data-m="${m.id}" data-v="0">Not going</button></span></div>`).join('')}
   </div>`;
 };
 
@@ -444,6 +456,7 @@ SCREENS.activity = (id) => {
   return bar(a.title, '', { back: true }) + `<main class="screen">
   <div class="card"><div style="display:flex;gap:.7rem;align-items:center"><span class="sq t-blue">${ic('hall')}</span><div><b style="font-size:var(--text-lg)">${esc(a.title)}</b><div class="sub" style="color:var(--muted)">${dayShort(a.date)} · ${time12(a.time)} – ${time12(a.until)}</div></div></div>
   <div>${ic('pin')} ${esc(a.where)}</div><div><span class="tag">${esc(a.forWho)}</span> <span class="tag muted">Church activity</span></div></div>
+  <div class="btns">${dirBtn(a.addr || a.where)}${cogwaBtn()}</div>
   ${countCard(churchTotal(a))}
   ${whoGoing(a.id, a.date)}
 </main>`;
@@ -495,6 +508,7 @@ SCREENS.place = (id) => {
   ${p.tip ? `<span class="tip">${ic('leaf')} ${esc(p.tip)}</span>` : ''}
   ${p.kind === 'stay' ? `<div>${esc(p.price)}</div>` : `<div>${costText(p)} · Suitable ages: ${p.ages}</div>`}
   <div class="note">${ic('link')} ${p.kind === 'stay' ? esc(p.link) : 'Source: OpenStreetMap'}</div></div>
+  <div class="btns">${dirBtn(`${p.name}, ${SITE.name}`)}</div>
   <div class="btns">${!isKid() ? `<button class="btn" data-act="addPlan" data-place="${p.id}">${ic('calendar')} Add to plan</button>` : `<button class="btn" data-act="addPlan" data-place="${p.id}">${ic('calendar')} Ask to add</button>`}${!isKid() ? `<button class="btn" data-act="ratePlace" data-id="${p.id}">${ic('star')} Rate</button>` : ''}</div>
   ${p.kind === 'stay' && !isKid() ? `<button class="btn main" data-act="makeStay" data-id="${p.id}">${ic('bed')} Make this our stay</button>` : ''}
 </main>`;
@@ -916,8 +930,9 @@ PAGES.admin = (coord = false) => {
   const tabs = coord ? [['queue', 'Catalog'], ['held', 'Held'], ['reports', 'Reports'], ['qr', 'QR cards']] : [['sites', 'Sites'], ['queue', 'Catalog'], ['held', 'Held'], ['reports', 'Reports'], ['qr', 'QR cards']];
   const body = {
     sites: () => `<div class="card flush">${COORD_SITES.map((x) => row({ icon: 'hall', tint: x.who.length ? 't-blue' : 't-gold', name: esc(x.site), sub: `${x.who.length ? `Coordinator: ${esc(x.who.join(', '))}` : 'No coordinator'} · Updated ${esc(x.updated)}`, end: x.who.length ? '' : '<span class="tag gold">Name one</span>', attrs: `data-act="sheetSite" data-v="${esc(x.site)}"` })).join('')}</div><button class="btn main" data-act="nameCoord">${ic('userPlus')} Name a site coordinator</button>`,
-    queue: () => `${coord ? `<div class="card"><b>${esc(site)}</b></div>` : `<label class="field"><span>Feast site</span><select class="input" data-coordsite>${COORD_SITES.map((x) => `<option ${x.site === site ? 'selected' : ''}>${esc(x.site)}</option>`).join('')}</select></label>`}<label class="field"><span>Paste a page or list</span><textarea class="input" placeholder="Paste the Feast site page, speaker schedule or housing list"></textarea></label><button class="btn navy" data-act="toast" data-msg="Read 6 rows. Check each one below.">Read it</button>
-      ${sec('Waiting for your OK')}<div class="card flush">${[[`Speaker schedule, ${site.split(',')[0]}`, '10 services · from cogwa.org'], ['Teen dance', 'Church activity · Tue, Oct 19 · from the site page'], [site.startsWith('Gatlinburg') ? 'Gatlinburg Inn' : 'Edgewater Beach Resort', 'Hotel · group rate $149 · from the housing list']].map(([n, s]) => `<div class="row" style="cursor:default"><span class="txt"><span class="name">${n}</span><span class="sub">${s}</span></span><button class="btn" style="min-height:2.4rem;padding:.2rem .8rem" data-act="toast" data-msg="Published">Publish</button></div>`).join('')}</div>`,
+    queue: () => `${coord ? `<div class="card"><b>${esc(site)}</b></div>` : `<label class="field"><span>Feast site</span><select class="input" data-coordsite>${COORD_SITES.map((x) => `<option ${x.site === site ? 'selected' : ''}>${esc(x.site)}</option>`).join('')}</select></label>`}<label class="field"><span>Paste a page or list</span><textarea class="input" data-input="adminPaste" placeholder="Paste the Feast site page, speaker schedule or housing list">${esc(S.adminPaste || '')}</textarea></label><button class="btn navy" data-act="toast" data-msg="Read 6 rows. Check each one below.">Read it</button>
+      ${sec('Waiting for your OK')}<div class="card flush">${[[`Speaker schedule, ${site.split(',')[0]}`, '10 services · from cogwa.org'], ['Teen dance', 'Church activity · Tue, Oct 19 · from the site page'], [site.startsWith('Gatlinburg') ? 'Gatlinburg Inn' : 'Edgewater Beach Resort', 'Hotel · group rate $149 · from the housing list']].map(([n, s]) => `<div class="row" style="cursor:default"><span class="txt"><span class="name">${n}</span><span class="sub">${s}</span></span><button class="btn" style="min-height:2.4rem;padding:.2rem .8rem" data-act="toast" data-msg="Published">Publish</button></div>`).join('')}</div>
+      ${sec('Site links')}<div class="card">${[['COGWA Events', 'events', 'cogwa.org/events/feast-' + site.split(',')[0].toLowerCase().replace(/ /g, '-')], ['Facebook group', 'facebook', site.startsWith('Gatlinburg') ? SITE.facebook : ''], ...SITE.cogwa.map(([k, n, url]) => [n, k, site.startsWith('Gatlinburg') ? url : ''])].map(([n, k, v]) => { const key = `${site}|${k}`; return `<label class="field"><span>${n}</span><input class="input" data-link="${esc(key)}" value="${esc(key in S.links ? S.links[key] : v)}" placeholder="Paste the link"></label>`; }).join('')}<button class="btn navy" data-act="toast" data-msg="Saved. Shows on the Feast site page.">Save links</button></div>`,
     held: () => `<div class="card flush">${[['Riverside Café', '“Ask for the turkey sausage, it is great.”'], ['Seafood Shack', 'Tip: “Grilled chicken is the safe pick.”']].map(([n, s]) => `<div class="row" style="cursor:default"><span class="txt"><span class="name">${n}</span><span class="sub">${s}</span></span><button class="btn" style="min-height:2.4rem;padding:.2rem .8rem" data-act="toast" data-msg="Shown on the place">OK</button><button class="btn quiet" style="min-height:2.4rem;padding:.2rem .8rem" data-act="toast" data-msg="Hidden">Hide</button></div>`).join('')}</div>`,
     reports: () => `<div class="card flush">${[['Board post: “Selling cabin nights”', 'Reported by 2 people'], ['Open activity: “Poker night”', 'Reported by 1 person']].map(([n, s]) => `<div class="row" style="cursor:default"><span class="txt"><span class="name">${n}</span><span class="sub">${s}</span></span><button class="btn danger" style="min-height:2.4rem;padding:.2rem .8rem" data-act="toast" data-msg="Hidden">Hide</button><button class="btn quiet" style="min-height:2.4rem;padding:.2rem .8rem" data-act="toast" data-msg="Kept">Keep</button></div>`).join('')}</div>`,
     qr: () => `<div class="card" style="align-items:center;text-align:center"><b style="font-size:var(--text-lg)">Rate the places you've been. Scan me.</b>${qrSvg()}<div>feast.immotus.app/rate/gatlinburg</div></div><button class="btn main" data-act="print">${ic('print')} Print card</button>`,
@@ -1102,6 +1117,8 @@ root.addEventListener('change', (e) => {
 root.addEventListener('input', (e) => {
   if (e.target.dataset.input === 'exploreQ') { S.exploreQ = e.target.value; const pos = e.target.selectionStart; render(); const i = root.querySelector('[data-input="exploreQ"]'); i.focus(); i.setSelectionRange(pos, pos); }
   if (e.target.dataset.input === 'reply') S.replyText = e.target.value;
+  if (e.target.dataset.input === 'adminPaste') S.adminPaste = e.target.value;
+  if (e.target.dataset.link) S.links[e.target.dataset.link] = e.target.value;
   if (e.target.dataset.cost) { const o = S.sheet ? S.sheet.o : S.rate; const [i, k] = e.target.dataset.cost.split(':'); if (k) o.rates[Number(i)][k] = e.target.value; else o[i + 'Cost'] = e.target.value; }
   if (e.target.dataset.sheet && S.sheet) S.sheet.o[e.target.dataset.sheet] = e.target.value;
   if (e.target.dataset.sheet === 'q' && S.sheet) { const pos = e.target.selectionStart; render(); const i = root.querySelector('[data-sheet="q"]'); i.value = S.sheet.o.q; i.focus(); i.setSelectionRange(pos, pos); }

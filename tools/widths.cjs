@@ -18,6 +18,7 @@ const WIDTHS = [
 
 // Each step: [name, async (p, h) => {...}] where h has helpers. Steps run in order on one page.
 const app = async (p, me, when = 'during') => { await p.selectOption('[data-demo="page"]', 'app'); await p.selectOption('[data-demo="me"]', me); await p.click(`[data-demo-when="${when}"]`); await p.click('[data-tab="home"]'); };
+const kidApp = async (p, me, when = 'during') => { await p.selectOption('[data-demo="page"]', 'app'); await p.selectOption('[data-demo="me"]', me); await p.click(`[data-demo-when="${when}"]`); await p.click('[data-tab="kfeast"]'); };
 const settings = async (p, k) => { await p.click('[data-tab="home"]'); await p.click('[data-go="settings"]'); if (k) await p.click(`[data-k="${k}"]`); };
 const close = async (p) => { if (await p.$('.sheet')) await p.click('.sheet [data-act="close"]'); };
 const signupTo = async (p, path) => { await p.reload(); await p.selectOption('[data-demo="page"]', 'signup'); for (const n of path) await p.click(`[data-n="${n}"]`); };
@@ -49,6 +50,21 @@ const REVIEWS = {
     ['water park (kid rate by age)', async (p) => { await close(p); await app(p, 'jen'); await p.click('[data-tab="explore"]'); await p.click('[data-go="place"][data-id="water"]'); }],
     ...[['family', []], ['famStart', ['famStart']], ['famPeople', ['famStart', 'famPeople']], ['famCode', ['famStart', 'famPeople', 'famCode']], ['famJoin', ['famJoin']], ['group', ['famStart', 'famPeople', 'famCode', 'group']], ['grpStart', ['famStart', 'famPeople', 'famCode', 'group', 'grpStart']], ['grpInvite', ['famStart', 'famPeople', 'famCode', 'group', 'grpStart', 'grpInvite']], ['grpJoin', ['famStart', 'famPeople', 'famCode', 'group', 'grpJoin']], ['ready', ['famStart', 'famPeople', 'famCode', 'group', 'grpStart', 'grpInvite', 'ready']]]
       .map(([n, rest]) => [`sign up: ${n}`, async (p) => { await close(p); await signupTo(p, [...SU, ...rest]); }]),
+  ],
+  R02: [
+    ...['jen', 'amy', 'pop', 'emma'].map((me) => [`${me}: feast site`, async (p) => { await close(p); if (me === 'emma') await kidApp(p, me); else { await app(p, me); await p.click('[data-tab="cal"]'); } await p.click('[data-go="service"] >> nth=0'); await p.click('[data-go="site"]'); }]),
+    ['jen: feast site before', async (p) => { await app(p, 'jen', 'before'); await p.click('[data-tab="cal"]'); await p.click('[data-go="service"] >> nth=0'); await p.click('[data-go="site"]'); }],
+    ['jen: service', async (p) => { await app(p, 'jen'); await p.click('[data-tab="cal"]'); await p.click('[data-go="service"] >> nth=0'); }],
+    ['jen: church activity', async (p) => { await app(p, 'jen'); await p.click('[data-go="activity"] >> nth=0'); }],
+    ['emma: church activity', async (p) => { await kidApp(p, 'emma'); await p.click('.days [data-act="day"] >> nth=2'); await p.click('[data-go="activity"] >> nth=0'); }],
+    ['jen: explore', async (p) => { await app(p, 'jen'); await p.click('[data-tab="explore"]'); }],
+    ...['lodge', 'cafe', 'golf'].map((id) => [`jen: place ${id}`, async (p) => { await app(p, 'jen'); await p.click('[data-tab="explore"]'); await p.click(`[data-go="place"][data-id="${id}"] >> nth=0`); }]),
+    ['jen: our stay', async (p) => { await app(p, 'jen'); await p.click('[data-go="group"], [data-go="groups"] >> nth=0'); if (await p.$('[data-go="group"][data-id="cm"]')) await p.click('[data-go="group"][data-id="cm"]'); if (await p.$('[data-go="stay"]')) await p.click('[data-go="stay"]'); }],
+    ['jen: suggest a place', async (p) => { await app(p, 'jen'); await p.click('[data-tab="explore"]'); await p.click('[data-act="suggest"]'); }],
+    ['jen: settings', async (p) => { await close(p); await app(p, 'jen'); await settings(p); }],
+    ...[['sites', 'Sites'], ['queue', 'Catalog'], ['held', 'Held'], ['reports', 'Reports'], ['qr', 'QR cards']].map(([t, n]) => [`admin (Jen): ${n}`, async (p) => { await close(p); await p.selectOption('[data-demo="page"]', 'admin'); await p.click(`[data-act="adminTab"][data-t="${t}"]`); }]),
+    ['admin (Jen): name a coordinator', async (p) => { await p.click('[data-act="adminTab"][data-t="sites"]'); await p.click('[data-act="nameCoord"]'); }],
+    ...[['queue', 'Catalog'], ['held', 'Held'], ['reports', 'Reports'], ['qr', 'QR cards']].map(([t, n]) => [`site coordinator: ${n}`, async (p) => { await close(p); await p.selectOption('[data-demo="page"]', 'coord'); await p.click(`[data-act="adminTab"][data-t="${t}"]`); }]),
   ],
 };
 

@@ -10,7 +10,7 @@ One line per folder or file that matters. Keep it current as code is added.
 | `public/js/core/going.js` | Who's going: counts by adults and kids' age bands |
 | `public/js/core/{dates,holydays,families,tithes,pay,recurrence,feast,study,bible,feel,weight,merge,hlc,crypto,keyring,photos,cogwa}.js` | Copied from Lifehack unchanged; kept in step (CLAUDE.md 1d) |
 | `public/index.html` | Sends the address to the prototype until the app's first screens exist (session 1) |
-| `public/prototype/` | The clickable prototype: `proto.js`, `proto.css`; `build.mjs` builds `index.html` and `artifact.html` (on claude.ai as "Feast Planner Prototype", https://claude.ai/artifact/GU9WNeLm759guBTHFrUEjb) |
+| `public/prototype/` | The clickable prototype: `proto.js`, `proto.css`; `build.mjs` builds `index.html` and `artifact.html` (on claude.ai as "Feast Planner Prototype", https://claude.ai/artifact/6mGxJuSTbPVV2usKzsEUtg) |
 | `wrangler.jsonc` | The Worker's settings; D1 and R2 go here once Jen sends the database ID |
 | `worker/src/index.js` | The Worker: `/ops`, `/api/*` (only `/api/health` so far), the files in `public/` |
 | `worker/src/gate.js`, `migrate.js`, `lib/sql.js`, `lib/util.js` | Migrations that apply themselves, all or nothing (copied from Lifehack) |
