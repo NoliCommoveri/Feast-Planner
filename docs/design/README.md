@@ -8,7 +8,14 @@ Jen's mockups of the four main screens, in four color directions. They show **th
 | [`mockup-purple.png`](mockup-purple.png) | Royal purple and soft lavender-white |
 | [`mockup-blue-and-red.png`](mockup-blue-and-red.png) | Top row: navy and gold on cream. Bottom row: rust red and gold on cream |
 
-**Which color is the one isn't decided yet.** Ask Jen before session 0's prototype (one question, CLAUDE.md section 4).
+**Jen picked navy and gold (Dec 4):** the **top row of `mockup-blue-and-red.png`**. Build to it:
+- **Navy** header bar, bottom bar and page frame (around `#1B3A6B`), with white text and icons on it.
+- **Gold** (around `#F2C230`) for the open tab's block, the picked day chip, the **All** chip, the big buttons (**Add plan**, **Log expense**) with navy text, and the wallet's progress bar.
+- **Cream** page (around `#FBF6EA`) with white cards.
+- Warm accent icons in the tinted squares: gold, orange-red and green, as drawn.
+- The exact colors are picked in session 0's prototype from the mockup, and checked for contrast (text readable in sunlight, at least 4.5 to 1).
+
+The green, purple and rust versions stay here as the other directions she looked at.
 
 ## What all four share (build to this)
 

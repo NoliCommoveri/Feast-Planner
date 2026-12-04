@@ -2,7 +2,7 @@
 
 Jen's ask (Dec 4): "A whole standalone feast planner app that families could use to function like a shared calendar app but preloaded with feast info. The feast page we built is like a starting point. But this would be multi user. It would allow individuals to track their second tithe wallets, join a family for shared scheduling, and invite friends in other families to join them for activities. We would preload it with speaking schedules, housing, restaurant, and activities from various sites. No cost, encrypted data, easy magic link or 'input this code' for signups and family joins. Write me up a plan document to take to another repo. And plan to let us easily integrate into mom's app for relevant info so she doesn't have to type twice."
 
-**Status: plan only. Nothing is built. Jen answered all 17 questions on Dec 4 (part 11). It came from Lifehack's `docs/FEAST-APP-PLAN.md` and lives here now; this copy is the one kept up to date. The visual direction is in `docs/design/` (Dec 4).** The app is **Feast Planner** at **feast.immotus.app**. It's **invite-only at first**: Jen starts the first families, then anyone with a family code or an invitation joins; one switch on `/ops` opens sign-up to everyone later.
+**Status: plan only. Nothing is built. Jen answered all 18 questions on Dec 4 (part 11). It came from Lifehack's `docs/FEAST-APP-PLAN.md` and lives here now; this copy is the one kept up to date. The visual direction is in `docs/design/` (Dec 4).** The app is **Feast Planner** at **feast.immotus.app**. It's **invite-only at first**: Jen starts the first families, then anyone with a family code or an invitation joins; one switch on `/ops` opens sign-up to everyone later.
 
 How to read it: parts 1 to 3 say what people can do; parts 4 to 7 say how it's built; part 8 is how it joins up with Mom's app; parts 9 and 10 are the order of sessions; part 11 is Jen's answers.
 
@@ -342,3 +342,4 @@ Sessions 9 and 10 change Lifehack, so they follow Lifehack's CLAUDE.md (prototyp
 15. **Typed notes and tips on the public page:** shown only after Jen or a site helper OKs them.
 16. **Places not on the list:** the public can suggest them, held for an OK.
 17. **When the page is open:** year-round; older ratings count less.
+18. **Colors:** navy and gold, the top row of `docs/design/mockup-blue-and-red.png` (`docs/design/README.md`).
