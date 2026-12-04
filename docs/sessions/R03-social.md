@@ -2,7 +2,7 @@
 
 **Status:** planned. Prototype only (decision 46): nothing is built in the app.
 
-**The feature:** Add friends by code, QR, directory or link; Accept or Not now; the directory and each of its switches; invite friends to a plan and see Going / Maybe / Can't and the cost; the site's board by topic, replies, Report, Hide; Send to.
+**The feature:** Add friends by code, QR, directory or link; Accept or Not now; the directory and each of its switches; invite friends to a plan and see Going / Maybe / Can't and the cost; the site's board by topic, replies, Report, Hide; messages with a friend family, your group, or on a plan or open activity (decision 51); Send to.
 
 **Views to show:** a family member, the other family receiving a friend request or invitation, an organizer, Jen or a site coordinator (Hide on the board).
 

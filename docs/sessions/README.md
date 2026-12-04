@@ -40,7 +40,7 @@ Starts when R01 to R11 are done. Same order as before; each session matches its 
 | [S05](S05-catalog-stays-places-activities.md) | Catalog: stays, places, activities | planned | Browse hotels, places to eat and things to do near the hall; save them; the group's shared stay with payment due dates; suggest and rate. |
 | [S05b](S05b-rate-these-places.md) | Rate these places | planned | Anyone, with no app, rates places at their Feast site from a link or QR card; ratings show in Feast Planner. |
 | [S06](S06-second-tithe-wallet.md) | Second tithe wallet | planned | Set your Feast budget, log money in and expenses with photos, see what is left. |
-| [S07](S07-friends-the-directory-and-invitations.md) | Friends, the directory and invitations | planned | List your family in the directory if you want to; find families; add friends by code, QR, directory or link; invite them to a plan; see Going / Maybe / Can't and the cost. |
+| [S07](S07-friends-the-directory-and-invitations.md) | Friends, the directory and invitations | planned | List your family in the directory if you want to; find families; add friends by code, QR, directory or link; invite them to a plan; see Going / Maybe / Can't and the cost; message a friend family, your group, or the people on a plan. |
 | [S07b](S07b-kids.md) | Kids | planned | Set up a kid's phone, give them Feast money, lock or unlock their calendar editing, answer their asks. |
 | [S08](S08-shared-costs.md) | Shared costs | planned | Split a cost between families in your group, track paybacks, I'll cover it, gifts. |
 | [S09](S09-lifehack-reads-the-catalog.md) | Lifehack reads the catalog | planned | In Mom's app: pick her site, add places and hotels from the Feast list, speakers filled in. |
