@@ -232,7 +232,7 @@ const INFO = {
 // ---------- state ----------
 const S = {
   when: 'during', me: 'jen', page: 'app', tab: 'home', stack: [], day: '', sheet: null, pop: null, toast: null,
-  folds: new Set(), exploreQ: '', exSub: '', exMore: {}, svcDay: '', saved: new Set(['cafe', 'golf']), boardTopic: '', signup: 'email', suHist: [], suAlone: false, rate: { tab: 'eat', step: 'list', place: '', stars: 0, tips: new Set(), kids: '', again: '' }, admin: 'queue', kmTab: 'all', links: {}, adminPaste: '',
+  folds: new Set(), flipped: new Set(), exploreQ: '', exSub: '', exMore: {}, svcDay: '', saved: new Set(['cafe', 'golf']), boardTopic: '', signup: 'email', suHist: [], suAlone: false, rate: { tab: 'eat', step: 'list', place: '', stars: 0, tips: new Set(), kids: '', again: '' }, admin: 'queue', kmTab: 'all', links: {}, adminPaste: '',
 };
 const me = () => PEOPLE[S.me];
 const myFam = () => me().fam;
@@ -513,6 +513,10 @@ SCREENS.explore = () => {
   <button class="btn quiet" data-act="suggest">${ic('plus')} Suggest a place</button>
 </main>`;
 };
+const flipCard = (p) => { const on = S.flipped.has(p.id); return `<div class="flip ${on ? 'flipped' : ''}" tabindex="0" role="button" data-flip="${p.id}" aria-label="${esc(p.name)}, ${on ? 'show front' : 'show details'}"><div class="flip-in">
+  <div class="face front" aria-hidden="${on}"><span class="turn" aria-hidden="true">${ic('turn')}</span><span class="pic-sq ${p.tint}">${ic(p.icon)}</span><span class="name">${esc(p.name)}</span><span class="sub">${placeLine(p)}</span><button class="heart ${S.saved.has(p.id) ? 'on' : ''}" data-act="save" data-id="${p.id}" aria-label="Save">${ic(S.saved.has(p.id) ? 'heartFill' : 'heart')}</button></div>
+  <div class="face back" aria-hidden="${!on}"><span class="turn" aria-hidden="true">${ic('turn')}</span><span class="name">${esc(p.name)}</span>${p.tip ? `<span class="tip">${ic('leaf')} ${esc(p.tip)}</span>` : ''}<span>${costText(p)}</span><span>Suitable ages: ${esc(p.ages)}</span><span class="note">${ic('link')} Source: OpenStreetMap</span><div class="btns two">${dirBtn(`${p.name}, ${SITE.name}`)}<button class="btn" data-go="place" data-id="${p.id}">${ic('chevR')} Details</button></div></div>
+</div></div>`; };
 SCREENS.exCat = (k) => {
   const [, title] = EX_KINDS.find((x) => x[0] === k);
   const all = exList(k);
@@ -521,7 +525,7 @@ SCREENS.exCat = (k) => {
   const list = all.filter((p) => !sub || p.cat === sub);
   return bar(title, '', { back: true }) + `<main class="screen">
   ${subs.length > 1 ? `<div class="chips"><button class="chip ${!sub ? 'on' : ''}" data-act="exSub" data-c="">All</button>${subs.map((c) => `<button class="chip ${sub === c ? 'on' : ''}" data-act="exSub" data-c="${esc(c)}">${esc(c)}</button>`).join('')}</div>` : ''}
-  ${exRows(list, `${k}|${sub}`)}
+  ${k === 'eat' && list.length ? `${flipCard(list[0])}${exRows(list.slice(1), `${k}|${sub}`)}` : exRows(list, `${k}|${sub}`)}
 </main>`;
 };
 
@@ -1153,8 +1157,11 @@ const ACT = {
   undo: () => { const u = S.toast?.undo; S.toast = null; if (u) u(); },
 };
 
+const turnCard = (f) => { const on = f.classList.toggle('flipped'); if (on) S.flipped.add(f.dataset.flip); else S.flipped.delete(f.dataset.flip); f.querySelector('.front').setAttribute('aria-hidden', on); f.querySelector('.back').setAttribute('aria-hidden', !on); };
+root.addEventListener('keydown', (e) => { const f = e.target.closest?.('.flip'); if (f && e.target === f && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); turnCard(f); } });
 root.addEventListener('click', (e) => {
   const t = e.target;
+  if (!t.closest('a, button, input, select, label, textarea')) { const f = t.closest('.flip'); if (f) { turnCard(f); return; } }
   if (t.closest('[data-pop-close]') && (t.closest('[data-pop-close]') === t || !t.closest('[data-stop]') || t.closest('button[data-pop-close]'))) { S.pop = null; render(); return; }
   const el = t.closest('[data-info],[data-tip],[data-act],[data-go],[data-tab],[data-back],[data-demo-when]');
   if (!el) return;

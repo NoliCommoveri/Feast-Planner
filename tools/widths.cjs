@@ -66,6 +66,7 @@ const REVIEWS = {
     ['jen: explore search, show more', async (p) => { await p.click('[data-act="exMore"]'); }],
     ...['eat', 'stay', 'do', 'saved'].map((k) => [`jen: explore ${k}`, async (p) => { await app(p, 'jen'); await p.click('[data-tab="explore"]'); await p.fill('[data-input="exploreQ"]', ''); await p.click(`[data-go="exCat"][data-id="${k}"]`); }]),
     ['jen: explore food, show more', async (p) => { await p.click('[data-tab="explore"]'); await p.click('[data-go="exCat"][data-id="eat"]'); await p.click('[data-act="exMore"]'); }],
+    ['jen: food flip card, turned', async (p) => { await p.click('[data-tab="explore"]'); await p.click('[data-go="exCat"][data-id="eat"]'); await p.click('.flip .front .name'); }],
     ['jen: explore food, breakfast', async (p) => { await p.click('[data-act="exSub"][data-c="Breakfast"]'); }],
     ...[['stay', 'lodge'], ['eat', 'cafe'], ['do', 'golf']].map(([k, id]) => [`jen: place ${id}`, async (p) => { await app(p, 'jen'); await p.click('[data-tab="explore"]'); await p.click(`[data-go="exCat"][data-id="${k}"]`); await p.click(`.screen [data-go="place"][data-id="${id}"] >> nth=0`); }]),
     ...['jen', 'emma'].map((me) => [`${me}: services`, async (p) => { await close(p); if (me === 'emma') await kidApp(p, me); else { await app(p, me); await p.click('[data-tab="cal"]'); } await p.click('[data-go="service"] >> nth=0'); await p.click('[data-go="site"]'); await p.click('[data-go="services"]'); }]),
