@@ -14,9 +14,18 @@
   // Sign-in with a fingerprint will be tied to it, so it must never change once families are on.
   "vars": {
     "ALLOWED_ORIGIN": "https://feast.immotus.app"
-  }
+  },
 
-  // The database (D1) and photo storage (R2) are added here once Jen creates them
-  // (docs/setup.md steps 5 and 6) and sends the database ID. Until then the Worker runs
-  // without them: the app loads and /ops says there is no database yet.
+  // The database, created by Jen in the dashboard (docs/setup.md step 5). The Worker applies
+  // its own migrations on the first request after a deploy (worker/src/gate.js).
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "feast-planner",
+      "database_id": "06214793-ae94-458c-9ed3-f45c541d0f12"
+    }
+  ]
+
+  // Photo storage (R2, binding FILES, bucket feast-planner-files) is added here once Jen
+  // creates the bucket (docs/setup.md step 6). Until then the Worker runs without it.
 }
