@@ -24,8 +24,13 @@
       "database_name": "feast-planner",
       "database_id": "06214793-ae94-458c-9ed3-f45c541d0f12"
     }
-  ]
+  ],
 
-  // Photo storage (R2, binding FILES, bucket feast-planner-files) is added here once Jen
-  // creates the bucket (docs/setup.md step 6). Until then the Worker runs without it.
+  // Photo storage, created by Jen in the dashboard (docs/setup.md step 6).
+  "r2_buckets": [
+    {
+      "binding": "FILES",
+      "bucket_name": "feast-planner-files"
+    }
+  ]
 }
