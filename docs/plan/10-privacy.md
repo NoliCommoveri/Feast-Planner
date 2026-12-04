@@ -11,6 +11,7 @@
 | Group plans, the group's shared stay and its payments, shared costs and paybacks between the group's families | Everyone in the group | Yes, the group key |
 | An invited plan | Everyone invited | Yes, that plan's own key |
 | Your email | The server, to send sign-in links | Kept for sign-in only; never shown to anyone |
+| Your contact phone and email (optional, in My profile) | Your family and the families in your group | Yes, the group key |
 | Your display name and family name | Families and friends you've joined | Yes (inside the family or friend record) |
 | Who in your family is going to a church activity or open activity | Your family; the host of an open activity sees your family's name and counts | Yes for who; the counts (adults, kids by age band) are plain so every family can see them |
 | Open activities: what, when, where, host | Signed-in families at that site | No: posted to the site, like the catalog |

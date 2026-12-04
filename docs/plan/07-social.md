@@ -23,3 +23,9 @@
 - Phone numbers and addresses in a post are held for the poster to confirm ("This shows your phone number to everyone at the site. Post it?").
 - Updates when you open it or pull down, not live, to stay within the free allowance.
 - The board is plain on the server like the catalog (everyone at the site reads it), so the board's **ⓘ** says so: "Visible to all Feast Planner users at Pigeon Forge."
+
+**Send to: phone and email from your people (Jen, Dec 4).** Wherever a code or link is shared (family code, group code, a plan's invitation link, a friend link, a coordinator code), **Send to** lists people to send it to, with a search box:
+- **My family** and **Our group**: anyone who added a phone or email in **Settings → My profile**. That contact phone and email are optional, seen by your family and your group, and separate from the sign-in email, which is never shown.
+- **Directory**: families whose listing has their phone or email turned on.
+- Each person has **Text** and/or **Email**; tapping one opens the phone's own messages or email app with the code or link filled in. Feast Planner never sends texts or emails itself. **Or type a phone or email** covers anyone else.
+- Kids never appear, and a kid's phone doesn't offer Send to. A directory entry's phone has **Call** and **Text**, its email **Email**. **Call** and **Text** also sit on **Let them in** ("Call or text Mike first").

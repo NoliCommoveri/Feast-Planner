@@ -12,6 +12,8 @@
 - `docs/plan/10-privacy.md`
 - `docs/plan/decisions.md`, searching for the words above, not reading it all
 
+**Also:** My profile's optional contact phone and email; **Send to** for the family and group codes (`docs/plan/07-social.md`).
+
 **Prototype screens it touches:** Family, Group, Group settings, Let them in.
 
 **Jen's steps:** None expected.

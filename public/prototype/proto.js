@@ -16,16 +16,16 @@ const FAMS = {
   tyler: { name: 'Tyler Miller' },
 };
 const PEOPLE = {
-  jen: { name: 'Jen', fam: 'carsons', access: 'full', organizer: true, born: '1990-06-02' },
-  mike: { name: 'Mike', fam: 'carsons', access: 'full', born: '1988-09-21' },
+  jen: { name: 'Jen', fam: 'carsons', access: 'full', organizer: true, born: '1990-06-02', phone: '(865) 555-0110', email: 'jen@example.com' },
+  mike: { name: 'Mike', fam: 'carsons', access: 'full', born: '1988-09-21', phone: '(865) 555-0111' },
   emma: { name: 'Emma', fam: 'carsons', access: 'kid', born: '2017-03-14', phone: true, canEdit: false },
   noah: { name: 'Noah', fam: 'carsons', access: 'kid', born: '2021-05-02', phone: false, canEdit: false },
-  amy: { name: 'Amy', fam: 'millers', access: 'full', born: '1993-01-30' },
-  dan: { name: 'Dan', fam: 'millers', access: 'full', born: '1991-11-11' },
+  amy: { name: 'Amy', fam: 'millers', access: 'full', born: '1993-01-30', phone: '(865) 555-0123', email: 'amy@example.com' },
+  dan: { name: 'Dan', fam: 'millers', access: 'full', born: '1991-11-11', phone: '(865) 555-0124' },
   pop: { name: 'Pop', fam: 'millers', access: 'limited', kidAdult: 'adult' },
   lily: { name: 'Lily', fam: 'millers', access: 'kid', born: '2012-01-20', phone: false, canEdit: false },
-  ruth: { name: 'Ruth', fam: 'ruth', access: 'full', born: '1962-04-08' },
-  tyler: { name: 'Tyler', fam: 'tyler', access: 'full', born: '2006-02-11' },
+  ruth: { name: 'Ruth', fam: 'ruth', access: 'full', born: '1962-04-08', phone: '(865) 555-0150' },
+  tyler: { name: 'Tyler', fam: 'tyler', access: 'full', born: '2006-02-11', email: 'tyler@example.com' },
 };
 const VIEWS = [
   { id: 'jen', label: 'Group organizer (Jen)' },
@@ -167,6 +167,13 @@ const POSTS = [
   { id: 'b5', topic: 'kids', title: 'Teen volleyball, Wed after services', by: 'Brian Lee', fam: 'The Lees', when: '2 days ago', words: 'Sand court by the river. Bring water.', replies: [] },
 ];
 
+// Who you can send a code or link to (Jen, Dec 4): people in your family and group who added a phone or
+// email to their profile, and directory families who turned theirs on. Kids never appear.
+const contacts = () => [
+  ...Object.entries(PEOPLE).filter(([id, p]) => id !== S.me && p.access !== 'kid' && (p.phone || p.email)).map(([id, p]) => ({ key: id, name: p.name, from: famName(p.fam), phone: p.phone || '', email: p.email || '', where: p.fam === myFam() ? 'family' : 'group' })),
+  ...DIRECTORY.filter((d) => d.phone || d.email).map((d, i) => ({ key: 'd' + i, name: d.adults, from: d.fam, phone: d.phone, email: d.email, where: 'directory' })),
+];
+
 // ---------- help behind the ⓘ (business style; CLAUDE.md section 4) ----------
 const INFO = {
   wallet: ['Private wallet', 'Your wallet is encrypted on your phones. Nobody else can see it, including your family and the server.'],
@@ -181,6 +188,8 @@ const INFO = {
   board: ['Board', `Visible to all Feast Planner users at ${SITE.short}. House rules: be courteous, no selling, no private details about others. Posts can be reported and hidden.`],
   rating: ['Ratings', 'Ratings are opinions from Feast attendees, not kitchen inspections. Ratings from app families and the public page are combined.'],
   access: ['Access levels', "Full access: plans, family codes, people, kids' phones and Feast money. Limited access: plans and their own wallet. Organizer: the group's settings and codes."],
+  contact: ['Contact details', 'Your phone and email are visible to your family and the families in your group, and are used only to send codes and links. The sign-in email is separate and never shown. The directory listing has its own switches.'],
+  sendto: ['Send to', 'Lists people in your family and group who added a phone or email, and directory families who listed theirs. Nothing is sent from Feast Planner: your messages or email app opens with the code or link filled in.'],
   directory: ['Directory', 'Only what you turn on is listed, and only signed-in adults can see it. Listing is not consent to receive email from the app.'],
   canEdit: ['Calendar access', 'Off: the kid sees the plans and sends requests. On: the kid adds and changes family plans. Either way the kid keeps their own plans.'],
   rate: ['About this page', 'No account, name, email or location is kept. Ratings show once three or more are in.'],
@@ -558,7 +567,7 @@ SCREENS.family = () => {
   return bar(famName(myFam()), 'family', { back: true }) + `<main class="screen">
   <div class="card flush">${fam.map((m) => row({ avatar: initials(m.name), name: `${esc(m.name)}${m.id === S.me ? ' (you)' : ''}`, sub: `${accessText(m)}${GROUP.organizers.includes(m.id) ? ' · Group organizer' : ''}${m.access === 'kid' ? (m.phone ? ' · Has a phone' : '') : ''}`, attrs: full && m.id !== S.me ? `data-act="member" data-id="${m.id}"` : '', chev: full && m.id !== S.me })).join('')}</div>
   <div>${info('access')}</div>
-  ${full ? `${sec('Family code')}<div class="card"><div class="code">${GROUP.familyCode[myFam()] || 'N4RT-6YQB'}</div><div class="sub" style="color:var(--muted);font-size:var(--text-sm)">Works until ${dayShort(addDays(today(), 7))} · 10 people</div><div class="btns"><button class="btn" data-act="toast" data-msg="Code copied">${ic('share')} Share</button><button class="btn quiet" data-act="toast" data-msg="New code made. The old one no longer works.">New code</button></div></div>
+  ${full ? `${sec('Family code')}<div class="card"><div class="code">${GROUP.familyCode[myFam()] || 'N4RT-6YQB'}</div><div class="sub" style="color:var(--muted);font-size:var(--text-sm)">Works until ${dayShort(addDays(today(), 7))} · 10 people</div><div class="btns"><button class="btn" data-act="sendTo" data-what="the family code">${ic('share')} Send to</button><button class="btn" data-act="toast" data-msg="Code copied">${ic('link')} Copy</button><button class="btn quiet" data-act="toast" data-msg="New code made. The old one no longer works.">New code</button></div></div>
     <button class="btn main" data-act="addMember">${ic('userPlus')} Add someone without an account</button>` : ''}
   <button class="btn quiet" data-act="confirm" data-msg="Leave ${esc(famName(myFam()))}?" data-ok="Left the family">${ic('door')} Leave family</button>
 </main>`;
@@ -579,11 +588,12 @@ SCREENS.directory = () => bar('Directory', 'book', { back: true, actions: info('
   <div class="card flush">${DIRECTORY.map((d, i) => row({ avatar: initials(d.fam), name: esc(d.fam), sub: [d.adults, d.from, d.site].filter(Boolean).map(esc).join(' · '), attrs: `data-go="dir" data-id="${i}"`, chev: true })).join('')}</div>
   ${isFull() ? `<button class="btn main" data-go="listing">${ic('edit')} Our listing</button>` : `<button class="btn main" data-go="listing">${ic('edit')} My listing</button>`}
 </main>`;
+const contactRow = (icon, v, acts) => `<div class="row" style="cursor:default"><span class="sq t-blue">${ic(icon)}</span><span class="txt"><span class="name">${esc(v)}</span></span>${acts.map(([l, m]) => `<button class="btn" style="min-height:2.4rem;padding:.2rem .8rem" data-act="toast" data-msg="${esc(m)} ${esc(v)}">${l}</button>`).join('')}</div>`;
 SCREENS.dir = (i) => {
   const d = DIRECTORY[i];
   const friend = FRIENDS[myFam()].includes(d.fam);
   return bar(d.fam, '', { back: true }) + `<main class="screen"><div class="card" style="align-items:center;text-align:center"><span class="avatar" style="width:4rem;height:4rem;font-size:1.4rem">${initials(d.fam)}</span><b style="font-size:var(--text-lg)">${esc(d.fam)}</b><div>${esc(d.adults)}</div>${d.kids ? `<div class="sub" style="color:var(--muted)">${esc(d.kids)}</div>` : ''}</div>
-  <div class="card flush">${[['hall', d.from], ['pin', `Feast: ${d.site}`], ['phone', d.phone], ['mail', d.email], ['link', d.link]].filter(([, v]) => v).map(([i2, v]) => row({ icon: i2, name: esc(v) })).join('')}</div>
+  <div class="card flush">${[['hall', d.from], ['pin', `Feast: ${d.site}`], ['link', d.link]].filter(([, v]) => v).map(([i2, v]) => row({ icon: i2, name: esc(v) })).join('')}${d.phone ? contactRow('phone', d.phone, [['Call', 'Calls'], ['Text', 'Opens your messages to']]) : ''}${d.email ? contactRow('mail', d.email, [['Email', 'Opens your email to']]) : ''}</div>
   ${friend ? '<span class="tag green" style="align-self:center">Friends</span>' : `<button class="btn main" data-act="askFriend" data-f="${esc(d.fam)}">${ic('userPlus')} Add friend</button>`}</main>`;
 };
 SCREENS.listing = () => {
@@ -696,7 +706,13 @@ SHEETS.alerts = () => sheetHead('Alerts') + `<div class="card flush">${sw(true, 
 SHEETS.svcWhy = (o) => sheetHead(`Why ${PEOPLE[o.m].name} missed it`) + `<div class="chips" style="flex-wrap:wrap">${P_SVC_WHY.map(([k, l]) => `<button class="chip" data-act="svcWhy" data-v="${k}">${l}</button>`).join('')}</div>`;
 SHEETS.nameCoord = (o) => sheetHead('Name a site coordinator') + `<div class="field"><span>Feast site</span><div class="chips" style="flex-wrap:wrap">${COORD_SITES.map((x) => `<button class="chip ${o.site === x.site ? 'on' : ''}" data-act="sheetSet" data-k="site" data-v="${esc(x.site)}">${esc(x.site)}</button>`).join('')}</div></div>
   <div class="card" style="align-items:center"><b>Coordinator code</b><div class="code" style="width:100%">SC7M-4QXT</div><div class="sub" style="color:var(--muted);font-size:var(--text-sm)">Works once, for 7 days · ${esc(o.site)}</div></div>
-  <div class="btns"><button class="btn" data-act="toast" data-msg="Code copied">${ic('share')} Share</button><button class="btn" data-act="toast" data-msg="Link copied">${ic('link')} Copy link</button></div> ${info('coord')}`;
+  <div class="btns"><button class="btn" data-act="sendTo" data-what="the coordinator code">${ic('share')} Send to</button><button class="btn" data-act="toast" data-msg="Link copied">${ic('link')} Copy link</button></div> ${info('coord')}`;
+SHEETS.sendTo = (o) => { const q = (o.q || '').toLowerCase(); const list = contacts().filter((c) => !q || `${c.name} ${c.from}`.toLowerCase().includes(q)); const grp = (w, t) => { const l = list.filter((c) => c.where === w); return l.length ? `${sec(t)}<div class="card flush">${l.map((c) => `<div class="row" style="cursor:default"><span class="avatar">${initials(c.name)}</span><span class="txt"><span class="name">${esc(c.name)}</span><span class="sub">${esc(c.from)}</span></span>${c.phone ? `<button class="btn" style="min-height:2.4rem;padding:.2rem .7rem" data-act="sendVia" data-how="text" data-to="${esc(c.name)}">Text</button>` : ''}${c.email ? `<button class="btn" style="min-height:2.4rem;padding:.2rem .7rem" data-act="sendVia" data-how="email" data-to="${esc(c.name)}">Email</button>` : ''}</div>`).join('')}</div>` : ''; };
+  return sheetHead(`Send ${o.what}`) + `<div style="display:flex;gap:.4rem;align-items:center"><label class="search" style="flex:1">${ic('search')}<input data-sheet="q" placeholder="Search names"></label>${info('sendto')}</div>${grp('family', 'My family')}${grp('group', 'Our group')}${grp('directory', 'Directory')}<label class="field"><span>Or type a phone or email</span><input class="input" inputmode="email"></label><button class="btn main" data-act="sendVia" data-how="typed" data-to="">Send</button>`; };
+SHEETS.profile = () => sheetHead('My profile') + `<label class="field"><span>Name</span><input class="input" value="${esc(myName())}"></label>
+  <label class="field"><span>Phone ${info('contact')}</span><input class="input" inputmode="tel" value="${esc(me().phone || '')}" placeholder="Optional"></label>
+  <label class="field"><span>Email for contact</span><input class="input" inputmode="email" value="${esc(me().email || '')}" placeholder="Optional"></label>
+  <button class="btn main" data-act="toastClose" data-msg="Profile saved">Save</button>`;
 SHEETS.logExpense = (o) => sheetHead('Log expense') + `
   <div class="amount">${money(Number(o.amt || 0))}</div>
   <div class="numpad">${['1', '2', '3', '4', '5', '6', '7', '8', '9', '.', '0', '⌫'].map((k) => `<button data-act="pad" data-k="${k}">${k}</button>`).join('')}</div>
@@ -717,6 +733,7 @@ SHEETS.giveKid = (o) => sheetHead(`Give ${PEOPLE[o.id].name} Feast money`) + `
 SHEETS.invite = (o) => sheetHead('Invite') + `
   <div class="card flush">${FRIENDS[myFam()].map((f) => tick((o.picked || []).includes(f), esc(f), `Going to ${esc(GOING_HERE[f])}`, `data-act="pickFriend" data-f="${esc(f)}"`)).join('')}</div>
   <div class="btns"><button class="btn" data-act="toast" data-msg="Link copied">${ic('link')} Copy link</button><button class="btn" data-act="toast" data-msg="Code: R2QM-7HVK">${ic('qr')} Show code</button></div>
+  <button class="btn" data-act="sendTo" data-what="the invitation link">${ic('share')} Send to someone outside the app</button>
   <button class="btn main" data-act="sendInvite">${isKid() ? 'Send to a parent' : 'Send'}</button>`;
 SHEETS.newOpen = (o) => sheetHead(o.id ? 'Change open activity' : 'Post an open activity') + `
   <label class="field"><span>What</span><input class="input" placeholder="Beach volleyball" value="${esc(o.title || '')}"></label>
@@ -736,7 +753,7 @@ SHEETS.newPost = () => sheetHead('New post') + `
 SHEETS.addFriend = () => sheetHead('Add friend') + `
   <div class="card" style="align-items:center"><b>Your friend code</b>${qrSvg()}<div class="code" style="width:100%">FR8K-27QD</div></div>
   <label class="field"><span>Their friend code</span><input class="input" placeholder="XXXX-XXXX" style="text-transform:uppercase"></label>
-  <div class="btns"><button class="btn" data-act="toast" data-msg="Camera opens to scan">${ic('qr')} Scan</button><button class="btn" data-act="toast" data-msg="Friend link copied">${ic('link')} Send a link</button></div>
+  <div class="btns"><button class="btn" data-act="toast" data-msg="Camera opens to scan">${ic('qr')} Scan</button><button class="btn" data-act="sendTo" data-what="your friend link">${ic('link')} Send a link</button></div>
   <button class="btn main" data-act="sendFriend">Send request</button>`;
 SHEETS.member = (o) => {
   const m = PEOPLE[o.id];
@@ -752,12 +769,13 @@ SHEETS.member = (o) => {
 SHEETS.groupSettings = () => sheetHead('Group settings') + `
   <label class="field"><span>Group name</span><input class="input" value="${esc(GROUP.name)}"></label>
   <div class="field"><span>Housing ${info('housing')}</span><div class="seg"><button class="${GROUP.housing === 'together' ? 'on' : ''}" data-act="housing" data-v="together">We stay together</button><button class="${GROUP.housing === 'own' ? 'on' : ''}" data-act="housing" data-v="own">Each books its own</button></div></div>
-  <div class="field"><span>Group code</span><div class="code">${GROUP.code}</div><div class="btns"><button class="btn" data-act="toast" data-msg="Code copied">${ic('share')} Share</button><button class="btn quiet" data-act="toast" data-msg="New code made. The old one no longer works.">New code</button></div></div>
+  <div class="field"><span>Group code</span><div class="code">${GROUP.code}</div><div class="btns"><button class="btn" data-act="sendTo" data-what="the group code">${ic('share')} Send to</button><button class="btn" data-act="toast" data-msg="Code copied">${ic('link')} Copy</button><button class="btn quiet" data-act="toast" data-msg="New code made. The old one no longer works.">New code</button></div></div>
   <div class="field"><span>Organizers</span><div class="card flush">${Object.entries(PEOPLE).filter(([, p]) => p.access === 'full').map(([id, p]) => tick(GROUP.organizers.includes(id), esc(p.name), esc(famName(p.fam)), `data-act="toggleOrg" data-id="${id}"`)).join('')}</div></div>
   <div class="field"><span>Families</span><div class="card flush">${Object.keys(FAMS).filter((f) => f !== myFam()).map((f) => row({ avatar: initials(famName(f)), name: esc(famName(f)), end: '<span class="tag muted">Remove</span>', attrs: `data-act="confirm" data-msg="Remove ${esc(famName(f))} from the group? The group's key changes." data-ok="${esc(famName(f))} removed"` })).join('')}</div></div>`;
 SHEETS.inviteGroup = () => sheetHead('Invite to the group') + `<div class="card" style="align-items:center">${qrSvg()}<div class="code" style="width:100%">${GROUP.code}</div></div>
-  <div class="btns"><button class="btn" data-act="toast" data-msg="Link copied">${ic('link')} Copy link</button><button class="btn" data-act="toast" data-msg="Opens your messages">${ic('share')} Text it</button></div>`;
+  <div class="btns"><button class="btn" data-act="toast" data-msg="Link copied">${ic('link')} Copy link</button><button class="btn" data-act="sendTo" data-what="the group code">${ic('share')} Send to</button></div>`;
 SHEETS.letIn = (o) => sheetHead(`${o.who}'s new phone`) + (o.step === 'call' ? `<div class="card"><b>Call or text ${esc(o.who)} first</b><div>Ask them to read you the 6 digits on their new phone.</div><div class="digits">482 913</div></div>
+  ${(() => { const w = Object.values(PEOPLE).find((x) => x.name === o.who) || {}; return w.phone ? `<div class="btns"><button class="btn" data-act="toast" data-msg="Calls ${esc(w.phone)}">${ic('phone')} Call</button><button class="btn" data-act="toast" data-msg="Opens your messages to ${esc(w.phone)}">${ic('chat')} Text</button></div>` : ''; })()}
   <button class="btn main" data-act="letInDone">They match: Let them in</button><button class="btn quiet" data-act="close">They don't match</button>`
   : `<div class="card"><b>Is ${esc(o.who)} with you?</b> ${info('letin')}</div><div class="btns"><button class="btn main" style="font-size:var(--text)" data-act="letInYes">Yes</button><button class="btn quiet" data-act="letInNo">No</button></div>` + (o.step === 'yes' ? `<div class="card"><div>Check that ${esc(o.who)}'s new phone shows:</div><div class="digits">482 913</div></div><button class="btn main" data-act="letInDone">They match: Let them in</button>` : ''));
 SHEETS.ratePlace = (o) => sheetHead(`Rate ${placeById(o.id).name}`) + rateForm(o);
@@ -884,6 +902,8 @@ const ACT = {
   coordSite: (d) => { S.coordSite = d.v; },
   nameCoord: () => open('nameCoord', { site: S.coordSite || 'Panama City Beach, FL' }),
   sheetSite: (d) => open('nameCoord', { site: d.v }),
+  sendTo: (d) => open('sendTo', { what: d.what, q: '' }),
+  sendVia: (d) => { const w = S.sheet.o.what; close(); toast(d.how === 'email' ? `Opens your email to ${d.to} with ${w}` : d.how === 'text' ? `Opens your messages to ${d.to} with ${w}` : `Opens your messages with ${w}`); },
   whoAll: () => { const o = S.sheet.o; const fam = famMembers(myFam()).map((m) => m.id); o.whoPick = (o.whoPick || fam).length === fam.length ? [] : fam; },
   whoOne: (d) => { const o = S.sheet.o; const l = [...(o.whoPick || famMembers(myFam()).map((m) => m.id))]; const i = l.indexOf(d.m); if (i >= 0) l.splice(i, 1); else l.push(d.m); o.whoPick = l; },
   pickWho: (d) => { const p = PLANS.find((x) => x.id === d.id); open('pickWho', { id: d.id, whoPick: [...whoOf(p, myFam())] }); },
@@ -971,7 +991,7 @@ const ACT = {
   answerAsk: (d) => { const a = ASKS.find((x) => x.id === d.id); a.answer = d.v; if (d.v === 'added') PLANS.push({ id: 'p' + nextId++, date: a.date, slot: 'Other', time: a.time, title: placeById(a.place).name, place: a.place, vis: 'family', fam: a.fam, by: S.me }); toast(d.v === 'added' ? 'Added to the family calendar' : 'Answered: Not this time'); },
   answerInvite: (d) => { const i = INVITES_IN.find((x) => x.id === d.id); i.ans = d.v; if (d.v !== "Can't") PLANS.push({ id: 'p' + nextId++, date: i.date, slot: 'Lunch', time: i.time, title: i.title, words: `With ${i.from}`, vis: 'family', fam: myFam(), by: S.me }); toast(`Answered: ${d.v}`); },
   letIn: (d) => open('letIn', { who: d.who, step: '' }), letInYes: () => { S.sheet.o.step = 'yes'; }, letInNo: () => { S.sheet.o.step = 'call'; }, letInDone: () => { close(); toast('Let back in'); },
-  settingsTile: (d) => { const m = { profile: () => toast('Name and display name'), phones: () => toast(isKid() ? 'Change your PIN' : 'This phone and Mike’s tablet. Add a phone shows a code.'), recovery: () => toast('Print a new recovery sheet'), family: () => S.stack.push({ r: 'family' }), group: () => S.stack.push({ r: 'group' }), site: () => S.stack.push({ r: 'site' }), past: () => S.stack.push({ r: 'past' }), walletSet: () => open('walletSettings'), friends: () => S.stack.push({ r: 'friends' }), listing: () => S.stack.push({ r: 'listing' }), linked: () => toast('Link Lifehack: shows a code on the other app'), alerts: () => open('alerts'), signout: () => toast('Signed out') }; m[d.k](); },
+  settingsTile: (d) => { const m = { profile: () => open('profile'), phones: () => toast(isKid() ? 'Change your PIN' : 'This phone and Mike’s tablet. Add a phone shows a code.'), recovery: () => toast('Print a new recovery sheet'), family: () => S.stack.push({ r: 'family' }), group: () => S.stack.push({ r: 'group' }), site: () => S.stack.push({ r: 'site' }), past: () => S.stack.push({ r: 'past' }), walletSet: () => open('walletSettings'), friends: () => S.stack.push({ r: 'friends' }), listing: () => S.stack.push({ r: 'listing' }), linked: () => toast('Link Lifehack: shows a code on the other app'), alerts: () => open('alerts'), signout: () => toast('Signed out') }; m[d.k](); },
   su: (d) => { S.signup = Number(d.n); }, suDone: () => { S.page = 'app'; S.signup = 0; S.tab = 'home'; S.stack = []; },
   rateTab: (d) => { S.rate.tab = d.t; }, ratePick: (d) => { Object.assign(S.rate, { step: 'place', place: d.id, stars: 0, tips: [], kids: '', again: '' }); },
   rateBack: () => { S.rate.step = 'list'; }, rateAnother: () => { S.rate.step = 'list'; }, rateSuggest: () => { S.rate.step = 'suggest'; }, rateSuggestSent: () => { S.rate.step = 'list'; toast('Sent for review'); },
@@ -1004,5 +1024,6 @@ root.addEventListener('input', (e) => {
   if (e.target.dataset.input === 'exploreQ') { S.exploreQ = e.target.value; const pos = e.target.selectionStart; render(); const i = root.querySelector('[data-input="exploreQ"]'); i.focus(); i.setSelectionRange(pos, pos); }
   if (e.target.dataset.input === 'reply') S.replyText = e.target.value;
   if (e.target.dataset.sheet && S.sheet) S.sheet.o[e.target.dataset.sheet] = e.target.value;
+  if (e.target.dataset.sheet === 'q' && S.sheet) { const pos = e.target.selectionStart; render(); const i = root.querySelector('[data-sheet="q"]'); i.value = S.sheet.o.q; i.focus(); i.setSelectionRange(pos, pos); }
 });
 render();
