@@ -21,14 +21,14 @@ Jen has no terminal, CLI or Node install. Nothing in building, deploying or runn
 
 ## 1b. Never gate anything on one person's phone.
 
-Nothing may work only on one phone or one kind of person's phone unless Jen explicitly says so: no feature, check, screen or button. A parent can do anything for a kid from any of their phones; any family member's phone can let a family member back in. If you think something should be limited to one phone or one role, propose it to Jen with the reason and wait for her OK; don't build it first.
+Nothing may work only on one phone or one kind of person's phone unless Jen explicitly says so: no feature, check, screen or button. An organizer can do anything for a kid from any of their phones; any family member's phone can let a family member back in. If you think something should be limited to one phone or one role, propose it to Jen with the reason and wait for her OK; don't build it first.
 
-The exceptions Jen already made (`docs/PLAN.md`): a kid's calendar lock and their invitations to other families need a parent's OK, and a kid's wallet is seen only by that kid and the family's adults. **Those checks run on the server on every save**, never only on the kid's phone.
+The exceptions Jen already made (`docs/PLAN.md`): a kid's calendar lock and their invitations to other families need a parent's OK, and a kid's wallet is seen only by that kid and the family's organizers (not adult members, not grown brothers and sisters). A family can have several organizers; "a parent" in the plan means an organizer. **Those checks run on the server on every save**, never only on the kid's phone.
 
 ## 1c. Privacy and the catalog.
 
 - The server never sees anyone's plans, money, notes, names or kids in the clear: personal, family, kid-wallet and invited-plan records are encrypted on the phone (`docs/PLAN.md` parts 2 and 5). Only the public catalog and public ratings are plain.
-- Nothing is published to the catalog without Jen's or a site helper's OK. Typed words from the public rating page wait for an OK too; stars and tapped choices count right away.
+- Nothing is published to the catalog without Jen's or a site helper's OK. Open activities and board posts are not the catalog: they show right away, with **Report** on each and **Hide** for Jen or the site helper (Jen, Dec 4). Typed words from the public rating page wait for an OK too; stars and tapped choices count right away.
 - Never copy anything from behind a sign-in (COGWA's member pages), never copy Google or Yelp reviews, and link every catalog entry to its source.
 - The public rating page keeps no name, email, phone or location: only a one-way hash of the address with a salt that changes daily.
 
