@@ -97,8 +97,7 @@ const probe = () => {
   const max = 1100; // MAX_LEN
   const head = document.querySelector('header.bar'), main = document.querySelector('main');
   if (head && main && !document.querySelector('.sheet')) { const len = Math.round(main.getBoundingClientRect().bottom - head.getBoundingClientRect().top); if (len > max) bad.push(`too long: ${len}px (limit ${max})`); }
-  const sh = document.querySelector('.sheet');
-  if (sh && sh.scrollHeight > max) bad.push(`sheet too long: ${sh.scrollHeight}px (limit ${max})`);
+  // Pop-ups (sheets) and forms are exempt (Jen, Dec 4): the limit is for screens opened daily.
   return [...new Set(bad)].slice(0, 6);
 };
 
