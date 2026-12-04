@@ -38,6 +38,8 @@ Either way, every Feast site, church service and church activity has **Open COGW
 | Announcements | Stay in COGWA Events; **Open COGWA Events** goes there |
 | Info: registration, hotel, payment, fees, parking | Links to COGWA's pages; locations and parking on the site page with the source |
 
+**The site's Facebook group (Jen, Dec 4).** A Feast site that has an official Facebook group (run by the church or the site's organizers) shows **Facebook group** beside **Open COGWA Events** on its page. Jen or the site's coordinator adds the link on the admin page; nothing is read or copied from the group, since it sits behind a Facebook sign-in.
+
 Nothing is taken from the Events app without COGWA's OK, even though it opens without a sign-in. **Feast Planner stands on its own** whatever COGWA decides: the second tithe wallet, planning with meals and non-official activities, and connecting families are its core (decision 49). Shown in the prototype in review R02.
 
 **Other church groups' sites** (UCG, LCG and others keep the Feast too): the catalog has an `org` field from day one so they can be added later without changes. COGWA only to start (Jen, Dec 4).
