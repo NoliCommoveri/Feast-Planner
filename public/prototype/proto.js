@@ -202,6 +202,7 @@ const INFO = {
   famCode: ['Family code', 'Adults and kids with their own phone join with this code or link. People without an account are added by name.'],
   grpCode: ['Group code', 'Each family joins with this code or link. Anyone in the group with full access can invite.'],
   group: ['Groups', 'A group is the families who plan the Feast together. A family traveling alone needs no group.'],
+  leaveGroup: ['Leaving a group', 'Shared costs and stay payments stay with both sides until each is marked Paid back. Group plans stay with the group. Your family plans, wallets and stay go with you. The group\'s key changes, so you no longer see the group.'],
   groups: ['Groups', 'Your family can be in more than one group. Each group sees only its own plans, stay and costs. Organizers are set in each group.'],
   access: ['Access levels', "Full access: plans, family codes, people, kids' phones and Feast money. Limited access: plans and their own wallet. Organizer: the group's settings and codes."],
   contact: ['Contact details', 'Your phone and email are visible to your family and the families in your group, and are used only to send codes and links. The sign-in email is separate and never shown. The directory listing has its own switches.'],
@@ -577,7 +578,7 @@ SCREENS.group = (id) => {
   <div class="card flush">${g.fams.map((f) => row({ avatar: initials(famName(f)), name: `${esc(famName(f))}${f === myFam() ? ' (you)' : ''}`, sub: famMembers(f).map((m) => m.name).join(', '), attrs: f === myFam() ? 'data-go="family"' : `data-go="otherFam" data-id="${f}"`, chev: true })).join('')}</div>
   <div class="card flush">${row({ icon: 'bed', tint: 't-blue', name: 'Our stay', sub: g.housing === 'together' ? nextPaymentText() : esc(OWN_STAYS[myFam()].name), attrs: 'data-go="stay"', chev: true })}${row({ icon: 'split', tint: 't-gold', name: 'Shared costs', sub: g.id === 'cm' ? costSummary() : 'None yet', attrs: 'data-go="costs"', chev: true })}</div>
   ${isFull() ? `<button class="btn main" data-act="inviteGroup">${ic('userPlus')} Invite to the group</button>` : ''}
-  ${org ? '' : `<button class="btn quiet" data-act="confirm" data-msg="Leave ${esc(g.name)}?" data-ok="Left the group">${ic('door')} Leave group</button>`}
+  ${org ? '' : `<button class="btn quiet" data-act="confirm" data-msg="Leave ${esc(g.name)}?" data-sub="${g.id === 'cm' ? esc(costSummary()) : ''}" data-ok="Left the group">${ic('door')} Leave group</button>`}
 </main>`;
 };
 
@@ -827,7 +828,7 @@ SHEETS.addCost = () => sheetHead('Add shared cost') + `<label class="field"><spa
   <button class="btn main" data-act="saveCost">Save</button>`;
 SHEETS.addMember = () => sheetHead('Add someone without an account') + `<label class="field"><span>Name</span><input class="input"></label><div class="field"><span>Kid or adult</span><div class="seg"><button class="on">Kid</button><button>Adult</button></div></div><label class="field"><span>Birth date (optional)</span><input class="input" type="date"></label><button class="btn main" data-act="saveMember">Add</button>`;
 SHEETS.kidPhone = (o) => sheetHead(`Set up ${PEOPLE[o.id].name}'s phone`) + `<div class="card"><div>On ${esc(PEOPLE[o.id].name)}'s phone, open feast.immotus.app and tap <b>I'm a kid</b>. Type the code it shows.</div><input class="input" placeholder="XXXX-XXXX" style="text-transform:uppercase"></div><div class="card"><div>Both phones show:</div><div class="digits">605 271</div></div><button class="btn main" data-act="kidPhoneDone" data-id="${o.id}">Yes, set it up</button>`;
-SHEETS.confirm = (o) => sheetHead(o.msg) + `<div class="btns"><button class="btn danger" data-act="confirmed" data-ok="${esc(o.ok)}">Yes</button><button class="btn quiet" data-act="close">Cancel</button></div>`;
+SHEETS.confirm = (o) => sheetHead(o.msg) + `${o.sub ? `<div class="card" style="flex-direction:row;align-items:center;justify-content:space-between;gap:.5rem"><span>${esc(o.sub)}</span>${info('leaveGroup')}</div>` : ''}<div class="btns"><button class="btn danger" data-act="confirmed" data-ok="${esc(o.ok)}">Yes</button><button class="btn quiet" data-act="close">Cancel</button></div>`;
 SHEETS.split = (o) => { const p = placeById(o.id); return sheetHead(`${p.stars.toFixed(1)}★ from ${p.app + p.pub} people`) + `<div class="card flush">${row({ icon: 'users', name: `${p.app} Feast Planner families` })}${row({ icon: 'star', name: `${p.pub} others` })}</div><div>${info('rating')}</div>`; };
 SHEETS.friendMenu = (o) => sheetHead(o.f) + `<div class="card flush">${row({ icon: 'userPlus', name: 'Invite to a plan', attrs: 'data-act="close"', chev: true })}${row({ icon: 'trash', name: 'Remove friend', attrs: `data-act="removeFriend" data-f="${esc(o.f)}"` })}</div>`;
 SHEETS.suggest = () => sheetHead('Suggest a place') + `<label class="field"><span>Name</span><input class="input"></label><label class="field"><span>Town</span><input class="input" value="${SITE.short}"></label><div class="field"><span>Kind</span><div class="seg"><button class="on">Food</button><button>Hotel</button><button>Activity</button></div></div><button class="btn main" data-act="toastClose" data-msg="Sent for review">Send</button>`;
@@ -1021,7 +1022,7 @@ const ACT = {
   canEdit: (d) => { PEOPLE[d.id].canEdit = !PEOPLE[d.id].canEdit; },
   kidPhone: (d) => open('kidPhone', { id: d.id }), kidPhoneDone: (d) => { PEOPLE[d.id].phone = true; close(); toast(`${PEOPLE[d.id].name}'s phone is set up`); },
   addMember: () => open('addMember'), saveMember: () => { close(); toast('Added to the family'); },
-  confirm: (d) => open('confirm', { msg: d.msg, ok: d.ok }), confirmed: (d) => { close(); toast(d.ok); },
+  confirm: (d) => open('confirm', { msg: d.msg, ok: d.ok, sub: d.sub || '' }), confirmed: (d) => { close(); toast(d.ok); },
   acceptFriend: (d) => { const a = FRIEND_ASKS[myFam()]; a.splice(a.indexOf(d.f), 1); FRIENDS[myFam()].push(d.f); toast(`Friends with ${d.f}`); },
   notNow: (d) => { const a = FRIEND_ASKS[myFam()]; a.splice(a.indexOf(d.f), 1); toast('Request set aside'); },
   addFriend: () => open('addFriend'), sendFriend: () => { close(); toast('Request sent'); },
