@@ -23,14 +23,22 @@ How to read it: parts 1 to 3 say what people can do; parts 4 to 7 say how it's b
 - A printable **recovery sheet**, as in Lifehack, for when every phone is lost.
 
 **Families.**
-- **Start a family** ("The Carsons") or **Join a family** with a code an organizer reads out or texts (or a link that opens the app with the code filled in).
+- **Start a family** ("The Carsons") or **Join a family** with a code a parent reads out or texts (or a link that opens the app with the code filled in).
 - A family holds its members: people with their own accounts, and people without one (kids, a grandparent who won't use a phone), each just a name and kid or adult, as Lifehack's Families do.
 - Everyone in the family sees and changes the family's plans. Each person's own things (wallet, journal, private plans) stay theirs.
-- Leave a family, or (an organizer) remove someone; the family's key changes so they can't read what comes after.
-- **Organizers and adult members (Jen, Dec 4).** A family has one or more **organizers** (usually the parents) and its other adults are **adult members** (a grown son or daughter, a grandparent, a friend traveling with them). Whoever starts the family is its first organizer; an organizer can make any adult member an organizer too, or turn it off, but the last organizer can't be turned off. Wherever this plan says "a parent", it means an organizer.
-  - **Organizers:** everything an adult member can do, plus make and turn off family codes, add and remove people, make someone an organizer, set up and remove a kid's phone, set each kid's **Can change the family's plans**, answer kids' asks and invitations, see and add to each kid's Feast money, list the family in the directory, and see the family's shared costs.
-  - **Adult members:** plan with the family (add and change family plans, mark who's going, invite friends, post an open activity), their own wallet, journal and Just-me plans, and their own shared costs. They **don't** see the kids' Feast money: a grown brother or sister never sees a minor sibling's wallet.
-  - Any family member's phone can still let a family member back in (Let them in), whatever their role (CLAUDE.md 1b).
+- Leave a family, or (a parent) remove someone; the family's key changes so they can't read what comes after.
+- **Full access and limited access (Jen, Dec 4).** A family is the parents and their kids who aren't grown. Its adults have **Full access** (usually the parents) or **Limited access** (another adult living with them, like a grandparent who moved in). Whoever starts the family has full access and can give it to another adult or take it back, but the last one can't be taken back. A grown son or daughter is normally **their own family** (even a family of one), with their own wallet, and joins their parents' group (below). Wherever this plan says "a parent", it means an adult with full access.
+  - **Full access:** everything limited access can do, plus make and turn off family codes, add and remove people, give or take back full access, set up and remove a kid's phone, set each kid's **Can change the family's plans**, answer kids' asks and invitations, see and add to each kid's Feast money, and list the family in the directory.
+  - **Limited access:** plan with the family and the group, mark who's going, invite friends, post an open activity, their own wallet, journal and Just-me plans, and their own shared costs. They **don't** see the kids' Feast money.
+  - Any family member's phone can still let a family member back in (Let them in), whatever their access (CLAUDE.md 1b).
+
+**Groups: families traveling together (Jen, Dec 4).** A **group** is the families who plan the Feast together: Jen's mom (a family of one), Jen's family and her sister's family, each a family inside one group. A family traveling alone is a group of one family, and nothing extra shows.
+- **Start a group** or **Join a group** with a group code or link. **Anyone in the group with full access in their family can invite**: Jen invites her mom; her sister invites her grown son, who starts his own family and joins the group without going through Jen.
+- **Organizers** are the group's leads: whoever starts the group is its first organizer and can make others organizers (the last one can't be turned off). Organizers set the group's settings, make and turn off group codes, and remove a family from the group (the group's key changes).
+- **Our group** is a fourth choice on every plan: **Just me**, **My family**, **Our group** or **Invited**. Everyone in the group sees the group's plans on one shared calendar. A grandmother sees her grandkids on the group calendar, never their Feast money or their family's own plans.
+- **Housing is a group setting, not assumed** (Jen, Dec 4). The organizer picks **We stay together** or **Each family books its own**. Together: the group has one stay (or a few) that everyone sees, with each payment and its due date (deposit, balance), who paid it, and what each family owes back. Each its own: every family keeps its own stay, seen by its own family only, and the group sees just where each family is staying if that family shares it.
+- **Shared costs and paybacks are between families in the group**: "The Carsons paid the water park, $240, split by people (kids at half): the Millers owe $96, Grandma owes $40." Each family taps **Paid back** on theirs. The same rules as Lifehack's shared costs and paybacks, with a family in place of a person.
+- Friends and invitations still reach other groups' families, as below.
 
 **The Feast, preloaded.**
 - Pick your **Feast site** for the year from the list. The site's dates, hall, service times and (once posted) the **speaker schedule** are already there.
@@ -52,20 +60,20 @@ How to read it: parts 1 to 3 say what people can do; parts 4 to 7 say how it's b
 **Church activities: who's going (Jen, Dec 4).** The church runs activities at each Feast site (Family Day, the teen dance, the young adults' outing, the seniors' lunch, the kids' choir). They're in the catalog with the services, posted from the site's schedule on the admin page like everything else (part 7).
 - On each one, a family marks **Going** or **Not going** for each person: a tick list of the family's members with **Everyone** at the top, one save. Changeable up to the start. It goes on the family's calendar by itself.
 - **Every family sees the count**, never the names: "42 going: 30 adults, 12 kids (3 under 3, 4 ages 3 to 5, 3 ages 6 to 12, 2 teens 13 to 17)". A kid's age band comes from their birth date on the activity's day; a kid with no birth date counts as "kid, age not given".
-- Jen and that site's helpers see the same counts (an activity's organizer at the church needs a number for chairs and food), and nobody sees names.
+- Jen and that site's helpers see the same counts (whoever runs the activity at the church needs a number for chairs and food), and nobody sees names.
 - A kid with **Can change the family's plans** off taps **I want to go**, and it goes to a parent as an **Ask to add**, as any plan does.
 
 **Open activities: a family invites everyone (Jen, Dec 4).** Any adult in a family can post an activity open to every Feast Planner family at their site: "Beach volleyball, Tuesday 3 PM, south pier, bring a towel".
 - What, day, time, where (a catalog place or their own words), who it's for (everyone, kids, teens, adults, a set of ages), about how much each (adult and kid), an optional limit ("room for 30"), and a short note.
-- It shows on that site's **Open activities** list (on Home and Explore) with the **organizer** ("The Carsons") and the same count as church activities.
+- It shows on that site's **Open activities** list (on Home and Explore) with its **host** ("The Carsons") and the same count as church activities.
 - **Join** is one tap: it picks everyone in the family, with a tick list to change who. It goes on the family's calendar by itself. **Can't go anymore** takes it off.
-- The organizer sees which families joined and how many of each ("The Lees: 2 adults, 3 kids"), since joining shows your family's name to the organizer; the **ⓘ** on **Join** says so. Other families see only the count.
-- The organizer can change or cancel it; families who joined see "Cancelled by The Carsons" on their calendar.
+- The host sees which families joined and how many of each ("The Lees: 2 adults, 3 kids"), since joining shows your family's name to the host; the **ⓘ** on **Join** says so. Other families see only the count.
+- The host can change or cancel it; families who joined see "Cancelled by The Carsons" on their calendar.
 - Kids don't post open activities. A kid with editing off asks to join, as with any plan.
 - Only signed-in families at that Feast site see them, never the public rating page. Anyone can tap **Report**; Jen or the site helper can hide one.
 
 **The directory (completely optional; Jen, Dec 4).** A list of families who chose to be in it, so you can find the people you met at the hall.
-- Off for everyone until an organizer turns on **List our family in the directory**; each adult turns their own name, phone and email on or off. Each thing has its own switch: the family's name, which adults' names, their home congregation or town, this year's Feast site, a phone number, an email, a link (a family business, a page), and a picture. Turning on the phone number doesn't share the email.
+- Off for everyone until a parent turns on **List our family in the directory**; each adult turns their own name, phone and email on or off. Each thing has its own switch: the family's name, which adults' names, their home congregation or town, this year's Feast site, a phone number, an email, a link (a family business, a page), and a picture. Turning on the phone number doesn't share the email.
 - **Kids are never listed by default.** An adult can add a kid's first name under the family, nothing more: no picture, phone or contact for a kid.
 - **Adults read it, and only adults.** The kids' version has no directory.
 - Search by name, congregation, town or Feast site. From an entry: **Add friend**.
@@ -102,7 +110,7 @@ How to read it: parts 1 to 3 say what people can do; parts 4 to 7 say how it's b
 - **Getting in:** a parent taps **Set up Emma's phone** on the kid's name in the family. The kid's phone shows a code; the parent types it (or scans it), both see the same 6 digits, and the parent taps **Yes**. No email, no password, nothing the kid types but a 4-digit PIN (or the phone's fingerprint).
 - **What the kid sees:** big buttons, three screens: **Today** (what the family's doing, the service and speaker, where they're eating), **My Feast money**, and **The whole Feast** (the family calendar, day by day).
 - **My Feast money:** their own little wallet. Money in from **a parent** ("Dad gave you $40 of Feast money"), **a gift** (Grandma) or **their own** (saved up). They log what they spend (big number pad, a few picture categories: Food, Fun, Gifts, Souvenirs, Other) and see what's left as a jar emptying. Going over says "That's more than you have. Ask a parent." and saves anyway, never blocked.
-- **Organizers see the kid's wallet**, always; **brothers and sisters don't**, not even grown ones, and neither do other adult members (Jen, Dec 4). Each kid's wallet has its own key, locked for that kid and each organizer; making someone an organizer gives them a copy, and turning it off changes the key. A parent can add money in, fix an entry or undo one. Money a parent gives a kid comes out of that parent's own wallet as a Feast expense ("Gave Emma Feast money"), so it's typed once.
+- **Parents (full access) see the kid's wallet**, always; **brothers and sisters don't**, not even grown ones, and neither do limited-access adults or anyone else in the group (Jen, Dec 4). Each kid's wallet has its own key, locked for that kid and each full-access adult; giving full access gives a copy, and taking it back changes the key. A parent can add money in, fix an entry or undo one. Money a parent gives a kid comes out of that parent's own wallet as a Feast expense ("Gave Emma Feast money"), so it's typed once.
 - **Calendar edit access, locked or unlocked per kid**, by a parent on the kid's name: **Can change the family's plans**, on or off.
   - **Off (the start):** the kid sees everything the family plans and can tap **Ask to add** ("Can we go to Dino Mini Golf on Tuesday?"). Parents get it with **Add it** or **Not this time**, and the kid sees the answer.
   - **On:** the kid adds and changes family plans like anyone in the family. Each change shows who made it.
@@ -120,14 +128,15 @@ How to read it: parts 1 to 3 say what people can do; parts 4 to 7 say how it's b
 |---|---|---|
 | Feast sites, dates, halls, service times, speaker schedules, hotel lists, places, activities, reviews | Anyone (it's public info) | No: it's the shared catalog |
 | Your wallet, expenses, receipts, journal, Just-me plans | You (all your phones) | Yes, your own key |
-| A kid's wallet | That kid and the family's organizers (not brothers and sisters, not other adult members) | Yes, the kid's own wallet key |
-| A kid's own plans and asks | The kid and the family's organizers (asks); the whole family (their plans) | Yes, the family key |
-| Family plans, members, stays, saved places, shared costs within the family | Your family's members | Yes, the family key |
+| A kid's wallet | That kid and the family's full-access adults (not brothers and sisters, not limited-access adults, not the rest of the group) | Yes, the kid's own wallet key |
+| A kid's own plans and asks | The kid and the family's full-access adults (asks); the whole family (their plans) | Yes, the family key |
+| Family plans, members, stays, saved places | Your family's members | Yes, the family key |
+| Group plans, the group's shared stay and its payments, shared costs and paybacks between the group's families | Everyone in the group | Yes, the group key |
 | An invited plan | Everyone invited | Yes, that plan's own key |
 | Your email | The server, to send sign-in links | Kept for sign-in only; never shown to anyone |
 | Your display name and family name | Families and friends you've joined | Yes (inside the family or friend record) |
-| Who in your family is going to a church activity or open activity | Your family; the organizer of an open activity sees your family's name and counts | Yes for who; the counts (adults, kids by age band) are plain so every family can see them |
-| Open activities: what, when, where, organizer | Signed-in families at that site | No: posted to the site, like the catalog |
+| Who in your family is going to a church activity or open activity | Your family; the host of an open activity sees your family's name and counts | Yes for who; the counts (adults, kids by age band) are plain so every family can see them |
+| Open activities: what, when, where, host | Signed-in families at that site | No: posted to the site, like the catalog |
 | Your directory entry | Signed-in adults, only the parts you turned on | No: it's there to be found. Off until you turn it on |
 | Board posts and replies | Signed-in adults at that site | No: the screen says so |
 
@@ -175,7 +184,7 @@ Copied once, then kept in step: a change to one of these in either repo goes int
 Lifehack has one household and one key. Feast Planner has many people, many families and plans shared across families, so it needs a key for each:
 
 - **Each person** has their own key pair, made on their first phone, never sent anywhere readable. Their phones unlock it with the fingerprint (passkey) or a 6-digit PIN; the recovery sheet holds it too. **The PIN-locked copy stays on that phone only, never on the server** (Jen, Dec 4): a 6-digit PIN has only a million choices, so a copy on the server could be guessed there. The copy the server keeps is locked only by a passkey, another phone or the recovery sheet.
-- **Each kid's wallet** has its own key, locked for the kid and the family's organizers only, so brothers and sisters (grown ones too) and other adult members can't open it.
+- **Each kid's wallet** has its own key, locked for the kid and the family's full-access adults only, so brothers and sisters (grown ones too), limited-access adults and the rest of the group can't open it.
 - **Each family** has a family key. When someone joins, a family member's phone locks the family key for the new person's public key. The server only ever passes it along, locked.
 - **Each invited plan** has its own key, locked for each person invited.
 - Leaving or being removed makes a new key for what comes next (Lifehack's "Removing a phone locks it out", per family).
@@ -189,7 +198,7 @@ Lifehack has one household and one key. Feast Planner has many people, many fami
 
 **Sending the email.** Cloudflare can't send email to just anyone for free by itself. Plan: **Resend's free tier** (3,000 emails a month, 100 a day) with its key as a secret Jen adds in the Cloudflare dashboard. If that's ever used up, sign-in falls back to **Join with a code** from a phone already signed in, and `/ops` says so in red. (Jen, Dec 4: email link or code, with Resend.)
 
-**Kids on the server (Jen, Dec 4).** A kid with their own phone gets a kid account: no email, tied to their family, and only an organizer of that family can set up or remove its phones. Each kid's own plans and asks are kept under the kid's account (still locked with the family key, so the family's adults can read them), apart from the family's plans. So the server can check every save without reading anything: a kid with **Can change the family's plans** off can save only under their own account and their wallet; a save into the family's plans is refused. Whether the switch is on or off is kept plain on the server next to the kid's account, set only by an organizer. The server stamps each save with who made it, which also gives "each change shows who made it".
+**Kids on the server (Jen, Dec 4).** A kid with their own phone gets a kid account: no email, tied to their family, and only a full-access adult of that family can set up or remove its phones. Each kid's own plans and asks are kept under the kid's account (still locked with the family key, so the family's adults can read them), apart from the family's plans. So the server can check every save without reading anything: a kid with **Can change the family's plans** off can save only under their own account and their wallet; a save into the family's plans is refused. Whether the switch is on or off is kept plain on the server next to the kid's account, set only by a full-access adult. The server stamps each save with who made it, which also gives "each change shows who made it".
 
 **Join codes.** 8 characters, no look-alike letters (no 0/O, 1/I), case doesn't matter. A family code works for 7 days and for as many people as the adult who made it allows (default 10); **New code** turns the old one off. A sign-in code works once, for 15 minutes. Five wrong tries locks that code for an hour. Rate limits per address, as Lifehack has.
 
@@ -199,7 +208,7 @@ Lifehack has one household and one key. Feast Planner has many people, many fami
 
 Same names and fields as Lifehack wherever the thing is the same, so moving data between the apps is a copy, not a translation.
 
-**Server tables (plain):** `accounts` (id, email (none for kids), kind: person or kid, canEdit (kids only, set by an organizer), created, last seen), `devices` (per account, public key), `families` (id, created), `family_members` (family, account, role: organizer, adult or kid, locked family key), `shares` (plan id, account, locked plan key), `friends` (two families, agreed both ways; see the social tables below), `codes` (sign-in, family join, add a phone; hashed, with expiry and tries), `records` (owner: account, kid account, family or share; id; kind; version; by: the account that saved it; encrypted blob), `files` (R2 keys, sizes), and the catalog tables below.
+**Server tables (plain):** `accounts` (id, email (none for kids), kind: person or kid, canEdit (kids only, set by a full-access adult), created, last seen), `devices` (per account, public key), `families` (id, group, created), `groups` (id, housing: together or own, created), `group_members` (group, family, organizers' accounts, locked group key), `family_members` (family, account, role: full, limited or kid, locked family key), `shares` (plan id, account, locked plan key), `friends` (two families, agreed both ways; see the social tables below), `codes` (sign-in, family join, add a phone; hashed, with expiry and tries), `records` (owner: account, kid account, family, group or share; id; kind; version; by: the account that saved it; encrypted blob), `files` (R2 keys, sizes), and the catalog tables below.
 
 **Inside the encrypted records**, the kinds and their fields, matching Lifehack:
 
@@ -355,7 +364,7 @@ If it grows past this during the Feast, Cloudflare's paid Workers plan is $5 a m
 |---|---|---|
 | **0. Foundations** | Open the app's address and see the prototype | Repo, Worker, D1, R2, migrations that apply themselves, `/ops`, copied Lifehack rules and tests, CLAUDE.md, README click paths |
 | **1. Sign up** | Sign up with an email link or code, set a fingerprint and PIN, print a recovery sheet, add a second phone | Accounts, devices, codes, Resend, rate limits, personal key |
-| **2. Families** | Start a family, join with a code or link, add kids and others without accounts, organizers and adult members, leave or remove (an organizer) | Family keys, key change on leaving, family-recovery (Let them in), adult and kid roles on the server |
+| **2. Families** | Start a family, join with a code or link, add kids and others without accounts, full and limited access, leave or remove; start or join a group, organizers, the housing setting | Family keys, group keys, key change on leaving, family-recovery (Let them in), adult and kid roles on the server |
 | **3. Catalog: sites and services** | Pick a Feast site; see its days, hall, service times and speakers | Catalog tables, admin page with Haiku reading, site helper role |
 | **4. The family planner** | Plan each day with the family: meals, services, activities; print a day or the trip | Planner records, visibility, family sync |
 | **5. Catalog: stays, places, activities** | Browse hotels, places to eat and things to do near the hall; save them; suggest and rate | OSM weekly pull, clean-food notes, catalogId updates |
@@ -409,14 +418,17 @@ Sessions 9 and 10 change Lifehack, so they follow Lifehack's CLAUDE.md (prototyp
 20. **Kids on the server:** a kid with a phone gets a kid account (no email), with their own plans kept apart from the family's, so the server checks the calendar lock on every save (part 5).
 21. **Public ratings:** one per place per phone; the scrambled address only spots floods, since families at the hall share Wi-Fi (part 7).
 22. **PIN:** the PIN-locked key stays on that phone, never on the server (part 5).
-23. **Organizers:** a family can have several organizers; other adults are adult members with less (no kids' Feast money, no family codes or removing people). Replaces "every adult the same" (Jen, Dec 4; part 1).
+23. **Full and limited access:** a family's adults have full access (the parents, several allowed) or limited access (no kids' Feast money, no family codes or removing people). Replaces "every adult the same" (Jen, Dec 4; part 1).
 24. **Ready for the Feast:** sessions 0 to 6, 5b and 11 by August 2027; the rest after if needed (part 10).
 25. **Smaller fixes:** a weekly GitHub Action warns when the copied Lifehack rules drift; a free map provider for Explore with its count on `/ops`; Explore shows an icon square when a place has no photo; the server's friend list is named in part 2; check in session 3 whether COGWA's housing and speaker lists are public.
 26. **Let them in:** the phone asks "Is Sam with you?"; if not, call or text Sam first and compare the 6 digits (part 5).
 27. **Church activities:** each family marks Going or Not going for each person; every family sees the count with kids by age band, never names (part 1, session 4b).
-28. **Open activities:** a family can post an activity for everyone at their site; others join with one tap and see the organizer and the count (part 1, session 4b).
+28. **Open activities:** a family can post an activity for everyone at their site; others join with one tap and see the host and the count (part 1, session 4b).
 29. **Directory:** completely optional, every detail its own switch, adults only, kids never with contact details (part 1, session 7). Ideas from the MCCE co-op app's directory.
 30. **Friends and the board:** friends are family to family, added by code, QR, directory or link, with Accept or Not now; a board per Feast site for adults, by topic, with Report and Hide and no private messages (part 1, sessions 7 and 12). Ideas from the MCCE co-op app's RSVP counts, suggested events and channels.
 31. **How the app reads and works** (CLAUDE.md section 4): an average 11-year-old can use it; little to no automatic behavior that depends on marking something the right way; settings on one Settings page of tiles, with links to them from where people work; no explanatory copy on the page, help behind a small ⓘ; plain business-style wording that never talks down.
 32. **Open activities and board posts:** show right away, with **Report** on each and **Hide** for Jen or the site helper. The OK rule stays for the catalog and the public rating page's notes (CLAUDE.md 1c).
-33. **Prototype views:** a switch for **Before the Feast** / **During the Feast**, and one for **As organizer** / **As adult member** / **As kid member** (Jen, Dec 4).
+33. **Prototype views:** a switch for **Before the Feast** / **During the Feast**, and one for whose phone it is: the group's organizer (a parent), a family's limited-access adult, a grown son in his own family, and a kid (Jen, Dec 4).
+34. **Families and groups:** a family is the parents and their kids who aren't grown; a grown son or daughter is their own family. A **group** is the families traveling together, with one shared calendar (**Our group**), paybacks between families, and invitations from anyone in it (part 1).
+35. **Words:** **Organizer** is the group's role. A family's adults have **Full access** or **Limited access** (Jen, Dec 4).
+36. **Housing is a group setting:** the organizer picks **We stay together** (one shared stay with payment due dates everyone sees) or **Each family books its own** (Jen, Dec 4).

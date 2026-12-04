@@ -21,9 +21,9 @@ Jen has no terminal, CLI or Node install. Nothing in building, deploying or runn
 
 ## 1b. Never gate anything on one person's phone.
 
-Nothing may work only on one phone or one kind of person's phone unless Jen explicitly says so: no feature, check, screen or button. An organizer can do anything for a kid from any of their phones; any family member's phone can let a family member back in. If you think something should be limited to one phone or one role, propose it to Jen with the reason and wait for her OK; don't build it first.
+Nothing may work only on one phone or one kind of person's phone unless Jen explicitly says so: no feature, check, screen or button. A parent (an adult with full access in the family) can do anything for a kid from any of their phones; any family member's phone can let a family member back in. If you think something should be limited to one phone or one role, propose it to Jen with the reason and wait for her OK; don't build it first.
 
-The exceptions Jen already made (`docs/PLAN.md`): a kid's calendar lock and their invitations to other families need a parent's OK, and a kid's wallet is seen only by that kid and the family's organizers (not adult members, not grown brothers and sisters). A family can have several organizers; "a parent" in the plan means an organizer. **Those checks run on the server on every save**, never only on the kid's phone.
+The exceptions Jen already made (`docs/PLAN.md`): a kid's calendar lock and their invitations to other families need a parent's OK, and a kid's wallet is seen only by that kid and the family's full-access adults (not limited-access adults, not grown brothers and sisters, not the rest of the group). "Organizer" is a group's role; in a family, adults have full or limited access, and "a parent" means full access. **Those checks run on the server on every save**, never only on the kid's phone.
 
 ## 1c. Privacy and the catalog.
 
