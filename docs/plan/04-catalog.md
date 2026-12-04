@@ -1,7 +1,7 @@
 # The Feast catalog
 
 **The Feast, preloaded.**
-- Pick your **Feast site** for the year from the list. The site's dates, hall, service times and (once posted) the **speaker schedule** are already there.
+- Pick your **Feast site** for the year from the list: one per family, picked by a full-access adult (Jen, Dec 4). The site's dates, hall, service times and (once posted) the **speaker schedule** are already there.
 - **Where to stay**: the site's hotel list (with any group rate and the booking link), plus other lodging nearby. Tap one to make it your stay; add your check-in, check-out and confirmation.
 - **Places to eat** and **Things to do** near the hall, with what others thought, kid and adult prices where known, and clean-food notes ("has turkey bacon", "shellfish on most of the menu"). Save the ones you like to your list; add your own.
 
