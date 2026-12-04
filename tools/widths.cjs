@@ -80,6 +80,7 @@ const REVIEWS = {
     ['jen: home before the Feast', async (p) => { await app(p, 'jen', 'before'); }],
     ...[['famStart', ['famStart']], ['group', ['famStart', 'famPeople', 'famCode', 'group']], ['grpJoin', ['famStart', 'famPeople', 'famCode', 'group', 'grpJoin']]].map(([n, rest]) => [`sign up from a group invite: ${n}`, async (p) => { await close(p); await p.reload(); await p.selectOption('[data-demo="page"]', 'signupInvite'); for (const x of [...SU, ...rest]) await p.click(`[data-n="${x}"]`); }]),
     ...[['famStart', ['famStart']], ['grpStart', ['famStart', 'famPeople', 'famCode', 'group', 'grpStart']]].map(([n, rest]) => [`sign up: ${n} with site`, async (p) => { await close(p); await signupTo(p, [...SU, ...rest]); }]),
+    ['jen: change site', async (p) => { await close(p); await app(p, 'jen'); await settings(p, 'site'); await p.click('[data-act="changeSite"]'); }],
     ['jen: settings', async (p) => { await close(p); await app(p, 'jen'); await settings(p); }],
     ['jen: admin tile opens admin', async (p) => { await p.click('[data-k="admin"]'); }],
     ...[['sites', 'Sites'], ['queue', 'Catalog'], ['held', 'Held'], ['reports', 'Reports'], ['qr', 'QR cards']].map(([t, n]) => [`admin (Jen): ${n}`, async (p) => { await close(p); await p.selectOption('[data-demo="page"]', 'admin'); await p.click(`[data-act="adminTab"][data-t="${t}"]`); }]),

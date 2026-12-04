@@ -420,7 +420,7 @@ SCREENS.service = (id) => {
 
 SCREENS.site = () => bar('Feast site', '', { back: true }) + `<main class="screen">
   <div class="card"><b style="font-size:var(--text-lg)">${esc(SITE.name)}</b><div>${esc(SITE.hall)}</div><div class="sub" style="color:var(--muted)">${esc(SITE.addr)}</div><div class="sub" style="color:var(--muted)">${rangeText(FEAST.start, FEAST.end)}</div><div class="note">${ic('link')} Source: feast.cogwa.org</div>
-  ${isFull() ? `<button class="btn quiet" data-act="toast" data-msg="Opens the list of Feast sites">${ic('edit')} Change site</button>` : ''}</div>
+  ${isFull() ? `<button class="btn quiet" data-act="changeSite">${ic('edit')} Change site</button>` : ''}</div>
   <div class="card flush">${row({ icon: 'service', tint: 't-blue', name: 'Services', sub: `${SERVICES.length} services · ${S.when === 'before' ? 'Speakers not posted' : 'Speakers posted'}`, attrs: 'data-go="services"', chev: true })}</div>
   <div class="btns">${dirBtn(hallAddr())}</div>
   <div class="btns">${cogwaBtn()}${SITE.facebook ? `<button class="btn" data-act="toast" data-msg="Opens the Facebook group">${ic('users')} Facebook group</button>` : ''}</div>
@@ -779,6 +779,8 @@ SHEETS.change = (o) => sheetHead('Change of plans') + `<div class="field"><span>
   <label class="field"><span>Note</span><input class="input" maxlength="100" placeholder="Optional" data-sheet="note"></label>
   <div class="note">To: ${o.open ? `${o.count} families who joined` : `everyone in ${esc(o.fam ? famName(myFam()) : G(PLANS.find((y) => y.id === o.id)?.group).name)}`}</div>
   <button class="btn main" data-act="sendChange">Send</button>`;
+// Each family picks its Feast site; a full-access adult changes it for everyone in the family (decision 72).
+SHEETS.changeSite = () => sheetHead('Feast site') + `<div class="card flush">${COORD_SITES.map((x) => row({ icon: 'hall', tint: 't-blue', name: esc(x.site), sub: x.site === SITE.name ? `${esc(famName(myFam()))} · current` : '', end: x.site === SITE.name ? ic('check') : '', attrs: x.site === SITE.name ? '' : `data-act="confirm" data-msg="${esc(`Change ${famName(myFam())}'s Feast site to ${x.site}?`)}" data-ok="${esc(`Feast site: ${x.site}`)}"` })).join('')}</div>`;
 SHEETS.alerts = () => sheetHead('Alerts') + `<div class="card flush">${sw(true, "I'm running late and Change of plans", 'On the lock screen', 'data-act="toast" data-msg="Alerts turned off on this phone"')}</div>`;
 SHEETS.svcWhy = (o) => sheetHead(`Why ${PEOPLE[o.m].name} missed it`) + `<div class="chips" style="flex-wrap:wrap">${P_SVC_WHY.map(([k, l]) => `<button class="chip" data-act="svcWhy" data-v="${k}">${l}</button>`).join('')}</div>`;
 SHEETS.nameCoord = (o) => sheetHead('Name a site coordinator') + `<div class="field"><span>Feast site</span><div class="chips" style="flex-wrap:wrap">${COORD_SITES.map((x) => `<button class="chip ${o.site === x.site ? 'on' : ''}" data-act="sheetSet" data-k="site" data-v="${esc(x.site)}">${esc(x.site)}</button>`).join('')}</div></div>
@@ -1116,6 +1118,7 @@ const ACT = {
   rateBack: () => { S.rate.step = 'list'; }, rateAnother: () => { S.rate.step = 'list'; }, rateSuggest: () => { S.rate.step = 'suggest'; }, rateSuggestSent: () => { S.rate.step = 'list'; toast('Sent for review'); },
   adminTab: (d) => { S.admin = d.t; },
   svcDay: (d) => { S.svcDay = d.d; },
+  changeSite: () => open('changeSite'),
   actKind: (d) => { S.actKind = d.k; },
   fold: (d) => { if (S.folds.has(d.k)) S.folds.delete(d.k); else S.folds.add(d.k); },
   undo: () => { const u = S.toast?.undo; S.toast = null; if (u) u(); },
