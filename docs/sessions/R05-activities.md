@@ -6,6 +6,8 @@
 
 **Views to show:** a family member, the host family of an open activity, a family that joined, Jen or a site coordinator.
 
+**Must include:** a **Directions** button on each open activity and plan with a place (decision 64), and the open-activity "For" choice matched to the rating sheet's **Suitable ages** (All ages, Under, Over, Adults; decision 63).
+
 **Read for this review** (nothing else unless one of these points to it):
 - `docs/plan/06-activities.md`
 - `docs/plan/decisions.md`, searching for the words above, not reading it all

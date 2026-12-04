@@ -6,7 +6,7 @@
 
 **Views to show:** a family member, a site coordinator (their admin page, their sites only), Jen (the full admin page).
 
-**Start with (left from Dec 4):** build the decided links (decisions 48, 50): **Open COGWA Events** and **Facebook group** on the Feast site page, **Open COGWA Events** on services and church activities, **From COGWA** links (registration, hotel, payment, parking), and **Site links** on the admin page's Catalog tab. Then ask Jen: should Settings show an **Admin** tile for her and site coordinators (today the admin page is reached only from the prototype's top menu)? Then: who picks the Feast site, per family (recommended), per person or per group?
+**Start with (left from Dec 4):** build the decided links (decisions 48, 50): **Open COGWA Events** and **Facebook group** on the Feast site page, **Open COGWA Events** on services and church activities, **From COGWA** links (registration, hotel, payment, parking), and **Site links** on the admin page's Catalog tab. Also add a **Directions** button (decision 64) to each place, the Feast site's hall, services and church activities. Then ask Jen: should Settings show an **Admin** tile for her and site coordinators (today the admin page is reached only from the prototype's top menu)? Then: who picks the Feast site, per family (recommended), per person or per group?
 
 **Read for this review** (nothing else unless one of these points to it):
 - `docs/plan/04-catalog.md`
