@@ -24,6 +24,24 @@ Public, plain, read by everyone, cached on phones for offline. One set per Feast
 **Not copied:** anything behind a members-only sign-in (COGWA's member pages), Google or Yelp reviews (their terms forbid it, and Google's place data costs money). Every catalog entry links back to where it came from.
 
 
+**COGWA and its Events app (Jen, Dec 4; waiting on COGWA).** COGWA's official **COGWA Events** app (Google Play and the App Store) carries each event's full schedule, announcements and info (registration, hotel reservations, payment, locations, fees, parking). Feast Planner works beside it, never copies it, and keeps its own look and words so nothing reads as an official COGWA app. Jen is asking COGWA (`docs/cogwa-request.md`) for one of three things, best first:
+1. **A feed**: the same events the Events app shows (day, start and end, title, details, location), sent to the Worker by webhook or fetched with a key. Entries from it show **From COGWA** with the date updated and go live without an OK (COGWA is the source); moved or cancelled events update themselves. Jen confirms this rule when the feed exists.
+2. **A member check**: **Sign in with COGWA** that answers only yes or no, kept as a **Verified member** badge; no name, email or member number stored. Used only for the shared parts (the board, the directory, posting open activities), never to sign in, so Feast Planner works when COGWA's check is down.
+3. **Links only**, if neither: each site's feast.cogwa.org page and the Events app.
+
+Either way, every Feast site, church service and church activity has **Open COGWA Events**, and the site page links COGWA's own registration, payment and hotel-block pages. How the two divide the work:
+
+| COGWA Events | Feast Planner |
+|---|---|
+| Full Schedule | The same church activities on the site's days (feed or site coordinator), linked back |
+| Your Schedule (a star, for yourself) | Going / Not going per person, counts with kids by age, plans around it, the group sees it |
+| Announcements | Stay in COGWA Events; **Open COGWA Events** goes there |
+| Info: registration, hotel, payment, fees, parking | Links to COGWA's pages; locations and parking on the site page with the source |
+
+**The site's Facebook group (Jen, Dec 4).** A Feast site that has an official Facebook group (run by the church or the site's organizers) shows **Facebook group** beside **Open COGWA Events** on its page. Jen or the site's coordinator adds the link on the admin page; nothing is read or copied from the group, since it sits behind a Facebook sign-in.
+
+Nothing is taken from the Events app without COGWA's OK, even though it opens without a sign-in. **Feast Planner stands on its own** whatever COGWA decides: the second tithe wallet, planning with meals and non-official activities, and connecting families are its core (decision 49). Shown in the prototype in review R02.
+
 **Other church groups' sites** (UCG, LCG and others keep the Feast too): the catalog has an `org` field from day one so they can be added later without changes. COGWA only to start (Jen, Dec 4).
 
 **Site coordinators (Jen, Dec 4).** Jen can't keep every Feast site current herself, especially sites she isn't attending, so she names a **site coordinator** for a site: a trusted person with a Feast Planner account. Several per site are allowed, and one person can coordinate more than one site.
@@ -31,3 +49,5 @@ Public, plain, read by everyone, cached on phones for offline. One set per Feast
 - **Sites** lists every site with its coordinators and when it was last updated; a site with no coordinator shows **Name one**.
 - A coordinator sees the same admin page, limited to their sites: **Catalog** (paste the site page, speaker schedule or housing list, check and **Publish**; fix a service or speaker; church activities, hotels and places), **Held** (OK or hide typed notes), **Reports** (hide or keep reported open activities and board posts), **QR cards**, and the church activity counts.
 - They can't name other coordinators, see other sites, or reach `/ops`. Everything they publish shows who published it, and Jen can undo it.
+
+**Directions (Jen, Dec 4).** Every place, the Feast site's hall, each service, church activity, open activity and plan with a place has a **Directions** button with a directions icon. It opens the phone's own map app (Google Maps or the phone's map app on Android, Apple Maps on iPhone) with the address filled in, so the map app shows how far it is from where you are now and how to get there. Feast Planner never asks for or keeps anyone's location; the map app does that. The distance on each place stays "from the hall".

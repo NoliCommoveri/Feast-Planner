@@ -14,10 +14,16 @@
 - **Remove friend** from the family page, at any time, by any adult; the other family isn't told. Removing a friend takes them off future invitations, not plans they already joined.
 - A kid can tap **Add friend** on a friend's family; it goes to a parent first, as their invitations do.
 
+**Messages (Jen, Dec 4).** Feast Planner has its own messages, for adults:
+- **Three kinds of chat:** with a **friend family** (the adults of both families), **your group** (every adult in it), and **on a plan or open activity** (the adults of the families going). A plan's or activity's chat goes read-only once the activity is over, like a delivery app's chat closing with the order.
+- **Locked so only the people in the chat can read them**, with the family, group or plan key they already share; the server passes sealed messages and never reads them.
+- **Adults only.** Kids never see a chat and nobody can message a kid.
+- **No temporary phone numbers** and no texts or emails sent by Feast Planner; the phone's own apps still work through **Send to**.
+- To settle in review R03: Report and Hide in a chat (the reporter's phone would send the reported message to Jen or the site coordinator, since nobody else can read it), notifications, and how long chats are kept.
+
 **The site's board (Jen, Dec 4).** A message board for each Feast site, for adults, with a few topics: **Rides and carpools**, **Kids and teens**, **Lost and found**, **Food and places**, **Rooms and housing**, **General**. A new site starts with these; Jen or a site coordinator can add or archive one.
 - A post has a title and words; replies sit under it. No pictures at first (nothing to check for pictures, as in MCCE's channels). Links are fine for adults.
 - **Adults only.** No board for kids and no messages to or from kids: kids at the Feast have the hall and their parents (MCCE's lesson: a kids' board needs someone reading every message).
-- **No private messages.** To reach someone directly, use their directory phone or email, or a plan's note.
 - Your name and family name show on everything you post. **Report** on every post and reply; Jen or the site coordinator can hide one, and it stays hidden. You can change your post for 10 minutes, then it stands; you can always delete your own.
 - A short set of house rules, written by Jen on the admin page, behind the board's **ⓘ**. The first post asks for a one-tap **I agree** to them.
 - Phone numbers and addresses in a post are held for the poster to confirm ("This shows your phone number to everyone at the site. Post it?").

@@ -16,4 +16,4 @@
 
 **Jen's steps:** None expected.
 
-**Done when:** the prototype and the app match on every screen above (CLAUDE.md rule 3, when Jen asks), the tests pass, `README.md` lists what families can now do, and `docs/log/S04b.md` is written.
+**Done when:** the prototype and the app match on every screen above (CLAUDE.md rule 3, when Jen asks), no screen jumps or loses typed values on any tap (CLAUDE.md 4.6), the tests pass, `README.md` lists what families can now do, and `docs/log/S04b.md` is written.

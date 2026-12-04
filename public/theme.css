@@ -91,6 +91,15 @@ button.row:hover { background: var(--cream); }
 /* forms */
 .field { display: flex; flex-direction: column; gap: 0.3rem; }
 .field > span { font-weight: 700; font-size: var(--text-sm); display: flex; align-items: center; gap: 0.3rem; }
+/* Fields side by side (CLAUDE.md 4.5): a real column grid. Labels share one row and sit on its
+   bottom edge, so the boxes line up across columns however long or wrapped each label is. */
+.cols { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); grid-template-rows: auto auto; column-gap: 0.6rem; row-gap: 0.3rem; }
+.cols > .field { grid-row: span 2; display: grid; grid-template-rows: subgrid; gap: 0.3rem; }
+.cols > .field > span { align-self: end; }
+.field.sub > span { font-weight: 600; color: var(--muted); }
+.cols.rate { grid-template-columns: 1fr 1fr 1.3fr auto; margin-top: 0.5rem; }
+.cols.rate > .btn.x { grid-row: 2; align-self: stretch; min-width: var(--tap, 2.75rem); padding: 0 0.6rem; }
+@supports not (grid-template-rows: subgrid) { .cols > .field { display: flex; flex-direction: column; justify-content: flex-end; } }
 .input { min-height: var(--tap); border-radius: var(--radius-sm); border: 1.5px solid var(--line-strong); background: var(--surface); padding: 0.55rem 0.8rem; width: 100%; }
 textarea.input { min-height: 5rem; resize: vertical; }
 .search { display: flex; align-items: center; gap: 0.5rem; background: var(--surface); border: 1.5px solid var(--line-strong); border-radius: 999px; padding: 0 0.9rem; min-height: var(--tap); }

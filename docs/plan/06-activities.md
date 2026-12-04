@@ -7,7 +7,7 @@
 - A kid with **Can change the family's plans** off taps **I want to go**, and it goes to a parent as an **Ask to add**, as any plan does.
 
 **Open activities: a family invites everyone (Jen, Dec 4).** Any adult in a family can post an activity open to every Feast Planner family at their site: "Beach volleyball, Tuesday 3 PM, south pier, bring a towel".
-- What, day, time, where (a catalog place or their own words), who it's for (everyone, kids, teens, adults, a set of ages), about how much each (adult and kid), an optional limit ("room for 30"), and a short note.
+- What, day, time, where (a catalog place or their own words), who it's for (everyone, kids, teens, adults, a set of ages), **Estimated cost:** (**Per adult**, **Per kid** and **New rate** for kids by age range, as on the rating page; **For: Adults** drops the kid boxes), an optional limit ("room for 30"), and a short note.
 - It shows on that site's **Open activities** list (on Home and Explore) with its **host** ("The Carsons") and the same count as church activities.
 - **Join** is one tap: it picks everyone in the family, with a tick list to change who. It goes on the family's calendar by itself. **Can't go anymore** takes it off.
 - The host sees which families joined and how many of each ("The Lees: 2 adults, 3 kids"), since joining shows your family's name to the host; the **ⓘ** on **Join** says so. Other families see only the count.

@@ -1,0 +1,107 @@
+// Phone-width and alignment check for the prototype (CLAUDE.md rule 3 and 4.5).
+// Opens each screen a review touched, at the widths of common Android phones and iPhones,
+// and reports anything wider than the screen, text cut off, and side-by-side fields whose
+// boxes don't line up. Claude runs it: node tools/widths.cjs R01 [shots-folder]. Jen never does.
+// Add a review's screens to REVIEWS as it is done.
+const { chromium } = require('playwright');
+const path = require('path');
+const fs = require('fs');
+
+const WIDTHS = [
+  [320, 'small Android, iPhone SE 1st gen'],
+  [360, 'common Android (Galaxy S, A series)'],
+  [375, 'iPhone SE, iPhone mini'],
+  [390, 'iPhone 14/15'],
+  [412, 'Pixel, Galaxy Plus'],
+  [430, 'iPhone Pro Max / Plus'],
+];
+
+// Each step: [name, async (p, h) => {...}] where h has helpers. Steps run in order on one page.
+const app = async (p, me, when = 'during') => { await p.selectOption('[data-demo="page"]', 'app'); await p.selectOption('[data-demo="me"]', me); await p.click(`[data-demo-when="${when}"]`); await p.click('[data-tab="home"]'); };
+const settings = async (p, k) => { await p.click('[data-tab="home"]'); await p.click('[data-go="settings"]'); if (k) await p.click(`[data-k="${k}"]`); };
+const close = async (p) => { if (await p.$('.sheet')) await p.click('.sheet [data-act="close"]'); };
+const signupTo = async (p, path) => { await p.reload(); await p.selectOption('[data-demo="page"]', 'signup'); for (const n of path) await p.click(`[data-n="${n}"]`); };
+const SU = ['check', 'unlock', 'recovery', 'family'];
+
+const REVIEWS = {
+  R01: [
+    ...['jen', 'amy', 'pop', 'tyler'].map((me) => [`${me}: home`, async (p) => app(p, me)]),
+    ...['jen', 'amy', 'pop', 'tyler'].map((me) => [`${me}: settings`, async (p) => { await app(p, me); await settings(p); }]),
+    ...['jen', 'amy', 'pop'].map((me) => [`${me}: my family`, async (p) => { await app(p, me); await settings(p, 'family'); }]),
+    ...['jen', 'amy', 'pop', 'tyler'].map((me) => [`${me}: our group`, async (p) => { await app(p, me); await p.click('[data-tab="home"]'); await p.click('[data-go="group"], [data-go="groups"]'); if (await p.$('[data-go="group"][data-id="cm"]')) await p.click('[data-go="group"][data-id="cm"]'); }]),
+    ['jen: groups', async (p) => { await app(p, 'jen'); await p.click('[data-go="groups"]'); }],
+    ['jen: hart reunion', async (p) => { await app(p, 'jen'); await p.click('[data-go="groups"]'); await p.click('[data-go="group"][data-id="hart"]'); }],
+    ['jen: hart reunion costs', async (p) => { await p.click('[data-go="costs"]'); }],
+    ['jen: another family', async (p) => { await app(p, 'jen'); await p.click('[data-go="groups"]'); await p.click('[data-go="group"][data-id="cm"]'); await p.click('[data-go="otherFam"][data-id="millers"]'); }],
+    ['amy: another family', async (p) => { await app(p, 'amy'); await p.click('[data-go="group"]'); await p.click('[data-go="otherFam"][data-id="carsons"]'); }],
+    ['jen: group settings', async (p) => { await app(p, 'jen'); await p.click('[data-go="groups"]'); await p.click('[data-go="group"][data-id="cm"]'); await p.click('[data-act="groupSettings"]'); }],
+    ['jen: member sheet', async (p) => { await close(p); await app(p, 'jen'); await settings(p, 'family'); await p.click('[data-act="member"][data-id="mike"]'); }],
+    ['amy: make an adult', async (p) => { await close(p); await app(p, 'amy'); await settings(p, 'family'); await p.click('[data-act="member"][data-id="lily"]'); await p.click('[data-msg^="Make Lily"]'); }],
+    ['amy: leave group', async (p) => { await close(p); await app(p, 'amy'); await p.click('[data-go="group"]'); await p.click('[data-msg^="Leave"]'); }],
+    ['jen: calendar with group chips', async (p) => { await close(p); await app(p, 'jen'); await p.click('[data-tab="cal"]'); }],
+    ['jen: add plan', async (p) => { await p.click('[data-act="addPlan"]'); }],
+    ['amy: add plan', async (p) => { await close(p); await app(p, 'amy'); await p.click('[data-tab="cal"]'); await p.click('[data-act="addPlan"]'); }],
+    ['open activity sheet (estimated cost)', async (p) => { await close(p); await app(p, 'jen'); await p.click('[data-go="activities"] >> nth=1'); await p.click('[data-act="newOpen"]'); }],
+    ['rating sheet (estimated cost)', async (p) => { await close(p); await app(p, 'jen'); await p.click('[data-tab="explore"]'); await p.click('[data-go="place"]'); await p.click('[data-act="ratePlace"]'); }],
+    ['rating sheet: age box', async (p) => { await p.click('[data-act="rateSet"][data-v="Over"]'); }],
+    ['rating sheet: two new rates', async (p) => { await p.click('[data-act="addRate"]'); await p.click('[data-act="addRate"]'); }],
+    ['rating sheet: adults only', async (p) => { await p.click('[data-act="rateSet"][data-v="Adults"]'); }],
+    ['water park (kid rate by age)', async (p) => { await close(p); await app(p, 'jen'); await p.click('[data-tab="explore"]'); await p.click('[data-go="place"][data-id="water"]'); }],
+    ...[['family', []], ['famStart', ['famStart']], ['famPeople', ['famStart', 'famPeople']], ['famCode', ['famStart', 'famPeople', 'famCode']], ['famJoin', ['famJoin']], ['group', ['famStart', 'famPeople', 'famCode', 'group']], ['grpStart', ['famStart', 'famPeople', 'famCode', 'group', 'grpStart']], ['grpInvite', ['famStart', 'famPeople', 'famCode', 'group', 'grpStart', 'grpInvite']], ['grpJoin', ['famStart', 'famPeople', 'famCode', 'group', 'grpJoin']], ['ready', ['famStart', 'famPeople', 'famCode', 'group', 'grpStart', 'grpInvite', 'ready']]]
+      .map(([n, rest]) => [`sign up: ${n}`, async (p) => { await close(p); await signupTo(p, [...SU, ...rest]); }]),
+  ],
+};
+
+// What counts as a problem.
+const probe = () => {
+  const W = document.documentElement.clientWidth;
+  const bad = [];
+  const scrollsSideways = (el) => { for (let p = el.parentElement; p; p = p.parentElement) { const o = getComputedStyle(p).overflowX; if (o !== 'visible') return true; } return false; };
+  if (document.documentElement.scrollWidth > W + 1) bad.push(`page scrolls sideways (${document.documentElement.scrollWidth}px)`);
+  for (const el of document.querySelectorAll('body *')) {
+    const r = el.getBoundingClientRect();
+    if (r.width && r.right > W + 1 && !scrollsSideways(el)) bad.push(`past the edge: <${el.tagName.toLowerCase()} ${el.className}> "${(el.textContent || '').trim().slice(0, 30)}"`);
+  }
+  for (const el of document.querySelectorAll('.btn, .chip, .tab, .tag, .seg button, .code, .digits')) {
+    if (el.scrollWidth > el.clientWidth + 1) bad.push(`text cut off: "${el.textContent.trim().slice(0, 30)}"`);
+  }
+  // Side-by-side fields (4.5): any two .field boxes on one line must have their inputs at the same top.
+  const fields = [...document.querySelectorAll('.field')].filter((f) => f.offsetParent);
+  for (let i = 0; i < fields.length; i++) for (let j = i + 1; j < fields.length; j++) {
+    const a = fields[i].getBoundingClientRect(), b = fields[j].getBoundingClientRect();
+    if (Math.abs(a.top - b.top) > 2 || a.right > b.left + 1 && b.right > a.left + 1) continue; // not side by side
+    const ia = fields[i].querySelector('input,select,textarea'), ib = fields[j].querySelector('input,select,textarea');
+    if (ia && ib && Math.abs(ia.getBoundingClientRect().top - ib.getBoundingClientRect().top) > 1) bad.push(`fields not lined up: "${fields[i].textContent.trim().slice(0, 25)}" / "${fields[j].textContent.trim().slice(0, 25)}"`);
+  }
+  return [...new Set(bad)].slice(0, 6);
+};
+
+(async () => {
+  const review = process.argv[2] || 'R01';
+  const shots = process.argv[3];
+  const steps = REVIEWS[review];
+  if (!steps) { console.log(`No screens listed for ${review} in tools/widths.cjs`); process.exit(1); }
+  if (shots) fs.mkdirSync(shots, { recursive: true });
+  const b = await chromium.launch();
+  const problems = [], errors = [], failed = [];
+  for (const [w, label] of WIDTHS) {
+    const p = await b.newPage({ viewport: { width: w, height: 760 } });
+    p.setDefaultTimeout(4000);
+    p.on('pageerror', (e) => errors.push(`${w}px: ${e.message}`));
+    await p.goto('file://' + path.join(__dirname, '..', 'public', 'prototype', 'index.html'));
+    for (const [name, run] of steps) {
+      try { await run(p); } catch (e) { failed.push(`${w}px ${name}: ${e.message.split('\n')[0]}`); continue; }
+      const bad = await p.evaluate(probe);
+      bad.forEach((x) => problems.push(`${w}px (${label}) · ${name}: ${x}`));
+      if (shots && (w === 320 || w === 430)) await p.screenshot({ path: path.join(shots, `${w}-${name.replace(/[^a-z0-9]+/gi, '-')}.png`), fullPage: true });
+    }
+    await p.close();
+  }
+  await b.close();
+  console.log(`${review}: ${steps.length} screens × ${WIDTHS.length} widths (${WIDTHS.map(([w]) => w).join(', ')}px).`);
+  console.log(`Script errors ${errors.length} · steps that couldn't run ${failed.length} · problems ${problems.length}`);
+  [...new Set(errors)].forEach((e) => console.log('ERROR ' + e));
+  failed.forEach((e) => console.log('COULD NOT RUN ' + e));
+  problems.forEach((x) => console.log(x));
+  process.exit(errors.length || failed.length || problems.length ? 1 : 0);
+})();

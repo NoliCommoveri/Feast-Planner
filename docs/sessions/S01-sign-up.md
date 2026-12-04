@@ -1,6 +1,6 @@
 # Session 1: Sign up
 
-**Status:** planned. Branch and pull request: filled in when the session runs.
+**Status:** planned, after the prototype reviews (decision 46). Branch and pull request: filled in when the session runs.
 
 **What people can do after it:** Sign up with an email link or a 6-digit code, unlock with a fingerprint or PIN, print a recovery sheet, add a second phone.
 
@@ -17,4 +17,4 @@
 
 **Jen's steps:** Make a Resend account and add its key as a secret (`docs/setup.md`, added that session).
 
-**Done when:** the prototype and the app match on every screen above (CLAUDE.md rule 3, when Jen asks), the tests pass, `README.md` lists what families can now do, and `docs/log/S01.md` is written.
+**Done when:** the prototype and the app match on every screen above (CLAUDE.md rule 3, when Jen asks), no screen jumps or loses typed values on any tap (CLAUDE.md 4.6), the tests pass, `README.md` lists what families can now do, and `docs/log/S01.md` is written.
