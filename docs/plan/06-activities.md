@@ -12,5 +12,6 @@
 - **Join** is one tap: it picks everyone in the family, with a tick list to change who. It goes on the family's calendar by itself. **Can't go anymore** takes it off.
 - The host sees which families joined and how many of each ("The Lees: 2 adults, 3 kids"), since joining shows your family's name to the host; the **ⓘ** on **Join** says so. Other families see only the count.
 - The host can change or cancel it; families who joined see "Cancelled by The Carsons" on their calendar.
+- On the day, the host family's adults have **I'm running late** and **Change of plans** (new time, new place or cancelled), as on a group plan (file 05). They go to the families who joined: a notice on the activity, the line on their calendar, an entry in **Notifications**, and the lock screen once the app is installed (session 11b).
 - Kids don't post open activities. A kid with editing off asks to join, as with any plan.
 - Only signed-in families at that Feast site see them, never the public rating page. Anyone can tap **Report**; Jen or the site helper can hide one.
