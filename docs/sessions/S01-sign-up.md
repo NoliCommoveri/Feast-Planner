@@ -6,7 +6,7 @@
 
 **Behind the scenes:** Accounts, devices, codes, Resend, rate limits, the personal key; the sync engine adapted from Lifehack for many owners.
 
-**On `/ops` too (Jen, Dec 4, decisions 43 and 44):** sign-up stays closed to everyone but Jen; **Clear everything and start over** and **Clear the activity, keep the people**, as in the MCCE co-op app, with phones forgetting what they had after a clear.
+**On `/ops` too (Jen, Dec 4, decisions 43 and 44):** sign-up stays closed to everyone but Jen; **Clear everything and start over** and **Clear the activity, keep the people**, as in the MCCE co-op app, with phones forgetting what they had after a clear. **Today is**, the test date the whole app uses, with its **Test date** banner on every screen in the app and the prototype (decision 45).
 
 **Read for this session** (nothing else unless one of these points to it):
 - `docs/plan/01-sign-in.md`
