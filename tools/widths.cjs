@@ -86,12 +86,15 @@ const REVIEWS = {
     ['jen: change site', async (p) => { await close(p); await app(p, 'jen'); await settings(p, 'site'); await p.click('[data-act="changeSite"]'); }],
     ['jen: settings', async (p) => { await close(p); await app(p, 'jen'); await settings(p); }],
     ['jen: admin tile opens admin', async (p) => { await p.click('[data-k="admin"]'); }],
-    ...[['sites', 'Sites'], ['queue', 'Catalog (form)'], ['held', 'Held'], ['reports', 'Reports'], ['qr', 'QR cards']].map(([t, n]) => [`admin (Jen): ${n}`, async (p) => { await close(p); await p.selectOption('[data-demo="page"]', 'admin'); await p.click(`[data-act="adminTab"][data-t="${t}"]`); }]),
+    ...[['sites', 'Sites'], ['queue', 'Catalog (form)'], ['published', 'Published'], ['counts', 'Counts'], ['held', 'Held'], ['reports', 'Reports'], ['qr', 'QR cards']].map(([t, n]) => [`admin (Jen): ${n}`, async (p) => { await close(p); await p.selectOption('[data-demo="page"]', 'admin'); await p.click(`[data-act="adminTab"][data-t="${t}"]`); }]),
     ['admin (Jen): site links (form)', async (p) => { await close(p); await p.selectOption('[data-demo="page"]', 'admin'); await p.click('[data-act="adminTab"][data-t="links"]'); }],
     ['admin (Jen): copy to all sites (form)', async (p) => { await p.click('[data-act="copyLink"] >> nth=0'); }],
     ['site coordinator: site links (form)', async (p) => { await p.selectOption('[data-demo="page"]', 'coord'); await p.click('[data-act="adminTab"][data-t="links"]'); }],
-    ['admin (Jen): name a coordinator', async (p) => { await p.selectOption('[data-demo="page"]', 'admin'); await p.click('[data-act="adminTab"][data-t="sites"]'); await p.click('[data-act="nameCoord"]'); }],
-    ...[['queue', 'Catalog (form)'], ['held', 'Held'], ['reports', 'Reports'], ['qr', 'QR cards']].map(([t, n]) => [`site coordinator: ${n}`, async (p) => { await close(p); await p.selectOption('[data-demo="page"]', 'coord'); await p.click(`[data-act="adminTab"][data-t="${t}"]`); }]),
+    ['admin (Jen): a site, its coordinators', async (p) => { await p.selectOption('[data-demo="page"]', 'admin'); await p.click('[data-act="adminTab"][data-t="sites"]'); await p.click('[data-act="sheetSite"] >> nth=0'); }],
+    ['admin (Jen): remove a coordinator', async (p) => { await p.click('[data-act="removeCoord"] >> nth=0'); }],
+    ['admin (Jen): published, undo', async (p) => { await close(p); await p.click('[data-act="adminTab"][data-t="published"]'); await p.click('[data-act="unpublish"] >> nth=0'); }],
+    ['admin (Jen): name a coordinator', async (p) => { await close(p); await p.selectOption('[data-demo="page"]', 'admin'); await p.click('[data-act="adminTab"][data-t="sites"]'); await p.click('[data-act="nameCoord"]'); }],
+    ...[['queue', 'Catalog (form)'], ['published', 'Published'], ['counts', 'Counts'], ['held', 'Held'], ['reports', 'Reports'], ['qr', 'QR cards']].map(([t, n]) => [`site coordinator: ${n}`, async (p) => { await close(p); await p.selectOption('[data-demo="page"]', 'coord'); await p.click(`[data-act="adminTab"][data-t="${t}"]`); }]),
   ],
 };
 
