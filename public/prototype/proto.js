@@ -498,8 +498,12 @@ SCREENS.open = (id) => {
 const EX_KINDS = [['eat', 'Food', 'fork', 't-orange'], ['stay', 'Hotels', 'bed', 't-blue'], ['do', 'Activities', 'mountain', 't-green'], ['saved', 'Saved', 'heart', 't-gold']];
 const EX_SHOW = 6; // the closest 6 to the hall, then Show more (decision 69)
 const exList = (k) => PLACES.filter((p) => (k === 'saved' ? S.saved.has(p.id) : p.kind === k)).sort((a, b) => a.mi - b.mi);
-const exRow = (p) => `<div class="row" style="cursor:default"><button class="pic-sq ${p.tint}" data-go="place" data-id="${p.id}" style="border:0;cursor:pointer">${ic(p.icon)}</button><button class="txt" data-go="place" data-id="${p.id}" style="background:none;border:0;text-align:left;cursor:pointer;padding:0"><span class="name">${esc(p.name)}</span><span class="sub">${placeLine(p)}</span></button>${p.tip ? `<button class="tipbtn" data-tip="${esc(p.id)}" aria-label="Clean-food tip">${ic('leaf')}</button>` : ''}<button class="heart ${S.saved.has(p.id) ? 'on' : ''}" data-act="save" data-id="${p.id}" aria-label="Save">${ic(S.saved.has(p.id) ? 'heartFill' : 'heart')}</button></div>`;
-const exRows = (list, key) => { const more = S.exMore[key] ? list.length : EX_SHOW; return `<div class="card flush">${list.slice(0, more).map(exRow).join('') || '<div class="empty">No places match</div>'}</div>${list.length > more ? `<button class="btn quiet" data-act="exMore" data-k="${esc(key)}">Show ${list.length - more} more</button>` : ''}`; };
+const exBack = (p) => (p.kind === 'stay' ? `<span class="sub">${esc(p.price)}</span>` : p.tip ? `<span class="tip">${ic('leaf')} ${esc(p.tip)}</span>` : `<span class="sub">${costText(p)}</span>`);
+const exRow = (p) => { const on = S.flipped.has(p.id); return `<div class="flip mini ${on ? 'flipped' : ''}" tabindex="0" role="button" data-flip="${p.id}" aria-label="${esc(p.name)}, ${on ? 'show front' : 'show details'}"><div class="flip-in">
+  <div class="face front" aria-hidden="${on}"><span class="pic-sq ${p.tint}">${ic(p.icon)}</span><span class="txt"><span class="name">${esc(p.name)}</span><span class="sub">${placeLine(p)}</span></span><button class="heart ${S.saved.has(p.id) ? 'on' : ''}" data-act="save" data-id="${p.id}" aria-label="Save">${ic(S.saved.has(p.id) ? 'heartFill' : 'heart')}</button><span class="turn" aria-hidden="true">${ic('turn')}</span></div>
+  <div class="face back" aria-hidden="${!on}" aria-label="${esc(p.name)}">${exBack(p)}<div class="btns two">${dirBtn(`${p.name}, ${SITE.name}`)}<button class="btn" data-go="place" data-id="${p.id}">${ic('chevR')} Details</button></div><span class="turn" aria-hidden="true">${ic('turn')}</span></div>
+</div></div>`; };
+const exRows = (list, key) => { const more = S.exMore[key] ? list.length : EX_SHOW; return `<div class="flips">${list.slice(0, more).map(exRow).join('') || '<div class="card"><div class="empty">No places match</div></div>'}</div>${list.length > more ? `<button class="btn quiet" data-act="exMore" data-k="${esc(key)}">Show ${list.length - more} more</button>` : ''}`; };
 SCREENS.explore = () => {
   const q = S.exploreQ.trim().toLowerCase();
   const found = q ? PLACES.filter((p) => `${p.name} ${p.cat}`.toLowerCase().includes(q)).sort((a, b) => a.mi - b.mi) : PLACES;
@@ -513,10 +517,6 @@ SCREENS.explore = () => {
   <button class="btn quiet" data-act="suggest">${ic('plus')} Suggest a place</button>
 </main>`;
 };
-const flipCard = (p) => { const on = S.flipped.has(p.id); return `<div class="flip ${on ? 'flipped' : ''}" tabindex="0" role="button" data-flip="${p.id}" aria-label="${esc(p.name)}, ${on ? 'show front' : 'show details'}"><div class="flip-in">
-  <div class="face front" aria-hidden="${on}"><span class="turn" aria-hidden="true">${ic('turn')}</span><span class="pic-sq ${p.tint}">${ic(p.icon)}</span><span class="name">${esc(p.name)}</span><span class="sub">${placeLine(p)}</span><button class="heart ${S.saved.has(p.id) ? 'on' : ''}" data-act="save" data-id="${p.id}" aria-label="Save">${ic(S.saved.has(p.id) ? 'heartFill' : 'heart')}</button></div>
-  <div class="face back" aria-hidden="${!on}"><span class="turn" aria-hidden="true">${ic('turn')}</span><span class="name">${esc(p.name)}</span>${p.tip ? `<span class="tip">${ic('leaf')} ${esc(p.tip)}</span>` : ''}<span>${costText(p)}</span><span>Suitable ages: ${esc(p.ages)}</span><span class="note">${ic('link')} Source: OpenStreetMap</span><div class="btns two">${dirBtn(`${p.name}, ${SITE.name}`)}<button class="btn" data-go="place" data-id="${p.id}">${ic('chevR')} Details</button></div></div>
-</div></div>`; };
 SCREENS.exCat = (k) => {
   const [, title] = EX_KINDS.find((x) => x[0] === k);
   const all = exList(k);
@@ -525,7 +525,7 @@ SCREENS.exCat = (k) => {
   const list = all.filter((p) => !sub || p.cat === sub);
   return bar(title, '', { back: true }) + `<main class="screen">
   ${subs.length > 1 ? `<div class="chips"><button class="chip ${!sub ? 'on' : ''}" data-act="exSub" data-c="">All</button>${subs.map((c) => `<button class="chip ${sub === c ? 'on' : ''}" data-act="exSub" data-c="${esc(c)}">${esc(c)}</button>`).join('')}</div>` : ''}
-  ${k === 'eat' && list.length ? `${flipCard(list[0])}${exRows(list.slice(1), `${k}|${sub}`)}` : exRows(list, `${k}|${sub}`)}
+  ${exRows(list, `${k}|${sub}`)}
 </main>`;
 };
 

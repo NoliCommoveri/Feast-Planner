@@ -245,12 +245,19 @@ textarea.input { min-height: 5rem; resize: vertical; }
 .flip-in { position: relative; display: grid; transform-style: preserve-3d; transition: transform .6s cubic-bezier(.3,.7,.3,1); }
 .flip.flipped .flip-in { transform: rotateY(180deg); }
 .flip .face { grid-area: 1 / 1; min-width: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; background: var(--surface); border-radius: var(--radius); box-shadow: var(--shadow); padding: 1rem; display: flex; flex-direction: column; gap: 0.45rem; position: relative; }
-.flip .front { align-items: flex-start; }
-.flip .front .pic-sq { width: 100%; height: 7rem; }
-.flip .front .heart { position: absolute; right: 0.6rem; bottom: 0.6rem; }
 .flip .back { transform: rotateY(180deg); }
 .flip .name { font-weight: 700; font-size: var(--text-lg); padding-right: 2.4rem; }
 .flip .sub { color: var(--muted); font-size: var(--text-sm); }
 .flip .turn { position: absolute; top: 0.6rem; right: 0.6rem; width: 2rem; height: 2rem; display: grid; place-items: center; color: var(--navy); background: var(--surface); border-radius: 999px; z-index: 1; }
-.flip .front .turn { top: 1.4rem; right: 1.4rem; }
 @media (prefers-reduced-motion: reduce) { .flip-in { transition: none; } }
+/* Compact flip cards for lists: the front reads like a row, the back fits the same height */
+.flips { display: grid; gap: 0.4rem; }
+.flip.mini .face { padding: 0.6rem 0.7rem; gap: 0.35rem; }
+.flip.mini .front { flex-direction: row; align-items: center; gap: 0.7rem; }
+.flip.mini .front .txt { flex: 1; min-width: 0; display: flex; flex-direction: column; padding-right: 1.2rem; }
+.flip.mini .name { font-size: var(--text-md, 1rem); padding-right: 1.6rem; }
+.flip.mini .front .name { padding-right: 0; }
+.flip.mini .back { justify-content: center; padding-right: 2rem; }
+.flip.mini .back .btn { min-height: 2.4rem; padding-top: 0.15rem; padding-bottom: 0.15rem; }
+.flip.mini .turn { top: 0.35rem; right: 0.35rem; width: 1.5rem; height: 1.5rem; }
+.flip.mini .turn .ic { width: 1rem; height: 1rem; }

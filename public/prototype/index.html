@@ -253,15 +253,22 @@ textarea.input { min-height: 5rem; resize: vertical; }
 .flip-in { position: relative; display: grid; transform-style: preserve-3d; transition: transform .6s cubic-bezier(.3,.7,.3,1); }
 .flip.flipped .flip-in { transform: rotateY(180deg); }
 .flip .face { grid-area: 1 / 1; min-width: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; background: var(--surface); border-radius: var(--radius); box-shadow: var(--shadow); padding: 1rem; display: flex; flex-direction: column; gap: 0.45rem; position: relative; }
-.flip .front { align-items: flex-start; }
-.flip .front .pic-sq { width: 100%; height: 7rem; }
-.flip .front .heart { position: absolute; right: 0.6rem; bottom: 0.6rem; }
 .flip .back { transform: rotateY(180deg); }
 .flip .name { font-weight: 700; font-size: var(--text-lg); padding-right: 2.4rem; }
 .flip .sub { color: var(--muted); font-size: var(--text-sm); }
 .flip .turn { position: absolute; top: 0.6rem; right: 0.6rem; width: 2rem; height: 2rem; display: grid; place-items: center; color: var(--navy); background: var(--surface); border-radius: 999px; z-index: 1; }
-.flip .front .turn { top: 1.4rem; right: 1.4rem; }
 @media (prefers-reduced-motion: reduce) { .flip-in { transition: none; } }
+/* Compact flip cards for lists: the front reads like a row, the back fits the same height */
+.flips { display: grid; gap: 0.4rem; }
+.flip.mini .face { padding: 0.6rem 0.7rem; gap: 0.35rem; }
+.flip.mini .front { flex-direction: row; align-items: center; gap: 0.7rem; }
+.flip.mini .front .txt { flex: 1; min-width: 0; display: flex; flex-direction: column; padding-right: 1.2rem; }
+.flip.mini .name { font-size: var(--text-md, 1rem); padding-right: 1.6rem; }
+.flip.mini .front .name { padding-right: 0; }
+.flip.mini .back { justify-content: center; padding-right: 2rem; }
+.flip.mini .back .btn { min-height: 2.4rem; padding-top: 0.15rem; padding-bottom: 0.15rem; }
+.flip.mini .turn { top: 0.35rem; right: 0.35rem; width: 1.5rem; height: 1.5rem; }
+.flip.mini .turn .ic { width: 1rem; height: 1rem; }
 
 /* Prototype only: the demo bar at the top. Everything else comes from ../theme.css. */
 .demo { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; padding: 0.45rem 0.6rem; background: #17213A; color: #fff; font-size: var(--text-xs); }
@@ -1281,8 +1288,12 @@ SCREENS.open = (id) => {
 const EX_KINDS = [['eat', 'Food', 'fork', 't-orange'], ['stay', 'Hotels', 'bed', 't-blue'], ['do', 'Activities', 'mountain', 't-green'], ['saved', 'Saved', 'heart', 't-gold']];
 const EX_SHOW = 6; // the closest 6 to the hall, then Show more (decision 69)
 const exList = (k) => PLACES.filter((p) => (k === 'saved' ? S.saved.has(p.id) : p.kind === k)).sort((a, b) => a.mi - b.mi);
-const exRow = (p) => `<div class="row" style="cursor:default"><button class="pic-sq ${p.tint}" data-go="place" data-id="${p.id}" style="border:0;cursor:pointer">${ic(p.icon)}</button><button class="txt" data-go="place" data-id="${p.id}" style="background:none;border:0;text-align:left;cursor:pointer;padding:0"><span class="name">${esc(p.name)}</span><span class="sub">${placeLine(p)}</span></button>${p.tip ? `<button class="tipbtn" data-tip="${esc(p.id)}" aria-label="Clean-food tip">${ic('leaf')}</button>` : ''}<button class="heart ${S.saved.has(p.id) ? 'on' : ''}" data-act="save" data-id="${p.id}" aria-label="Save">${ic(S.saved.has(p.id) ? 'heartFill' : 'heart')}</button></div>`;
-const exRows = (list, key) => { const more = S.exMore[key] ? list.length : EX_SHOW; return `<div class="card flush">${list.slice(0, more).map(exRow).join('') || '<div class="empty">No places match</div>'}</div>${list.length > more ? `<button class="btn quiet" data-act="exMore" data-k="${esc(key)}">Show ${list.length - more} more</button>` : ''}`; };
+const exBack = (p) => (p.kind === 'stay' ? `<span class="sub">${esc(p.price)}</span>` : p.tip ? `<span class="tip">${ic('leaf')} ${esc(p.tip)}</span>` : `<span class="sub">${costText(p)}</span>`);
+const exRow = (p) => { const on = S.flipped.has(p.id); return `<div class="flip mini ${on ? 'flipped' : ''}" tabindex="0" role="button" data-flip="${p.id}" aria-label="${esc(p.name)}, ${on ? 'show front' : 'show details'}"><div class="flip-in">
+  <div class="face front" aria-hidden="${on}"><span class="pic-sq ${p.tint}">${ic(p.icon)}</span><span class="txt"><span class="name">${esc(p.name)}</span><span class="sub">${placeLine(p)}</span></span><button class="heart ${S.saved.has(p.id) ? 'on' : ''}" data-act="save" data-id="${p.id}" aria-label="Save">${ic(S.saved.has(p.id) ? 'heartFill' : 'heart')}</button><span class="turn" aria-hidden="true">${ic('turn')}</span></div>
+  <div class="face back" aria-hidden="${!on}" aria-label="${esc(p.name)}">${exBack(p)}<div class="btns two">${dirBtn(`${p.name}, ${SITE.name}`)}<button class="btn" data-go="place" data-id="${p.id}">${ic('chevR')} Details</button></div><span class="turn" aria-hidden="true">${ic('turn')}</span></div>
+</div></div>`; };
+const exRows = (list, key) => { const more = S.exMore[key] ? list.length : EX_SHOW; return `<div class="flips">${list.slice(0, more).map(exRow).join('') || '<div class="card"><div class="empty">No places match</div></div>'}</div>${list.length > more ? `<button class="btn quiet" data-act="exMore" data-k="${esc(key)}">Show ${list.length - more} more</button>` : ''}`; };
 SCREENS.explore = () => {
   const q = S.exploreQ.trim().toLowerCase();
   const found = q ? PLACES.filter((p) => `${p.name} ${p.cat}`.toLowerCase().includes(q)).sort((a, b) => a.mi - b.mi) : PLACES;
@@ -1296,10 +1307,6 @@ SCREENS.explore = () => {
   <button class="btn quiet" data-act="suggest">${ic('plus')} Suggest a place</button>
 </main>`;
 };
-const flipCard = (p) => { const on = S.flipped.has(p.id); return `<div class="flip ${on ? 'flipped' : ''}" tabindex="0" role="button" data-flip="${p.id}" aria-label="${esc(p.name)}, ${on ? 'show front' : 'show details'}"><div class="flip-in">
-  <div class="face front" aria-hidden="${on}"><span class="turn" aria-hidden="true">${ic('turn')}</span><span class="pic-sq ${p.tint}">${ic(p.icon)}</span><span class="name">${esc(p.name)}</span><span class="sub">${placeLine(p)}</span><button class="heart ${S.saved.has(p.id) ? 'on' : ''}" data-act="save" data-id="${p.id}" aria-label="Save">${ic(S.saved.has(p.id) ? 'heartFill' : 'heart')}</button></div>
-  <div class="face back" aria-hidden="${!on}"><span class="turn" aria-hidden="true">${ic('turn')}</span><span class="name">${esc(p.name)}</span>${p.tip ? `<span class="tip">${ic('leaf')} ${esc(p.tip)}</span>` : ''}<span>${costText(p)}</span><span>Suitable ages: ${esc(p.ages)}</span><span class="note">${ic('link')} Source: OpenStreetMap</span><div class="btns two">${dirBtn(`${p.name}, ${SITE.name}`)}<button class="btn" data-go="place" data-id="${p.id}">${ic('chevR')} Details</button></div></div>
-</div></div>`; };
 SCREENS.exCat = (k) => {
   const [, title] = EX_KINDS.find((x) => x[0] === k);
   const all = exList(k);
@@ -1308,7 +1315,7 @@ SCREENS.exCat = (k) => {
   const list = all.filter((p) => !sub || p.cat === sub);
   return bar(title, '', { back: true }) + `<main class="screen">
   ${subs.length > 1 ? `<div class="chips"><button class="chip ${!sub ? 'on' : ''}" data-act="exSub" data-c="">All</button>${subs.map((c) => `<button class="chip ${sub === c ? 'on' : ''}" data-act="exSub" data-c="${esc(c)}">${esc(c)}</button>`).join('')}</div>` : ''}
-  ${k === 'eat' && list.length ? `${flipCard(list[0])}${exRows(list.slice(1), `${k}|${sub}`)}` : exRows(list, `${k}|${sub}`)}
+  ${exRows(list, `${k}|${sub}`)}
 </main>`;
 };
 
