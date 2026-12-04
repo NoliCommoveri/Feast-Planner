@@ -28,10 +28,11 @@ const PEOPLE = {
   tyler: { name: 'Tyler', fam: 'tyler', access: 'full', born: '2006-02-11', email: 'tyler@example.com' },
 };
 const VIEWS = [
-  { id: 'jen', label: 'Group organizer (Jen)' },
-  { id: 'amy', label: 'Full access (Amy)' },
-  { id: 'pop', label: 'Limited access (Pop)' },
-  { id: 'emma', label: 'Kid (Emma, 10)' },
+  { id: 'jen', label: 'Group organizer (Jen, the Carsons)' },
+  { id: 'amy', label: 'Another family in the group (Amy, the Millers)' },
+  { id: 'pop', label: 'Limited access (Pop, the Millers)' },
+  { id: 'tyler', label: 'Grown son, his own family (Tyler)' },
+  { id: 'emma', label: 'Kid (Emma, 10, the Carsons)' },
 ];
 const GROUP = { name: 'Carson and Miller group', organizers: ['jen'], housing: 'together', code: 'K7QX-M3PA', familyCode: { carsons: 'H4TN-8WRZ', millers: 'P9JD-2KXE' } };
 const famMembers = (fam) => Object.entries(PEOPLE).filter(([, p]) => p.fam === fam).map(([id, p]) => ({ id, ...p }));
@@ -122,6 +123,7 @@ const NOT_GOING = { a1: new Set(['pop']), a2: new Set(), a5: new Set(['noah']), 
 const WALLETS = {
   jen: { budget: 2000, moves: [{ date: '2027-09-03', amount: 200, note: 'Added from paycheck' }, { date: '2027-08-20', amount: 1800, note: 'Saved for the Feast' }], spent: [{ date: addDays(FEAST.start, 1), cat: 'Food', amount: 48, note: 'Family dinner' }, { date: '2027-02-20', cat: 'Lodging', amount: 500, note: 'Cabin deposit' }, { date: addDays(FEAST.start, -1), cat: 'Travel', amount: 75, note: 'Gas' }, { date: addDays(FEAST.start, 1), cat: 'Food', amount: 112, note: 'Groceries' }, { date: addDays(FEAST.start, 1), cat: 'Entertainment', amount: 25, note: 'Museum' }] },
   amy: { budget: 1500, moves: [{ date: '2027-09-01', amount: 1500, note: 'Saved for the Feast' }], spent: [{ date: addDays(FEAST.start, 0), cat: 'Food', amount: 96, note: 'Dinner' }, { date: '2027-03-01', cat: 'Lodging', amount: 540, note: 'Cabin share' }] },
+  tyler: { budget: 600, moves: [{ date: '2027-09-05', amount: 600, note: 'Saved for the Feast' }], spent: [{ date: addDays(FEAST.start, 0), cat: 'Lodging', amount: 270, note: 'Room deposit' }] },
   pop: { budget: 400, moves: [{ date: '2027-09-10', amount: 400, note: 'Saved for the Feast' }], spent: [{ date: addDays(FEAST.start, 1), cat: 'Food', amount: 18, note: 'Lunch' }] },
 };
 const CATS = [['Lodging', 'bed', 't-blue'], ['Food', 'fork', 't-orange'], ['Travel', 'car', 't-green'], ['Entertainment', 'mountain', 't-green'], ['Gifts', 'gift', 't-gold'], ['Other', 'dots', 't-blue']];
@@ -768,7 +770,7 @@ SHEETS.member = (o) => {
 };
 SHEETS.groupSettings = () => sheetHead('Group settings') + `
   <label class="field"><span>Group name</span><input class="input" value="${esc(GROUP.name)}"></label>
-  <div class="field"><span>Housing ${info('housing')}</span><div class="seg"><button class="${GROUP.housing === 'together' ? 'on' : ''}" data-act="housing" data-v="together">We stay together</button><button class="${GROUP.housing === 'own' ? 'on' : ''}" data-act="housing" data-v="own">Each books its own</button></div></div>
+  <div class="field"><span>Housing ${info('housing')}</span><div class="seg"><button class="${GROUP.housing === 'together' ? 'on' : ''}" data-act="housing" data-v="together">We stay together</button><button class="${GROUP.housing === 'own' ? 'on' : ''}" data-act="housing" data-v="own">Each family books its own</button></div></div>
   <div class="field"><span>Group code</span><div class="code">${GROUP.code}</div><div class="btns"><button class="btn" data-act="sendTo" data-what="the group code">${ic('share')} Send to</button><button class="btn" data-act="toast" data-msg="Code copied">${ic('link')} Copy</button><button class="btn quiet" data-act="toast" data-msg="New code made. The old one no longer works.">New code</button></div></div>
   <div class="field"><span>Organizers</span><div class="card flush">${Object.entries(PEOPLE).filter(([, p]) => p.access === 'full').map(([id, p]) => tick(GROUP.organizers.includes(id), esc(p.name), esc(famName(p.fam)), `data-act="toggleOrg" data-id="${id}"`)).join('')}</div></div>
   <div class="field"><span>Families</span><div class="card flush">${Object.keys(FAMS).filter((f) => f !== myFam()).map((f) => row({ avatar: initials(famName(f)), name: esc(famName(f)), end: '<span class="tag muted">Remove</span>', attrs: `data-act="confirm" data-msg="Remove ${esc(famName(f))} from the group? The group's key changes." data-ok="${esc(famName(f))} removed"` })).join('')}</div></div>`;

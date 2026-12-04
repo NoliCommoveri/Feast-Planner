@@ -40,4 +40,4 @@ The green, purple and rust versions stay here as the other directions she looked
 
 ## The prototype
 
-Built in session 0: `public/prototype/`, online at `/prototype/` and on claude.ai as "Feast Planner Prototype" (https://claude.ai/artifact/GU9WNeLm759guBTHFrUEjb). The bar at its top switches Before / During the Feast, whose phone it is (Group organizer, Full access, Limited access, Kid), and the other pages (Sign up, the public rating page, Admin). Every screen in the not-drawn list above is now drawn there.
+Built in session 0: `public/prototype/`, online at `/prototype/` and on claude.ai as "Feast Planner Prototype" (https://claude.ai/artifact/6mGxJuSTbPVV2usKzsEUtg). The bar at its top switches Before / During the Feast, whose phone it is (Group organizer, another family in the group, Limited access, a grown son in his own family, Kid), and the other pages (Sign up, the public rating page, Admin). Every screen in the not-drawn list above is now drawn there.

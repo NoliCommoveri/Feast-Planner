@@ -1,6 +1,6 @@
 # Review 01: Families and groups
 
-**Status:** next. Prototype only (decision 46): nothing is built in the app.
+**Status:** in progress. Prototype only (decision 46): nothing is built in the app.
 
 **The feature:** Start or join a family; full and limited access; kids and people without accounts; leave or remove; start or join a group; organizers; the housing setting; Send to.
 

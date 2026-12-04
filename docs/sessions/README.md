@@ -13,7 +13,7 @@ A session is one pull request. Each file says what it delivers, which plan files
 
 | Review | Feature | Views to show | Status |
 |---|---|---|---|
-| [R01](R01-families-and-groups.md) | Families and groups | a family member, an organizer, a limited-access adult | next |
+| [R01](R01-families-and-groups.md) | Families and groups | a family member, an organizer, a limited-access adult | in progress |
 | [R02](R02-catalog-and-site-coordinators.md) | Catalog, sites and site coordinators | a family member, a site coordinator, Jen | planned |
 | [R03](R03-social.md) | Friends, the directory, invitations, the site's board | a family member, another family, an organizer, Jen or a coordinator (Hide) | planned |
 | [R04](R04-the-planner.md) | The planner and who's going on a plan | a family member, an organizer, a kid | planned |
