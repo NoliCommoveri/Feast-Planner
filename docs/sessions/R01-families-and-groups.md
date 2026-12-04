@@ -1,6 +1,6 @@
 # Review 01: Families and groups
 
-**Status:** done; Jen OK'd it Dec 4. Waiting on the pull request. Prototype only (decision 46): nothing is built in the app.
+**Status:** done; Jen OK'd it Dec 4. Pull request #4, waiting on Jen's merge. Prototype only (decision 46): nothing is built in the app.
 
 **The feature:** Setting up: Start a family, Who's in your family, Invite your family, Join a family, Start a group, Invite families, Join a group (the prototype's Sign up, steps 5 and 6); start or join a family; full and limited access; kids and people without accounts; leave or remove; start or join a group; organizers; the housing setting; Send to.
 
