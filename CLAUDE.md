@@ -66,6 +66,8 @@ The clickable prototype (`public/prototype/`, online at `/prototype/` and on cla
 3. **No explanatory copy on the page.** Help, notices and hints sit behind a small **ⓘ** that opens on tap. Labels, buttons, headings, counts and short confirmations or errors after an action are fine; sentences explaining the screen are not.
 4. **Don't talk down to anyone.** Even though kids can use it, every label, message and help text is written in a plain business-communication style: direct, specific, adult. No cute or narrated copy ("every day with your stuff, in order", "Yay!", "Oops!").
 
+5. **Things side by side line up (Jen, Dec 4).** Fields, buttons or values placed next to each other sit on a real column grid, so their boxes line up across columns even when the labels above them are different lengths or wrap. Use the shared `.cols` grid in `public/theme.css` (labels share a row and sit on its bottom edge), never a flex row where each label pushes its own box down.
+
 Check every screen against these in the prototype and the app, and any wording written into `docs/plan/`, before the pull request.
 
 ## 5. Asking Jen

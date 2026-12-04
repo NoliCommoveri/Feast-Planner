@@ -781,7 +781,7 @@ SHEETS.newOpen = (o) => sheetHead(o.id ? 'Change open activity' : 'Post an open 
   <label class="field"><span>Time</span><input class="input" type="time" value="15:00"></label>
   <label class="field"><span>Where</span><input class="input" placeholder="A place or meeting spot"></label>
   <div class="field"><span>For</span><div class="chips" style="flex-wrap:wrap">${['Everyone', 'Kids', 'Teens', 'Adults'].map((c) => `<button class="chip ${(o.forWho || 'Everyone') === c ? 'on' : ''}" data-act="sheetSet" data-k="forWho" data-v="${c}">${c}</button>`).join('')}</div></div>
-  <div class="btns"><label class="field" style="flex:1"><span>Each adult</span><input class="input" inputmode="decimal" placeholder="$0"></label><label class="field" style="flex:1"><span>Each kid</span><input class="input" inputmode="decimal" placeholder="$0"></label></div>
+  <div class="cols"><label class="field"><span>Each adult</span><input class="input" inputmode="decimal" placeholder="$0"></label><label class="field"><span>Each kid</span><input class="input" inputmode="decimal" placeholder="$0"></label></div>
   <label class="field"><span>Limit</span><input class="input" inputmode="numeric" placeholder="No limit"></label>
   <label class="field"><span>Note</span><input class="input" maxlength="200"></label>
   <button class="btn main" data-act="postOpen">${o.id ? 'Save' : 'Post'}</button>`;
@@ -837,7 +837,7 @@ SHEETS.suggest = () => sheetHead('Suggest a place') + `<label class="field"><spa
 const rateForm = (o) => `<div class="starpick">${[1, 2, 3, 4, 5].map((n) => `<button class="${(o.stars || 0) >= n ? 'on' : ''}" data-act="rateStars" data-n="${n}" aria-label="${n} stars">★</button>`).join('')}</div>
   <div class="field"><span>Clean food tips</span><div class="chips" style="flex-wrap:wrap">${['Turkey or beef bacon', 'Most dishes have shellfish', 'Pork in a lot of dishes', "Asked and they'll swap it"].map((t) => `<button class="chip ${(o.tips || []).includes(t) ? 'on' : ''}" data-act="rateTip" data-t="${esc(t)}">${esc(t)}</button>`).join('')}</div><input class="input" maxlength="120" placeholder="Your own tip"></div>
   <div class="field"><span>Good for kids?</span><div class="seg">${['Yes', 'Some', 'No'].map((v) => `<button class="${o.kids === v ? 'on' : ''}" data-act="rateSet" data-k="kids" data-v="${v}">${v}</button>`).join('')}</div></div>
-  <div class="btns"><label class="field" style="flex:1"><span>About how much each adult?</span><input class="input" inputmode="decimal" placeholder="$0"></label><label class="field" style="flex:1"><span>Each kid?</span><input class="input" inputmode="decimal" placeholder="$0"></label></div>
+  <div class="cols"><label class="field"><span>About how much each adult?</span><input class="input" inputmode="decimal" placeholder="$0"></label><label class="field"><span>Each kid?</span><input class="input" inputmode="decimal" placeholder="$0"></label></div>
   <div class="field"><span>Would you go again?</span><div class="seg">${['Yes', 'No'].map((v) => `<button class="${o.again === v ? 'on' : ''}" data-act="rateSet" data-k="again" data-v="${v}">${v}</button>`).join('')}</div></div>
   <label class="field"><span>Note</span><textarea class="input" maxlength="200"></textarea></label>
   <button class="btn main" data-act="sendRating" ${o.stars ? '' : 'disabled'}>Send</button>`;

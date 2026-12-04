@@ -19,6 +19,8 @@ The green, purple and rust versions stay here as the other directions she looked
 
 **How it reads (Jen, Dec 4; CLAUDE.md section 4):** usable by an average 11-year-old; settings on one Settings page of tiles, linked from where they're used; no explanatory text on screens (help behind a small ⓘ); plain business-style wording, never cute or talking down. Where a mockup shows a line of explanation (like "🔒 Only you can see this"), it becomes an ⓘ or an icon with no sentence.
 
+**Side by side lines up (Jen, Dec 4; CLAUDE.md 4.5):** fields or values next to each other use the `.cols` grid, so the boxes line up whatever the labels' lengths or wrapping.
+
 ## What all four share (build to this)
 
 - **A colored header bar** with a white icon and the screen's name, and one action on the right (bell and profile on Home; family on Calendar; settings on Wallet).
