@@ -2,7 +2,7 @@
 
 Jen's ask (Dec 4): "A whole standalone feast planner app that families could use to function like a shared calendar app but preloaded with feast info. The feast page we built is like a starting point. But this would be multi user. It would allow individuals to track their second tithe wallets, join a family for shared scheduling, and invite friends in other families to join them for activities. We would preload it with speaking schedules, housing, restaurant, and activities from various sites. No cost, encrypted data, easy magic link or 'input this code' for signups and family joins. Write me up a plan document to take to another repo. And plan to let us easily integrate into mom's app for relevant info so she doesn't have to type twice."
 
-**Status: plan only. Nothing is built. Jen answered all 19 questions on Dec 4, then took Claude's review fixes the same day (part 11, answers 20 to 25). It came from Lifehack's `docs/FEAST-APP-PLAN.md` and lives here now; this copy is the one kept up to date. The visual direction is in `docs/design/` (Dec 4).** The app is **Feast Planner** at **feast.immotus.app**. It's **invite-only at first**: Jen starts the first families, then anyone with a family code or an invitation joins; one switch on `/ops` opens sign-up to everyone later.
+**Status: plan only. Nothing is built. Jen answered all 19 questions on Dec 4, then took Claude's review fixes the same day (part 11, answers 20 to 25), and added church activities, open activities, the directory, friends and the board (answers 26 to 30). It came from Lifehack's `docs/FEAST-APP-PLAN.md` and lives here now; this copy is the one kept up to date. The visual direction is in `docs/design/` (Dec 4).** The app is **Feast Planner** at **feast.immotus.app**. It's **invite-only at first**: Jen starts the first families, then anyone with a family code or an invitation joins; one switch on `/ops` opens sign-up to everyone later.
 
 How to read it: parts 1 to 3 say what people can do; parts 4 to 7 say how it's built; part 8 is how it joins up with Mom's app; parts 9 and 10 are the order of sessions; part 11 is Jen's answers.
 
@@ -42,8 +42,47 @@ How to read it: parts 1 to 3 say what people can do; parts 4 to 7 say how it's b
 **Invite friends in other families.**
 - On any plan, **Invite**: pick friends you've connected with, or send a link or code.
 - They answer **Going**, **Maybe** or **Can't**, with how many adults and kids, so the plan shows "About $140 for 3 families (6 adults, 7 kids)".
-- Chat-free on purpose: one short note per plan, no message threads (it's a planner, not a group chat).
+- One short note per plan, no message threads on a plan (it's a planner, not a group chat). Talking with other families happens on the site's board, below.
 - **Friends going** to your site (and other sites) show on the Feast page, once both sides agree to be friends.
+
+**Church activities: who's going (Jen, Dec 4).** The church runs activities at each Feast site (Family Day, the teen dance, the young adults' outing, the seniors' lunch, the kids' choir). They're in the catalog with the services, posted from the site's schedule on the admin page like everything else (part 7).
+- On each one, a family marks **Going** or **Not going** for each person: a tick list of the family's members with **Everyone** at the top, one save. Changeable up to the start. It goes on the family's calendar by itself.
+- **Every family sees the count**, never the names: "42 going: 30 adults, 12 kids (3 under 3, 4 ages 3 to 5, 3 ages 6 to 12, 2 teens 13 to 17)". A kid's age band comes from their birth date on the activity's day; a kid with no birth date counts as "kid, age not given".
+- Jen and that site's helpers see the same counts (an activity's organizer at the church needs a number for chairs and food), and nobody sees names.
+- A kid with **Can change the family's plans** off taps **I want to go**, and it goes to a parent as an **Ask to add**, as any plan does.
+
+**Open activities: a family invites everyone (Jen, Dec 4).** Any adult in a family can post an activity open to every Feast Planner family at their site: "Beach volleyball, Tuesday 3 PM, south pier, bring a towel".
+- What, day, time, where (a catalog place or their own words), who it's for (everyone, kids, teens, adults, a set of ages), about how much each (adult and kid), an optional limit ("room for 30"), and a short note.
+- It shows on that site's **Open activities** list (on Home and Explore) with the **organizer** ("The Carsons") and the same count as church activities.
+- **Join** is one tap: it picks everyone in the family, with a tick list to change who. It goes on the family's calendar by itself. **Can't go anymore** takes it off.
+- The organizer sees which families joined and how many of each ("The Lees: 2 adults, 3 kids"), since joining shows your family's name to the organizer; the screen says so on **Join**. Other families see only the count.
+- The organizer can change or cancel it; families who joined see "Cancelled by The Carsons" on their calendar.
+- Kids don't post open activities. A kid with editing off asks to join, as with any plan.
+- Only signed-in families at that Feast site see them, never the public rating page. Anyone can tap **Report**; Jen or the site helper can hide one.
+
+**The directory (completely optional; Jen, Dec 4).** A list of families who chose to be in it, so you can find the people you met at the hall.
+- Off for everyone until an adult in the family turns on **List our family in the directory**. Each thing has its own switch: the family's name, which adults' names, their home congregation or town, this year's Feast site, a phone number, an email, a link (a family business, a page), and a picture. Turning on the phone number doesn't share the email.
+- **Kids are never listed by default.** An adult can add a kid's first name under the family, nothing more: no picture, phone or contact for a kid.
+- **Adults read it, and only adults.** The kids' version has no directory.
+- Search by name, congregation, town or Feast site. From an entry: **Add friend**.
+- A family owns its entry: only its adults change it, and turning a switch off removes that detail at once. Leaving Feast Planner removes the entry.
+- Being listed is not agreeing to get email from the app. The app sends no email except sign-in.
+
+**Friends (Jen, Dec 4).** Friends are **family to family**: once the Lees and the Carsons are friends, every adult in both families can invite the other family and see them in **Friends going**.
+- **Add a friend** three ways: show your **friend code** or QR on your phone and they scan or type it (in person at the hall); tap **Add friend** on their directory entry; or send a friend link in a text.
+- The other family gets "The Carsons want to be friends" with **Accept** or **Not now**. Any adult in that family can answer. **Not now** says nothing to the asker; it just stays waiting for them.
+- **Remove friend** from the family page, at any time, by any adult; the other family isn't told. Removing a friend takes them off future invitations, not plans they already joined.
+- A kid can tap **Add friend** on a friend's family; it goes to a parent first, as their invitations do.
+
+**The site's board (Jen, Dec 4).** A message board for each Feast site, for adults, with a few topics: **Rides and carpools**, **Kids and teens**, **Lost and found**, **Food and places**, **Rooms and housing**, **General**. A new site starts with these; Jen or a site helper can add or archive one.
+- A post has a title and words; replies sit under it. No pictures at first (nothing to check for pictures, as in MCCE's channels). Links are fine for adults.
+- **Adults only.** No board for kids and no messages to or from kids: kids at the Feast have the hall and their parents (MCCE's lesson: a kids' board needs someone reading every message).
+- **No private messages.** To reach someone directly, use their directory phone or email, or a plan's note.
+- Your name and family name show on everything you post. **Report** on every post and reply; Jen or the site helper can hide one, and it stays hidden. You can change your post for 10 minutes, then it stands; you can always delete your own.
+- A short set of house rules, written by Jen on the admin page, shown once before the first post and one tap away after.
+- Phone numbers and addresses in a post are held for the poster to confirm ("This shows your phone number to everyone at the site. Post it?").
+- Updates when you open it or pull down, not live, to stay within the free allowance.
+- The board is plain on the server like the catalog (everyone at the site reads it), so the app says so: "Everyone at Pigeon Forge who uses Feast Planner can read this."
 
 **Second tithe wallet (each person's own).**
 - Your balance, what you put in from each paycheck, and what you've spent, by Feast category (Lodging, Food, Travel, Entertainment, Gifts, Other, plus your own).
@@ -83,8 +122,12 @@ How to read it: parts 1 to 3 say what people can do; parts 4 to 7 say how it's b
 | An invited plan | Everyone invited | Yes, that plan's own key |
 | Your email | The server, to send sign-in links | Kept for sign-in only; never shown to anyone |
 | Your display name and family name | Families and friends you've joined | Yes (inside the family or friend record) |
+| Who in your family is going to a church activity or open activity | Your family; the organizer of an open activity sees your family's name and counts | Yes for who; the counts (adults, kids by age band) are plain so every family can see them |
+| Open activities: what, when, where, organizer | Signed-in families at that site | No: posted to the site, like the catalog |
+| Your directory entry | Signed-in adults, only the parts you turned on | No: it's there to be found. Off until you turn it on |
+| Board posts and replies | Signed-in adults at that site | No: the screen says so |
 
-What the server can always see: that an account exists, its email (none for kids), which accounts are adults or kids in which family, who is friends with whom, who is invited to which plans (it has to, to pass keys along and to check a kid's saves), who made each change, sizes and times. Not names, places, plans, money or notes.
+What the server can always see: that an account exists, which families are going to which church or open activity and how many (adults, kids by age band), its email (none for kids), which accounts are adults or kids in which family, who is friends with whom, who is invited to which plans (it has to, to pass keys along and to check a kid's saves), who made each change, sizes and times. Not names, places, plans, money or notes.
 
 ---
 
@@ -137,7 +180,7 @@ Lifehack has one household and one key. Feast Planner has many people, many fami
 
 - **New phone, old phone still around**: sign in by email, then type the code your old phone shows. Done.
 - **Every phone lost, recovery sheet kept**: sign in by email, scan the sheet.
-- **Every phone lost, no sheet**: your own wallet and journal are gone (that's what "the server can't read it" means), but your family can let you back in: any family member's phone sees "Sam's new phone wants back in", checks the 6 digits match, and taps **Let them in**. Family plans and shared costs come back. The app says this plainly at sign-up, next to **Print my recovery sheet**.
+- **Every phone lost, no sheet**: your own wallet and journal are gone (that's what "the server can't read it" means), but your family can let you back in: any family member's phone sees "Sam's new phone wants back in" and asks **Is Sam with you?** **Yes**: check that Sam's new phone shows the same 6 digits, then **Let them in**. **No**: "Call or text Sam first and ask them to read you their 6 digits", and only when they match, **Let them in**. The digits only prove the two phones are talking to each other; seeing Sam, or hearing Sam, proves it's Sam (Jen, Dec 4). Family plans and shared costs come back. The app says this plainly at sign-up, next to **Print my recovery sheet**.
 - Synced passkeys (Google Password Manager on Android, iCloud Keychain on iPhone) carry the unlock to a new phone of the same kind by themselves, where the phone supports it; the code and sheet cover the rest.
 
 **Sending the email.** Cloudflare can't send email to just anyone for free by itself. Plan: **Resend's free tier** (3,000 emails a month, 100 a day) with its key as a secret Jen adds in the Cloudflare dashboard. If that's ever used up, sign-in falls back to **Join with a code** from a phone already signed in, and `/ops` says so in red. (Jen, Dec 4: email link or code, with Resend.)
@@ -152,7 +195,7 @@ Lifehack has one household and one key. Feast Planner has many people, many fami
 
 Same names and fields as Lifehack wherever the thing is the same, so moving data between the apps is a copy, not a translation.
 
-**Server tables (plain):** `accounts` (id, email (none for kids), kind: person or kid, canEdit (kids only, set by an adult), created, last seen), `devices` (per account, public key), `families` (id, created), `family_members` (family, account, role: adult or kid, locked family key), `shares` (plan id, account, locked plan key), `friends` (two accounts, agreed both ways), `codes` (sign-in, family join, add a phone; hashed, with expiry and tries), `records` (owner: account, kid account, family or share; id; kind; version; by: the account that saved it; encrypted blob), `files` (R2 keys, sizes), and the catalog tables below.
+**Server tables (plain):** `accounts` (id, email (none for kids), kind: person or kid, canEdit (kids only, set by an adult), created, last seen), `devices` (per account, public key), `families` (id, created), `family_members` (family, account, role: adult or kid, locked family key), `shares` (plan id, account, locked plan key), `friends` (two families, agreed both ways; see the social tables below), `codes` (sign-in, family join, add a phone; hashed, with expiry and tries), `records` (owner: account, kid account, family or share; id; kind; version; by: the account that saved it; encrypted blob), `files` (R2 keys, sizes), and the catalog tables below.
 
 **Inside the encrypted records**, the kinds and their fields, matching Lifehack:
 
@@ -172,6 +215,9 @@ Same names and fields as Lifehack wherever the thing is the same, so moving data
 | `members` | name, kidAdult, born (optional), accountId (if they have one), **canEdit** (a kid's calendar access, set by a parent) | Lifehack's people in a family |
 | `kid_money` | kid (member id), date, kind (in or spent), from (parent, gift, own), cat, amount, over, note, **parentExpense** (the parent's wallet expense it came from) | none (new) |
 | `plan_asks` | kid, date, slot, place or words, note, answer (added, not this time, or waiting), plan (the plan made from it) | none (new) |
+| `going` | activity (church or open), members going (member ids), members not going | none (new): the family's own record of who; the plain count goes to the server |
+
+**Plain server tables for the social parts:** `activity_counts` (activity, family, adults, kids by band: under 3, 3 to 5, 6 to 12, 13 to 17, age not given; updated with each change to the family's `going`), `open_activities` (site, year, family, what, day, time, until, where, catalogId, for, costAdult, costKid, limit, note, cancelled, hidden), `directory` (family, each detail with its own on/off; only what's on is kept), `friends` (two families, asked by, answered, when), `board_topics` (site, name, archived), `board_posts` (topic, parent post for a reply, account, title, words, edited, deleted, hidden), `reports` (what, by, when, handled by).
 
 The new field **catalogId** ties a saved stay or place to the catalog's entry, so when the catalog's hours, phone or menu change, everyone's saved copy can offer the update ("The Crab Shack changed its hours. Update?"), never overwriting their own notes.
 
@@ -184,6 +230,7 @@ Public, plain, read by everyone, cached on phones for offline. One set per Feast
 | What | Where it comes from | How it gets in |
 |---|---|---|
 | Holy-day dates and Feast days | The holy-day table in `core/holydays.js` (already in Lifehack) | Copied in |
+| Church activities (Family Day, teen dance, seniors' lunch…) | Each site's posted activity schedule | The same admin page as the sites; site helpers keep their own site's list |
 | Feast sites: city, hall, address, service times | COGWA's Feast pages, each year | **Admin page**: Jen pastes the page or list; Claude Haiku reads it into rows; Jen checks each one and taps **Publish**. A scheduled Haiku web search (Lifehack's H3 idea) can find new posts by itself and put them in Jen's queue, never live without her OK. |
 | Speaker schedules | Each site's posted schedule | The same admin page, plus a **site helper** role: a trusted person at each site Jen names, who can paste or fix that site's schedule from their phone. Speaker names matched to COGWA's minister list (the same list Lifehack's Bible study uses). |
 | Hotels | Each site's housing list (group rates, booking links, cut-off dates) | Admin page, as above |
@@ -310,14 +357,16 @@ If it grows past this during the Feast, Cloudflare's paid Workers plan is $5 a m
 | **5. Catalog: stays, places, activities** | Browse hotels, places to eat and things to do near the hall; save them; suggest and rate | OSM weekly pull, clean-food notes, catalogId updates |
 | **5b. Rate these places** | Anyone, with no app, rates places at their Feast site from a link or QR card; ratings show in Feast Planner (and later Mom's app) | The public `/rate` page, Turnstile, held notes on the admin page, the printable QR card |
 | **6. Second tithe wallet** | Set your Feast budget, log money in and expenses with photos, see what's left | Personal records, photos in R2 |
-| **7. Friends and invitations** | Connect with friends, invite them to a plan, see Going / Maybe / Can't and the group cost | Friend links, plan keys, shares |
+| **4b. Who's going** | Mark Going or Not going for each person on church activities; see the count with kids by age; post an open activity and join others' with one tap | `going` records, `activity_counts`, `open_activities`, Report and Hide on the admin page |
+| **7. Friends, the directory and invitations** | List your family in the directory if you want to, find families, add friends (code, QR, directory or link), accept or not, invite them to a plan, see Going / Maybe / Can't and the group cost | Family-to-family friends, directory switches, plan keys, shares |
 | **7b. Kids** | Set up a kid's phone, give them Feast money, lock or unlock their calendar editing, see and answer their asks | Kid accounts (no email), kid devices with a parent's OK, kid records kept under the kid's account, the server's edit check on every save |
 | **8. Shared costs** | Split a cost across families, track paybacks, I'll cover it, gifts | Copied Lifehack rules, cross-family shares |
 | **9. Lifehack reads the catalog** (Lifehack repo; replaces its own Find places with AI and H3) | In Mom's app: pick her site, add places and hotels from the Feast list, speakers filled in | CORS, catalog API, Lifehack prototype first |
 | **10. Lifehack link** (both repos) | In Mom's app: her family's plans and invitations show up; what she adds shows in Feast Planner | fpclient, fpId, two-way merge |
 | **11. The app on your phone, and polish** (Jen, Dec 4: PWA at the end) | Add Feast Planner to the home screen with its own icon, open it and use it with no signal, print the whole trip, the journal | Service worker, web app manifest and icons, offline queue, the forced update (as Lifehack's), print pages |
+| **12. The site's board** | Read and post on your Feast site's board by topic, reply, report a post | Board tables, house rules on the admin page, Report and Hide, held phone numbers |
 
-**Ready for the 2027 Feast (Oct 16; Jen, Dec 4).** Sessions **0 to 6, 5b and 11** are the must-haves, finished by **August 2027** so families can install it and plan before they travel. Session 11 (working with no signal) is on that list because signal at halls and hotels is often poor. Sessions 7, 7b, 8, 9 and 10 come next; if time runs short they follow after the Feast. The planned order stays; if the earlier sessions run late, session 11 moves up ahead of 7.
+**Ready for the 2027 Feast (Oct 16; Jen, Dec 4).** Sessions **0 to 6, 4b, 5b and 11** are the must-haves, finished by **August 2027** so families can install it and plan before they travel. Session 11 (working with no signal) is on that list because signal at halls and hotels is often poor. Sessions 7, 7b, 8, 9, 10 and 12 come next; if time runs short they follow after the Feast. The planned order stays; if the earlier sessions run late, session 11 moves up ahead of 7.
 
 Sessions 9 and 10 change Lifehack, so they follow Lifehack's CLAUDE.md (prototype and app together, side-by-side check when Jen asks).
 
@@ -359,3 +408,8 @@ Sessions 9 and 10 change Lifehack, so they follow Lifehack's CLAUDE.md (prototyp
 23. **No single organizer:** any adult in the family can do what the organizer did (part 1).
 24. **Ready for the Feast:** sessions 0 to 6, 5b and 11 by August 2027; the rest after if needed (part 10).
 25. **Smaller fixes:** a weekly GitHub Action warns when the copied Lifehack rules drift; a free map provider for Explore with its count on `/ops`; Explore shows an icon square when a place has no photo; the server's friend list is named in part 2; check in session 3 whether COGWA's housing and speaker lists are public.
+26. **Let them in:** the phone asks "Is Sam with you?"; if not, call or text Sam first and compare the 6 digits (part 5).
+27. **Church activities:** each family marks Going or Not going for each person; every family sees the count with kids by age band, never names (part 1, session 4b).
+28. **Open activities:** a family can post an activity for everyone at their site; others join with one tap and see the organizer and the count (part 1, session 4b).
+29. **Directory:** completely optional, every detail its own switch, adults only, kids never with contact details (part 1, session 7). Ideas from the MCCE co-op app's directory.
+30. **Friends and the board:** friends are family to family, added by code, QR, directory or link, with Accept or Not now; a board per Feast site for adults, by topic, with Report and Hide and no private messages (part 1, sessions 7 and 12). Ideas from the MCCE co-op app's RSVP counts, suggested events and channels.
