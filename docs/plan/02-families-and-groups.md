@@ -1,8 +1,8 @@
 # Families and groups
 
 **Setting up (Jen, Dec 4; shown in the prototype's Sign up).** After sign-up, two steps:
-- **Your family:** **Start a family** (family name → **Who's in your family**, with **Add someone without an account** → **Invite your family**: QR, code, **Send to**, **Copy link**), or **Join a family** with a code, which shows the family's people and **Join** / **Not this family**. Joining a family that is already in a group puts you in the group too, so the group step is skipped.
-- **Your group:** **Start a group** (group name and the housing setting → **Invite families**: QR, code, **Send to**, **Copy link**), **Join a group** with a code (the group's families and organizer, **Join** / **Not this group**), or **We travel alone**.
+- **Your family:** **Start a family** (family name → **Family members**, with **Add someone without an account** → **Invite your family**: QR, code, **Send to**, **Copy link**), or **Join a family** with a code, which shows the family's people and **Join** / **Not this family**. Joining a family that is already in a group puts you in the group too, so the group step is skipped.
+- **Your group:** **Start a group** (group name and the housing setting → **Invite families**: QR, code, **Send to**, **Copy link**), **Join a group** with a code (the group's families and organizer, **Join** / **Not this group**), or **No group**.
 - The same codes and invites stay on **My family** and **Our group** afterward.
 
 **Families.**

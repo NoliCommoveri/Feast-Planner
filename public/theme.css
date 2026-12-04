@@ -96,6 +96,8 @@ button.row:hover { background: var(--cream); }
 .cols { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); grid-template-rows: auto auto; column-gap: 0.6rem; row-gap: 0.3rem; }
 .cols > .field { grid-row: span 2; display: grid; grid-template-rows: subgrid; gap: 0.3rem; }
 .cols > .field > span { align-self: end; }
+.field.sub > span { font-weight: 600; color: var(--muted); }
+@supports not (grid-template-rows: subgrid) { .cols > .field { display: flex; flex-direction: column; justify-content: flex-end; } }
 .input { min-height: var(--tap); border-radius: var(--radius-sm); border: 1.5px solid var(--line-strong); background: var(--surface); padding: 0.55rem 0.8rem; width: 100%; }
 textarea.input { min-height: 5rem; resize: vertical; }
 .search { display: flex; align-items: center; gap: 0.5rem; background: var(--surface); border: 1.5px solid var(--line-strong); border-radius: 999px; padding: 0 0.9rem; min-height: var(--tap); }
