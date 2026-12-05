@@ -403,3 +403,6 @@ button.slide-card { cursor: pointer; }
 /* Explore's Sort: label and box on one line (decision 122). */
 .field.sort { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 0.6rem; }
 .field.sort .input { min-height: 2.6rem; padding-block: 0.35rem; }
+/* Planned and Our stay tags on Explore cards wrap instead of running past the card (decision 121). */
+.flip .face .tag { white-space: normal; max-width: 100%; text-align: left; line-height: 1.15; border-radius: 0.6rem; padding-top: 0.2rem; padding-bottom: 0.2rem; }
+@media (max-width: 340px) { .flip.mini .front .tag .ic { display: none; } }
