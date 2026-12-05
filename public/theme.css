@@ -300,7 +300,6 @@ button.slide-card { cursor: pointer; }
 .slide-card.person .avatar { width: 3rem; height: 3rem; }
 /* Who's going (decision 94): one sliding row per family. */
 .slider.people .track { grid-auto-columns: calc((100% - 1.5rem) / 4); gap: 0.5rem; }
-.slider.people.wide2 .track { grid-auto-columns: 46%; }
 .slide-card.who { gap: 0.3rem; padding: 0.55rem 0.25rem; }
 .slide-card.who .avatar { width: 2.4rem; height: 2.4rem; }
 .slide-card.who b { font-size: var(--text-sm); overflow-wrap: anywhere; }

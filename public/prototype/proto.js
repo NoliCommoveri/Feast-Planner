@@ -509,7 +509,7 @@ const whoGoing = (aid, date) => {
   }
   const all = fam.every((m) => GOING[aid].has(m.id));
   return `${sec(`Who's going from ${esc(famName(myFam()))}`)}<div class="card flush">${tick(all, 'Everyone', '', `data-act="goAll" data-id="${aid}"`)}</div>
-  ${slider(`go-${aid}`, fam.map((m) => { const st = GOING[aid].has(m.id) ? 'Going' : NOT_GOING[aid].has(m.id) ? 'Not going' : 'Not marked'; return `<div class="slide-card person who ${st === 'Going' ? 'on' : ''}"><span class="avatar">${initials(m.name)}</span><b>${esc(m.name)}${m.id === S.me ? ' (you)' : ''}</b><small>${esc(accessText(m))}</small><span class="seg mini"><button class="${st === 'Going' ? 'on' : ''}" data-act="go1" data-id="${aid}" data-m="${m.id}" data-v="1">Going</button><button class="${st === 'Not going' ? 'on' : ''}" data-act="go1" data-id="${aid}" data-m="${m.id}" data-v="0">Not going</button></span></div>`; }), 'people wide2')}`;
+  ${slider(`go-${aid}`, fam.map((m) => { const st = GOING[aid].has(m.id) ? 'Going' : NOT_GOING[aid].has(m.id) ? 'Not going' : 'Not marked'; return whoCard(m, st, `data-act="go1" data-id="${aid}" data-m="${m.id}" data-v="${st === 'Going' ? 0 : 1}" aria-pressed="${st === 'Going'}"`); }), 'people')}`;
 };
 
 SCREENS.activity = (id) => {
@@ -725,7 +725,7 @@ SCREENS.directory = () => bar('Directory', 'book', { back: true, actions: info('
   <div class="card flush">${DIRECTORY.map((d, i) => row({ avatar: initials(d.fam), name: esc(d.fam), sub: [d.adults, d.from, d.site].filter(Boolean).map(esc).join(' · '), attrs: `data-go="dir" data-id="${i}"`, chev: true })).join('')}</div>
   ${isFull() ? `<button class="btn main" data-go="listing">${ic('edit')} Our listing</button>` : `<button class="btn main" data-go="listing">${ic('edit')} My listing</button>`}
 </main>`;
-const contactRow = (icon, v, acts) => `<div class="row" style="cursor:default"><span class="sq t-blue">${ic(icon)}</span><span class="txt"><span class="name" style="white-space:nowrap">${esc(v)}</span></span>${acts.map(([l, m]) => `<button class="btn" style="min-height:2.4rem;padding:.2rem .8rem" data-act="toast" data-msg="${esc(m)} ${esc(v)}">${l}</button>`).join('')}</div>`;
+const contactRow = (icon, v, acts) => `<div class="row" style="cursor:default;flex-wrap:wrap"><span class="sq t-blue">${ic(icon)}</span><span class="txt" style="flex:1 1 7.5rem"><span class="name" style="white-space:nowrap">${esc(v)}</span></span><span style="display:flex;gap:.5rem;margin-left:auto">${acts.map(([l, m]) => `<button class="btn" style="min-height:2.4rem;padding:.2rem .8rem" data-act="toast" data-msg="${esc(m)} ${esc(v)}">${l}</button>`).join('')}</span></div>`;
 SCREENS.dir = (i) => {
   const d = DIRECTORY[i];
   const friend = FRIENDS[myFam()].includes(d.fam);
@@ -733,11 +733,11 @@ SCREENS.dir = (i) => {
   <div class="card flush">${[['hall', d.from], ['pin', `Feast: ${d.site}`], ['link', d.link]].filter(([, v]) => v).map(([i2, v]) => row({ icon: i2, name: esc(v) })).join('')}${d.phone ? contactRow('phone', d.phone, [['Call', 'Calls'], ['Text', 'Opens your messages to']]) : ''}${d.email ? contactRow('mail', d.email, [['Email', 'Opens your email to']]) : ''}</div>
   ${friend ? '<span class="tag green" style="align-self:center">Friends</span>' : `<button class="btn main" data-act="askFriend" data-f="${esc(d.fam)}">${ic('userPlus')} Add friend</button>`}</main>`;
 };
-// A friend family's page (decision 96): who they are, what they listed, Message, Invite to a plan, Remove friend.
+// A friend family's page (decision 96): who they are, what they listed, Message, Invite to something, Remove friend.
 SCREENS.friendFam = (name) => { const d = DIRECTORY.find((x) => x.fam === name) || { fam: name };
   return bar(name, '', { back: true }) + `<main class="screen"><div class="card" style="align-items:center;text-align:center"><span class="avatar" style="width:4rem;height:4rem;font-size:1.4rem">${initials(name)}</span><b style="font-size:var(--text-lg)">${esc(name)}</b>${d.adults ? `<div>${esc(d.adults)}</div>` : ''}${d.kids ? `<div class="sub" style="color:var(--muted)">${esc(d.kids)}</div>` : ''}<span class="tag green">Friends</span></div>
   <div class="card flush">${[['hall', d.from], ['pin', `Going to ${GOING_HERE[name] || d.site || SITE.short}`], ['link', d.link]].filter(([, v]) => v).map(([i2, v]) => row({ icon: i2, name: esc(v) })).join('')}${d.phone ? contactRow('phone', d.phone, [['Call', 'Calls'], ['Text', 'Opens your messages to']]) : ''}${d.email ? contactRow('mail', d.email, [['Email', 'Opens your email to']]) : ''}</div>
-  <div class="btns"><button class="btn" data-act="invitePick" data-f="${esc(name)}">${ic('userPlus')} Invite to a plan</button></div>
+  <div class="btns"><button class="btn" data-act="invitePick" data-f="${esc(name)}">${ic('userPlus')} Invite to something</button></div>
   <button class="btn main" data-go="chat" data-id="${esc(famChatId(name))}">${ic('chat')} Message</button>
   <button class="btn quiet" data-act="unfriendAsk" data-f="${esc(name)}">${ic('trash')} Remove friend</button>
 </main>`; };
@@ -1041,9 +1041,9 @@ SHEETS.addMember = () => sheetHead('Add someone without an account') + `<label c
 SHEETS.kidPhone = (o) => sheetHead(`Set up ${PEOPLE[o.id].name}'s phone`) + `<div class="card"><div>On ${esc(PEOPLE[o.id].name)}'s phone, open feast.immotus.app and tap <b>I'm a kid</b>. Type the code it shows.</div><input class="input" placeholder="XXXX-XXXX" style="text-transform:uppercase"></div><div class="card"><div>Both phones show:</div><div class="digits">605 271</div></div><button class="btn main" data-act="kidPhoneDone" data-id="${o.id}">Yes, set it up</button>`;
 SHEETS.confirm = (o) => sheetHead(o.msg) + `${o.sub ? `<div class="card" style="flex-direction:row;align-items:center;justify-content:space-between;gap:.5rem"><span>${esc(o.sub)}</span>${info(o.i || 'leaveGroup')}</div>` : ''}<div class="btns"><button class="btn danger" data-act="confirmed" data-ok="${esc(o.ok)}">Yes</button><button class="btn quiet" data-act="close">Cancel</button></div>`;
 SHEETS.split = (o) => { const p = placeById(o.id); return sheetHead(`${p.stars.toFixed(1)}★ from ${p.app + p.pub} people`) + `<div class="card flush">${row({ icon: 'users', name: `${p.app} Feast Planner families` })}${row({ icon: 'star', name: `${p.pub} others` })}</div><div>${info('rating')}</div>`; };
-// Invite to a plan from a friend: your upcoming plans; picking one opens Invite with that friend ticked (decision 85).
+// Invite to something from a friend: your upcoming plans; picking one opens Invite with that friend ticked (decision 85).
 SHEETS.invitePick = (o) => { const mine = PLANS.filter((p) => p.fam === myFam() && p.vis !== 'me' && p.date >= today()).sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
-  return sheetHead(`Invite ${esc(o.f)} to`) + `<div class="card flush">${mine.map((p) => row({ icon: slotIcon(p)[0], tint: slotIcon(p)[1], name: esc(p.title), sub: `${dayShort(p.date)} · ${time12(p.time)}`, attrs: `data-act="invite" data-id="${p.id}" data-f="${esc(o.f)}"`, chev: true })).join('') || '<div class="empty">No upcoming plans</div>'}</div>`; };
+  return sheetHead(`Invite ${esc(o.f)} to`) + `<div class="card flush">${mine.map((p) => row({ icon: slotIcon(p)[0], tint: slotIcon(p)[1], name: esc(p.title), sub: `${dayShort(p.date)} · ${time12(p.time)}`, attrs: `data-act="invite" data-id="${p.id}" data-f="${esc(o.f)}"`, chev: true })).join('') || '<div class="empty">Nothing coming up</div>'}</div>`; };
 // A report opens in full: what was said, who, where, who reported it, with Hide and Keep (decision 88).
 SHEETS.report = (o) => { const r = REPORTS.find((x) => x.id === o.id); return sheetHead(esc(r.head)) + `<div class="card">${r.title ? `<b style="font-size:var(--text-lg)">${esc(r.title)}</b>` : ''}${r.lines.map((l) => `<div class="sub" style="color:var(--muted)">${esc(l)}</div>`).join('')}<p style="margin:0">${esc(r.words)}</p></div>
   <div class="note">${ic('flag')} ${esc(r.by)}</div>

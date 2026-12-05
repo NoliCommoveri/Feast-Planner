@@ -11,7 +11,7 @@
 **Friends (Jen, Dec 4).** Friends are **family to family**: once the Lees and the Carsons are friends, every adult in both families can invite the other family and see them in **Friends going**.
 - **Add a friend** three ways: show your **friend code** or QR on your phone and they scan or type it (in person at the hall); tap **Add friend** on their directory entry; or send a friend link in a text.
 - The other family gets "The Carsons want to be friends" with **Accept** or **Not now**. Any adult in that family can answer. **Not now** says nothing to the asker; it just stays waiting for them.
-- **A friend's page** (decision 96): tap a friend to see their adults, what they listed in the directory (kids' first names only if listed), **Invite to a plan**, **Message** and **Remove friend**.
+- **A friend's page** (decision 96): tap a friend to see their adults, what they listed in the directory (kids' first names only if listed), **Invite to something**, **Message** and **Remove friend**.
 - **Remove friend** from the family page, at any time, by any adult; the other family isn't told. Removing a friend takes them off future invitations, not plans they already joined.
 - A kid can tap **Add friend** on a friend's family; it goes to a parent first, as their invitations do.
 

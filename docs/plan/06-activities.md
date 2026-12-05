@@ -1,7 +1,7 @@
 # Church activities and open activities
 
 **Church activities: who's going (Jen, Dec 4).** The church runs activities at each Feast site (Family Day, the teen dance, the young adults' outing, the seniors' lunch, the kids' choir). They're in the catalog with the services, posted from the site's schedule on the admin page like everything else (file 04).
-- On each one, a family marks **Going** or **Not going** for each person: a tick list of the family's members with **Everyone** at the top, one save. Changeable up to the start. It goes on the family's calendar by itself.
+- On each one, a family marks **Going** or **Not going** for each person: a row of small cards, four across, one per family member (tap a card to switch it between Going and Not going), with **Everyone** above them (decision 99). Changeable up to the start. It goes on the family's calendar by itself.
 - **Every family sees the count**, never the names: "42 going: 30 adults, 12 kids (3 under 3, 4 ages 3 to 5, 3 ages 6 to 12, 2 teens 13 to 17)". A kid's age band comes from their birth date on the activity's day; a kid with no birth date counts as "kid, age not given".
 - Jen and that site's coordinators see the same counts (whoever runs the activity at the church needs a number for chairs and food), and nobody sees names.
 - A kid with **Can change the family's plans** off taps **I want to go**, and it goes to a parent as an **Ask to add**, as any plan does.
