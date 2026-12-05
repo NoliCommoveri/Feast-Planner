@@ -1,6 +1,6 @@
 # Review 05: Church activities and open activities
 
-**Status:** planned. Prototype only (decision 46): nothing is built in the app.
+**Status:** in review (started Dec 5). Prototype only (decision 46): nothing is built in the app.
 
 **The feature:** Going or Not going for each person on church activities, counts with kids by age; posting an open activity and joining others' with one tap; Report and Hide.
 
