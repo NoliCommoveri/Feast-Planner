@@ -277,7 +277,7 @@ const INFO = {
 const S = {
   when: 'during', me: 'jen', page: 'app', tab: 'home', stack: [], day: '', sheet: null, pop: null, toast: null,
   alerts: { status: true, msgs: true }, muted: new Set(), drafts: {}, agreed: new Set(),
-  folds: new Set(), flipped: new Set(), slides: {}, exploreQ: '', exSub: '', exMore: {}, svcDay: '', saved: new Set(['cafe', 'golf']), boardTopic: '', signup: 'email', suHist: [], suAlone: false, rate: { tab: 'eat', step: 'list', place: '', stars: 0, tips: new Set(), kids: '', again: '' }, admin: 'queue', kmTab: 'all', links: {}, adminPaste: '',
+  folds: new Set(), flipped: new Set(), slides: {}, exploreQ: '', exSub: '', exSort: 'near', exMore: {}, svcDay: '', saved: new Set(['cafe', 'golf']), boardTopic: '', signup: 'email', suHist: [], suAlone: false, rate: { tab: 'eat', step: 'list', place: '', stars: 0, tips: new Set(), kids: '', again: '' }, admin: 'queue', kmTab: 'all', links: {}, adminPaste: '',
 };
 const me = () => PEOPLE[S.me];
 const myFam = () => me().fam;
@@ -616,12 +616,17 @@ SCREENS.open = (id) => {
 </main>`;
 };
 
-const EX_KINDS = [['eat', 'Food', 'fork', 't-orange'], ['do', 'Activities', 'mountain', 't-green'], ['stay', 'Hotels', 'bed', 't-blue'], ['saved', 'Saved', 'heart', 't-gold']];
+const EX_KINDS = [['eat', 'Food', 'fork', 't-orange'], ['do', 'Activities', 'mountain', 't-green'], ['stay', 'Hotels', 'bed', 't-blue'], ['saved', 'Saved', 'heart', 't-gold'], ['planned', 'Planned', 'check', 't-green']];
 const EX_SHOW = 6; // the closest 6 to the hall, then Show more (decision 69)
-const exList = (k) => PLACES.filter((p) => (k === 'saved' ? S.saved.has(p.id) : p.kind === k)).sort((a, b) => a.mi - b.mi);
+// A place on this Feast's plans (yours or your group's), or your stay: the day it's planned, or true for the stay (decision 121).
+const plannedOn = (id) => { if (!minor() && curStayPlace() === id) return true; const d = PLANS.filter((p) => p.place === id && canSee(p) && p.date >= TRIP[0] && p.date <= TRIP[TRIP.length - 1]).map((p) => p.date).sort()[0] || OPEN.filter((o) => o.place === id && [...GOING[o.id]].some((m) => PEOPLE[m].fam === myFam())).map((o) => o.date).sort()[0]; return d || false; };
+const priceOf = (p) => (p.kind === 'stay' ? Number((p.price.match(/\$(\d+)/) || [0, 0])[1]) : p.adult || 0);
+const EX_SORTS = [['near', 'Closest', (a, b) => a.mi - b.mi], ['stars', 'Best rated', (a, b) => b.stars - a.stars], ['low', 'Price: low to high', (a, b) => priceOf(a) - priceOf(b)], ['high', 'Price: high to low', (a, b) => priceOf(b) - priceOf(a)], ['az', 'A to Z', (a, b) => a.name.localeCompare(b.name)], ['za', 'Z to A', (a, b) => b.name.localeCompare(a.name)]];
+const exSorted = (list) => { const f = EX_SORTS.find((x) => x[0] === S.exSort)[2]; return [...list].sort((a, b) => f(a, b) || a.mi - b.mi); };
+const exList = (k) => PLACES.filter((p) => (k === 'saved' ? S.saved.has(p.id) : k === 'planned' ? plannedOn(p.id) : p.kind === k)).sort((a, b) => a.mi - b.mi);
 const exBack = (p) => (p.kind === 'stay' ? `<span class="sub">${esc(p.price)}</span>` : p.tip ? `<span class="tip">${ic('leaf')} ${esc(p.tip)}</span>` : `<span class="sub">${costText(p)}</span>`);
 const exRow = (p) => { const on = S.flipped.has(p.id); return `<div class="flip mini ${on ? 'flipped' : ''}" tabindex="0" role="button" data-flip="${p.id}" aria-label="${esc(p.name)}, ${on ? 'show front' : 'show details'}"><div class="flip-in">
-  <div class="face front" aria-hidden="${on}"><span class="pic-sq ${p.tint}">${ic(p.icon)}</span><span class="txt"><span class="name">${esc(p.name)}</span><span class="sub">${placeLine(p)}</span>${p.kind === 'stay' && !minor() && curStayPlace() === p.id ? `<span class="tag green" style="align-self:flex-start">${ic('check')} Our stay</span>` : ''}</span><button class="heart ${S.saved.has(p.id) ? 'on' : ''}" data-act="save" data-id="${p.id}" aria-label="Save">${ic(S.saved.has(p.id) ? 'heartFill' : 'heart')}</button><span class="turn" aria-hidden="true">${ic('turn')}</span></div>
+  <div class="face front" aria-hidden="${on}"><span class="pic-sq ${p.tint}">${ic(p.icon)}</span><span class="txt"><span class="name">${esc(p.name)}</span><span class="sub">${placeLine(p)}</span>${(() => { const on = plannedOn(p.id); return on === true ? `<span class="tag green" style="align-self:flex-start">${ic('check')} Our stay</span>` : on ? `<span class="tag green" style="align-self:flex-start">${ic('check')} Planned · ${dayShort(on)}</span>` : ''; })()}</span><button class="heart ${S.saved.has(p.id) ? 'on' : ''}" data-act="save" data-id="${p.id}" aria-label="Save">${ic(S.saved.has(p.id) ? 'heartFill' : 'heart')}</button><span class="turn" aria-hidden="true">${ic('turn')}</span></div>
   <div class="face back" aria-hidden="${!on}" aria-label="${esc(p.name)}">${exBack(p)}<div class="btns two">${dirBtn(`${p.name}, ${SITE.name}`)}<button class="btn" data-go="place" data-id="${p.id}">${ic('chevR')} Details</button></div><span class="turn" aria-hidden="true">${ic('turn')}</span></div>
 </div></div>`; };
 const exRows = (list, key) => { const more = S.exMore[key] ? list.length : EX_SHOW; return `<div class="flips">${list.slice(0, more).map(exRow).join('') || '<div class="card"><div class="empty">No places match</div></div>'}</div>${list.length > more ? `<button class="btn quiet" data-act="exMore" data-k="${esc(key)}">Show ${list.length - more} more</button>` : ''}`; };
@@ -641,10 +646,11 @@ SCREENS.explore = () => {
 SCREENS.exCat = (k) => {
   const [, title] = EX_KINDS.find((x) => x[0] === k);
   const all = exList(k);
-  const subs = k === 'saved' ? [] : [...new Set(all.map((p) => p.cat))];
+  const subs = k === 'saved' || k === 'planned' ? [] : [...new Set(all.map((p) => p.cat))];
   const sub = subs.includes(S.exSub) ? S.exSub : '';
-  const list = all.filter((p) => !sub || p.cat === sub);
+  const list = exSorted(all.filter((p) => !sub || p.cat === sub));
   return bar(title, '', { back: true }) + `<main class="screen">
+  ${all.length > 1 ? `<label class="field sort"><span>Sort</span><select class="input" data-exsort>${EX_SORTS.map(([v, n]) => `<option value="${v}" ${S.exSort === v ? 'selected' : ''}>${n}</option>`).join('')}</select></label>` : ''}
   ${subs.length > 1 ? `<div class="chips"><button class="chip ${!sub ? 'on' : ''}" data-act="exSub" data-c="">All</button>${subs.map((c) => `<button class="chip ${sub === c ? 'on' : ''}" data-act="exSub" data-c="${esc(c)}">${esc(c)}</button>`).join('')}</div>` : ''}
   ${exRows(list, `${k}|${sub}`)}
 </main>`;
@@ -1538,6 +1544,7 @@ root.addEventListener('click', (e) => {
   if (fn) { fn(el.dataset); render(); if (S.jump) { S.jump = false; jumpNow(); } }
 });
 root.addEventListener('change', (e) => {
+  if (e.target.hasAttribute('data-exsort')) { S.exSort = e.target.value; S.exMore = {}; render(); return; }
   if (e.target.hasAttribute('data-coordsite')) { S.coordSite = e.target.value; render(); return; }
   const k = e.target.dataset.demo;
   if (k === 'page') { S.fromApp = false; S.suInvite = e.target.value === 'signupInvite'; S.suSite = ''; S.signup = 'email'; S.suHist = []; S.page = S.suInvite ? 'signup' : e.target.value; S.sheet = null; S.admin = S.page === 'admin' ? 'sites' : 'queue'; }

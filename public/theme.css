@@ -400,3 +400,6 @@ button.slide-card { cursor: pointer; }
 .time small { display: block; font-weight: 400; font-size: var(--text-xs); color: var(--muted); margin-top: 0.1rem; }
 .row .end small { display: block; font-weight: 400; font-size: var(--text-xs); color: var(--muted); text-align: right; }
 .tiles.compact .tile { justify-content: flex-start; }
+/* Explore's Sort: label and box on one line (decision 122). */
+.field.sort { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 0.6rem; }
+.field.sort .input { min-height: 2.6rem; padding-block: 0.35rem; }
