@@ -295,6 +295,18 @@ button.slide-card { cursor: pointer; }
 .slide-card .picked .ic { width: 1rem; height: 1rem; }
 .slide-card.person { align-items: center; text-align: center; }
 .slide-card.person .avatar { width: 3rem; height: 3rem; }
+/* Who's going (decision 94): one sliding row per family. */
+.slider.people .track { grid-auto-columns: calc((100% - 1.5rem) / 4); gap: 0.5rem; }
+.slider.people.wide2 .track { grid-auto-columns: 46%; }
+.slide-card.who { gap: 0.3rem; padding: 0.55rem 0.25rem; }
+.slide-card.who .avatar { width: 2.4rem; height: 2.4rem; }
+.slide-card.who b { font-size: var(--text-sm); overflow-wrap: anywhere; }
+.slide-card.who.on { border-color: var(--green); }
+.seg.mini { width: 100%; }
+.seg.mini button { font-size: var(--text-xs); min-height: 2.6rem; padding: 0 0.2rem; }
+.famwho { display: flex; flex-direction: column; gap: 0.3rem; }
+.famwho-head { display: flex; align-items: baseline; justify-content: space-between; gap: 0.5rem; }
+.famwho-head small { color: var(--muted); font-size: var(--text-xs); white-space: nowrap; }
 .slide-photo { height: 10rem; border-radius: var(--radius); display: grid; place-items: center; position: relative; overflow: hidden; }
 .slide-photo .ic { width: 3rem; height: 3rem; }
 .slide-photo .cap { position: absolute; left: 0; right: 0; bottom: 0; background: var(--navy); color: #fff; font-weight: 700; font-size: var(--text-sm); padding: 0.35rem 0.7rem; }

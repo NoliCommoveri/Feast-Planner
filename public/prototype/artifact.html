@@ -303,6 +303,18 @@ button.slide-card { cursor: pointer; }
 .slide-card .picked .ic { width: 1rem; height: 1rem; }
 .slide-card.person { align-items: center; text-align: center; }
 .slide-card.person .avatar { width: 3rem; height: 3rem; }
+/* Who's going (decision 94): one sliding row per family. */
+.slider.people .track { grid-auto-columns: calc((100% - 1.5rem) / 4); gap: 0.5rem; }
+.slider.people.wide2 .track { grid-auto-columns: 46%; }
+.slide-card.who { gap: 0.3rem; padding: 0.55rem 0.25rem; }
+.slide-card.who .avatar { width: 2.4rem; height: 2.4rem; }
+.slide-card.who b { font-size: var(--text-sm); overflow-wrap: anywhere; }
+.slide-card.who.on { border-color: var(--green); }
+.seg.mini { width: 100%; }
+.seg.mini button { font-size: var(--text-xs); min-height: 2.6rem; padding: 0 0.2rem; }
+.famwho { display: flex; flex-direction: column; gap: 0.3rem; }
+.famwho-head { display: flex; align-items: baseline; justify-content: space-between; gap: 0.5rem; }
+.famwho-head small { color: var(--muted); font-size: var(--text-xs); white-space: nowrap; }
 .slide-photo { height: 10rem; border-radius: var(--radius); display: grid; place-items: center; position: relative; overflow: hidden; }
 .slide-photo .ic { width: 3rem; height: 3rem; }
 .slide-photo .cap { position: absolute; left: 0; right: 0; bottom: 0; background: var(--navy); color: #fff; font-weight: 700; font-size: var(--text-sm); padding: 0.35rem 0.7rem; }
@@ -1199,9 +1211,18 @@ const planRow = (p) => {
 };
 const churchTotal = (a) => addCounts([a.others, countOf([...GOING[a.id]].map((m) => PEOPLE[m]), a.date)]);
 const openTotal = (o) => addCounts([...o.joined.map((j) => j.c), countOf([...GOING[o.id]].map((m) => PEOPLE[m]), o.date)]);
-const churchRow = (a) => { const c = churchTotal(a); return row({ icon: 'hall', tint: 't-blue', name: esc(a.title), sub: `${dayShort(a.date)} · ${time12(a.time)} · ${c.adults + c.kids} going`, attrs: `data-go="activity" data-id="${a.id}"`, chev: true }); };
+// Friend families going (decision 95): family names only, to the families they're friends with; never people or kids.
+const FRIEND_GOING = { a1: ['The Lees', 'The Parkers'], a2: ['The Lees'], a5: ['The Ortizes'] };
+const friendsGoing = (x) => (minor() && isKid() ? [] : (x.joined ? x.joined.map((j) => j.fam) : FRIEND_GOING[x.id] || []).filter((f) => FRIENDS[myFam()].includes(f)));
+const friendsLine = (x) => { const f = friendsGoing(x); return f.length ? ` · ${f.length === 1 ? '1 friend family' : `${f.length} friend families`}` : ''; };
+const friendsCard = (x) => { const f = friendsGoing(x); return f.length ? `<div class="card flush">${row({ icon: 'users', tint: 't-green', name: esc(f.join(', ')), sub: 'Friends going' })}</div>` : ''; };
+// Who's going as sliding rows of people, one row per family (decision 94).
+const whoCard = (m, state, act = '') => `<${act ? 'button' : 'div'} class="slide-card person who ${state === 'Going' ? 'on' : ''}" ${act}><span class="avatar">${initials(m.name)}</span><b>${esc(m.name)}${m.id === S.me ? ' (you)' : ''}</b><span class="tag ${state === 'Going' ? 'green' : 'muted'}">${state}</span></${act ? 'button' : 'div'}>`;
+const famWhoRow = (key, f, cards, sub) => { if (f === myFam()) return `<div class="famwho"><div class="famwho-head"><b>${esc(famName(f))} (you)</b><small>${esc(sub)}</small></div>${slider(key, cards, 'people')}</div>`;
+  const on = S.folds.has(key); return `<div class="famwho"><button class="fold famwho-head ${on ? 'on' : ''}" data-act="fold" data-k="${key}" aria-expanded="${on}"><b>${esc(famName(f))}</b><span class="end"><small>${esc(sub)}</small>${ic('chevR', 'chev')}</span></button>${on ? slider(key, cards, 'people') : ''}</div>`; };
+const churchRow = (a) => { const c = churchTotal(a); return row({ icon: 'hall', tint: 't-blue', name: esc(a.title), sub: `${dayShort(a.date)} · ${time12(a.time)} · ${c.adults + c.kids} going${friendsLine(a)}`, attrs: `data-go="activity" data-id="${a.id}"`, chev: true }); };
 const hostName = (o) => (o.host === myFam() ? `${famName(o.host)} (you)` : FAMS[o.host] ? famName(o.host) : o.host);
-const openRow = (o) => { const c = openTotal(o); return row({ icon: 'ticket', tint: 't-gold', name: esc(o.title), sub: `${esc(hostName(o))} · ${dayShort(o.date)} · ${c.adults + c.kids} going`, attrs: `data-go="open" data-id="${o.id}"`, chev: true }); };
+const openRow = (o) => { const c = openTotal(o); return row({ icon: 'ticket', tint: 't-gold', name: esc(o.title), sub: `${esc(hostName(o))} · ${dayShort(o.date)} · ${c.adults + c.kids} going${friendsLine(o)}`, attrs: `data-go="open" data-id="${o.id}"`, chev: true }); };
 
 SCREENS.cal = () => {
   const d = S.day || dayDefault();
@@ -1267,12 +1288,11 @@ SCREENS.plan = (id) => {
   </div>
   ${pl ? `<div class="card flush">${row({ icon: pl.icon, tint: pl.tint, name: esc(pl.name), sub: placeLine(pl), attrs: `data-go="place" data-id="${pl.id}"`, chev: true })}</div>` : ''}
   ${p.date < today() && p.vis !== 'me' ? `${sec('Did you go?')}<div class="seg">${[['yes', 'Went'], ['no', "Didn't go"]].map(([k, l]) => `<button class="${(p.went || {})[myFam()] === k ? 'on' : ''}" data-act="planWent" data-id="${p.id}" data-v="${k}">${l}</button>`).join('')}</div>` : ''}
-  ${shared ? `${sec("Who's going")}<div class="card flush">${(p.vis === 'group' ? G(p.group).fams : [p.fam]).map((f) => { const ids = whoOf(p, f); return row({ avatar: initials(famName(f)), name: esc(famName(f)) + (f === myFam() ? ' (you)' : ''), sub: ids.length ? (ids.length === famMembers(f).length ? `Everyone: ${esc(names(ids))}` : esc(names(ids))) : 'Not going', attrs: f === myFam() && canChange ? `data-act="pickWho" data-id="${p.id}"` : '', chev: f === myFam() && canChange }); }).join('')}</div>` : ''}
-  ${(p.vis === 'group' || p.vis === 'family') && !p.fromInvite && p.status?.kind !== 'cancel' && p.date >= today() ? `<div class="btns"><button class="btn" data-act="late" data-id="${p.id}" data-fam="${p.vis === 'family' ? 1 : ''}">${ic('clock')} I'm running late</button></div>` : ''}
+  ${shared ? `${sec("Who's going")}${(p.vis === 'group' ? G(p.group).fams : [p.fam]).map((f) => { const ids = whoOf(p, f); const mineF = f === myFam() && canChange; return famWhoRow(`who-${p.id}-${f}`, f, famMembers(f).map((m) => whoCard(m, ids.includes(m.id) ? 'Going' : 'Not going', mineF ? `data-act="planWho" data-id="${p.id}" data-m="${m.id}" aria-pressed="${ids.includes(m.id)}"` : '')), ids.length ? (ids.length === famMembers(f).length ? 'Everyone' : `${ids.length} of ${famMembers(f).length}`) : 'Not going'); }).join('')}` : ''}
   ${p.invited ? `${sec("Who's coming")}<div class="card flush">${row({ avatar: initials(famName(p.fam)), name: esc(famName(p.fam)), sub: familyLine(famHeads(p.fam, p.date)), end: 'Host' })}${p.invited.map((i) => row({ avatar: initials(i.fam), name: esc(i.fam), sub: familyLine(i.c), end: i.ans || 'Waiting' })).join('')}</div>
     <div class="card"><b>${p.invited.filter((i) => i.ans !== "Can't").length + 1} families · ${familyLine(heads)}</b></div>${ownCost(pl, whoOf(p, myFam()), p.date)}` : ''}
   ${p.fromInvite ? (() => { const i = INVITES_IN.find((x) => x.id === p.fromInvite); return `<div class="card flush">${row({ avatar: initials(i.from), name: `Your answer: ${esc(i.ans)}`, sub: `Host: ${esc(i.from)}`, attrs: `data-go="invitation" data-id="${i.id}"`, chev: true })}</div>${ownCost(i.place && placeById(i.place), whoOf(p, myFam()), p.date)}`; })() : ''}
-  ${canMessage() && canChatPlan(p) ? `<button class="btn" data-go="chat" data-id="p:${p.id}">${ic('chat')} Message</button>` : ''}
+  ${(() => { const late = (p.vis === 'group' || p.vis === 'family') && !p.fromInvite && p.status?.kind !== 'cancel' && p.date >= today() ? `<button class="btn" data-act="late" data-id="${p.id}" data-fam="${p.vis === 'family' ? 1 : ''}">${ic('clock')} I'm running late</button>` : ''; const msg = canMessage() && canChatPlan(p) ? `<button class="btn" data-go="chat" data-id="p:${p.id}">${ic('chat')} Message</button>` : ''; return late || msg ? `<div class="btns">${late}${msg}</div>` : ''; })()}
   <div class="btns">${mine && !p.fromInvite && (!minor() || me().canEdit) ? `<button class="btn" data-act="invite" data-id="${p.id}">${ic('userPlus')} Invite</button>` : ''}${isTeen() ? `<button class="btn" data-act="kidSpend">${ic('wallet')} I spent money</button>` : ''}${!minor() ? `<button class="btn" data-act="logExpense" data-note="${esc(p.title)}" data-cat="${expenseCat(p)}">${ic('wallet')} Log expense</button>` : ''}</div>
   ${canChange && p.status?.kind !== 'cancel' ? `<div class="btns"><button class="btn quiet" data-act="addPlan" data-id="${p.id}">${ic('edit')} Change</button>${p.vis === 'me' ? `<button class="btn danger" data-act="deletePlan" data-id="${p.id}">${ic('trash')} Delete</button>` : `<button class="btn danger" data-act="cancelPlan" data-id="${p.id}">${ic('x')} Cancel plan</button>`}</div>` : ''}
 </main>`;
@@ -1329,10 +1349,8 @@ const whoGoing = (aid, date) => {
     return `${sec('You')}<div class="card"><div>${on ? `${ic('check')} You're going` : 'Not marked'}</div>${may ? `<button class="btn main" data-act="goSelf" data-id="${aid}">${on ? "I can't go" : "I'm going"}</button>` : `<button class="btn main" data-act="askGo" data-id="${aid}">I want to go</button>`}</div>`;
   }
   const all = fam.every((m) => GOING[aid].has(m.id));
-  return `${sec(`Who's going from ${esc(famName(myFam()))}`)}<div class="card flush">
-    ${tick(all, 'Everyone', '', `data-act="goAll" data-id="${aid}"`)}
-    ${fam.map((m) => `<div class="row" style="cursor:default;flex-wrap:wrap"><span class="avatar">${initials(m.name)}</span><span class="txt" style="min-width:6.5rem"><span class="name">${esc(m.name)}</span><span class="sub">${accessText(m)}</span></span><span class="seg" style="width:11rem;margin-left:auto"><button class="${GOING[aid].has(m.id) ? 'on' : ''}" data-act="go1" data-id="${aid}" data-m="${m.id}" data-v="1">Going</button><button class="${NOT_GOING[aid].has(m.id) ? 'on' : ''}" data-act="go1" data-id="${aid}" data-m="${m.id}" data-v="0">Not going</button></span></div>`).join('')}
-  </div>`;
+  return `${sec(`Who's going from ${esc(famName(myFam()))}`)}<div class="card flush">${tick(all, 'Everyone', '', `data-act="goAll" data-id="${aid}"`)}</div>
+  ${slider(`go-${aid}`, fam.map((m) => { const st = GOING[aid].has(m.id) ? 'Going' : NOT_GOING[aid].has(m.id) ? 'Not going' : 'Not marked'; return `<div class="slide-card person who ${st === 'Going' ? 'on' : ''}"><span class="avatar">${initials(m.name)}</span><b>${esc(m.name)}${m.id === S.me ? ' (you)' : ''}</b><small>${esc(accessText(m))}</small><span class="seg mini"><button class="${st === 'Going' ? 'on' : ''}" data-act="go1" data-id="${aid}" data-m="${m.id}" data-v="1">Going</button><button class="${st === 'Not going' ? 'on' : ''}" data-act="go1" data-id="${aid}" data-m="${m.id}" data-v="0">Not going</button></span></div>`; }), 'people wide2')}`;
 };
 
 SCREENS.activity = (id) => {
@@ -1342,6 +1360,7 @@ SCREENS.activity = (id) => {
   <div>${ic('pin')} ${esc(a.where)}</div><div><span class="tag">${esc(a.forWho)}</span> <span class="tag muted">Church activity</span></div></div>
   <div class="btns two">${dirBtn(a.addr || a.where)}${cogwaBtn()}</div>
   ${countCard(churchTotal(a))}
+  ${friendsCard(a)}
   ${whoGoing(a.id, a.date)}
 </main>`;
 };
@@ -1359,6 +1378,7 @@ SCREENS.open = (id) => {
   ${o.note ? `<div>${esc(o.note)}</div>` : ''}</div>
   ${o.status ? `<div class="card alert">${ic(o.status.kind === 'late' ? 'clock' : 'bell')}<b>${esc(statusText(o.status))}</b>${o.status.kind !== 'late' && !FAMS[o.status.by] && !PEOPLE[o.status.by] ? `<div>From ${esc(o.status.by)}</div>` : ''}</div>` : ''}
   ${countCard(openTotal(o))}
+  ${friendsCard(o)}
   ${mineHost && !isKid() && o.status?.kind !== 'cancel' ? `<div class="btns"><button class="btn" data-act="late" data-id="${o.id}" data-open="1">${ic('clock')} I'm running late</button></div>` : ''}
   ${mineHost ? `${sec(`Families joined ${info('host')}`)}<div class="card flush">${o.joined.map((j) => row({ avatar: initials(j.fam), name: esc(j.fam), sub: familyLine(j.c) })).join('')}${row({ avatar: initials(famName(myFam())), name: `${esc(famName(myFam()))} (you)`, sub: familyLine(countOf([...GOING[o.id]].map((m) => PEOPLE[m]), o.date)) })}</div>
     ${o.status?.kind === 'cancel' ? '' : `<div class="btns"><button class="btn quiet" data-act="newOpen" data-id="${o.id}">${ic('edit')} Change</button><button class="btn danger" data-act="cancelOpen" data-id="${o.id}">Cancel activity</button></div>`}`
@@ -2039,6 +2059,7 @@ const ACT = {
   sendVia: (d) => { const w = S.sheet.o.what; close(); toast(d.how === 'email' ? `Opens your email to ${d.to} with ${w}` : d.how === 'text' ? `Opens your messages to ${d.to} with ${w}` : `Opens your messages with ${w}`); },
   whoAll: () => { const o = S.sheet.o; const fam = famMembers(myFam()).map((m) => m.id); o.whoPick = (o.whoPick || fam).length === fam.length ? [] : fam; },
   whoOne: (d) => { const o = S.sheet.o; const l = [...(o.whoPick || famMembers(myFam()).map((m) => m.id))]; const i = l.indexOf(d.m); if (i >= 0) l.splice(i, 1); else l.push(d.m); o.whoPick = l; },
+  planWho: (d) => { const p = PLANS.find((x) => x.id === d.id); const l = [...whoOf(p, myFam())]; const i = l.indexOf(d.m); if (i >= 0) l.splice(i, 1); else l.push(d.m); p.who = { ...(p.who || {}), [myFam()]: l }; },
   pickWho: (d) => { const p = PLANS.find((x) => x.id === d.id); open('pickWho', { id: d.id, whoPick: [...whoOf(p, myFam())] }); },
   saveWho: () => { const o = S.sheet.o; const p = PLANS.find((x) => x.id === o.id); p.who = { ...(p.who || {}), [myFam()]: o.whoPick }; close(); toast(o.whoPick.length ? `Going: ${names(o.whoPick)}` : 'Marked not going'); },
   late: (d) => { const x = d.open ? OPEN.find((o) => o.id === d.id) : PLANS.find((p) => p.id === d.id); open('late', { id: d.id, open: d.open, fam: d.fam, mins: 10, count: d.open ? x.joined.length : 0 }); },
@@ -2187,8 +2208,8 @@ const ACT = {
 };
 
 const slideStep = (track) => { const c = track.children[0]; return c ? c.getBoundingClientRect().width + (parseFloat(getComputedStyle(track).columnGap) || 12) : 300; };
-const slideUpdate = (sl) => { const track = sl.querySelector('.track'); const n = track.children.length; if (!n) return; const w = slideStep(track); const visible = Math.max(1, Math.floor((track.clientWidth + 2) / w)); const first = Math.round(track.scrollLeft / w) + 1; const max = track.scrollWidth - track.clientWidth - 2;
-  sl.querySelector('.count').textContent = n > visible ? `${Math.min(first, n)} / ${n}` : ''; sl.querySelector('.prev').disabled = track.scrollLeft <= 2; sl.querySelector('.next').disabled = track.scrollLeft >= max; sl.querySelector('.arrows').style.visibility = n > visible ? 'visible' : 'hidden'; };
+const slideUpdate = (sl) => { const track = sl.querySelector('.track'); const n = track.children.length; if (!n) return; const w = slideStep(track); const visible = Math.max(1, Math.floor((track.clientWidth + (parseFloat(getComputedStyle(track).columnGap) || 0) + 2) / w)); const first = Math.round(track.scrollLeft / w) + 1; const max = track.scrollWidth - track.clientWidth - 2;
+  sl.querySelector('.count').textContent = n > visible ? `${Math.min(first, n)} / ${n}` : ''; sl.querySelector('.prev').disabled = track.scrollLeft <= 2; sl.querySelector('.next').disabled = track.scrollLeft >= max; sl.querySelector('.arrows').style.visibility = n > visible ? 'visible' : 'hidden'; if (sl.classList.contains('people')) sl.querySelector('.slider-ctl').style.display = n > visible ? '' : 'none'; };
 const slidersReady = () => root.querySelectorAll('[data-slider]').forEach((sl) => { const track = sl.querySelector('.track'); const k = sl.dataset.slider; if (S.slides[k]) track.scrollLeft = S.slides[k]; slideUpdate(sl); });
 root.addEventListener('scroll', (e) => { const tr = e.target; if (!tr.classList || !tr.classList.contains('track')) return; const sl = tr.closest('[data-slider]'); S.slides[sl.dataset.slider] = tr.scrollLeft; requestAnimationFrame(() => slideUpdate(sl)); }, true);
 addEventListener('resize', () => root.querySelectorAll('[data-slider]').forEach(slideUpdate));
