@@ -1035,6 +1035,7 @@ CHURCH.forEach((a) => { if (!a.during) return; const sv = SERVICES.find((x) => x
 const duringText = (a) => `During the ${a.during === 'pm' ? 'afternoon' : 'morning'} service`;
 const actTime = (a) => (a.during ? duringText(a) : `${time12(a.time)}${a.until ? ` – ${time12(a.until)}` : ''}`);
 const OPEN = [
+  { id: 'o4', title: 'Pickup basketball', host: 'The Nguyens', date: addDays(FEAST.start, 2), time: '16:00', words: 'Gatlinburg Community Center gym', forWho: 'Everyone', adult: 0, kid: 0, limit: 20, note: 'All skill levels. Bring water.', joined: [{ fam: 'The Nguyens', c: { adults: 2, kids: 1, teen: 1 } }, { fam: 'The Hales', c: { adults: 1 } }] },
   { id: 'o1', title: 'Mini golf tournament', host: 'The Lees', date: addDays(FEAST.start, 3), time: '15:00', place: 'golf', forWho: 'Everyone', adult: 12, kid: 8, limit: 40, note: 'Teams of four. Prizes for the kids.', status: { kind: 'change', text: 'Starts at 4:00 PM', by: 'The Lees' }, joined: [{ fam: 'The Lees', c: { adults: 2, kids: 3, a6: 3 } }, { fam: 'The Parkers', c: { adults: 2, kids: 2, a3: 1, a6: 1 } }, { fam: 'The Hales', c: { adults: 2, kids: 1, teen: 1 } }] },
   { id: 'o2', title: 'Board game night', host: 'carsons', date: addDays(FEAST.start, 4), time: '19:00', words: 'Mountain View Lodge, main lobby', forWho: 'Everyone', adult: 0, kid: 0, limit: 0, note: 'Bring a game if you have one.', joined: [{ fam: 'The Lees', c: { adults: 2, kids: 3, a6: 3 } }, { fam: 'The Ortizes', c: { adults: 2, kids: 2, a3: 1, a6: 1 } }] },
   { id: 'o3', title: 'Sunrise walk', host: 'The Parkers', date: addDays(FEAST.start, 5), time: '06:45', place: 'trail', forWho: 'Adults', adult: 0, kid: 0, limit: 0, note: 'Meet at the trailhead sign.', joined: [{ fam: 'The Parkers', c: { adults: 2 } }, { fam: 'The Kims', c: { adults: 1 } }] },
@@ -1088,8 +1089,8 @@ const PAST = [
 ];
 
 // ---------- going ----------
-const GOING = { a6: new Set(['emma', 'noah']), a1: new Set(['jen', 'mike', 'emma', 'noah', 'amy', 'dan', 'lily', 'ruth']), a2: new Set(['lily']), a5: new Set(['emma']), a3: new Set(['ruth']), a4: new Set(['tyler']), o1: new Set(['amy', 'dan', 'lily']), o2: new Set(['jen', 'mike', 'emma', 'noah']), o3: new Set() };
-const NOT_GOING = { a6: new Set(), a1: new Set(['pop']), a2: new Set(), a5: new Set(['noah']), a3: new Set(), a4: new Set(), o1: new Set(), o2: new Set(), o3: new Set() };
+const GOING = { a6: new Set(['emma', 'noah']), a1: new Set(['jen', 'mike', 'emma', 'noah', 'amy', 'dan', 'lily', 'ruth']), a2: new Set(['lily']), a5: new Set(['emma']), a3: new Set(['ruth']), a4: new Set(['tyler']), o1: new Set(['amy', 'dan', 'lily']), o2: new Set(['jen', 'mike', 'emma', 'noah']), o3: new Set(), o4: new Set() };
+const NOT_GOING = { a6: new Set(), a1: new Set(['pop']), a2: new Set(), a5: new Set(['noah']), a3: new Set(), a4: new Set(), o1: new Set(), o2: new Set(), o3: new Set(), o4: new Set() };
 
 // ---------- money ----------
 const WALLETS = {
@@ -1551,7 +1552,7 @@ SCREENS.open = (id) => {
 </main>`;
 };
 
-const EX_KINDS = [['eat', 'Food', 'fork', 't-orange'], ['stay', 'Hotels', 'bed', 't-blue'], ['do', 'Activities', 'mountain', 't-green'], ['saved', 'Saved', 'heart', 't-gold']];
+const EX_KINDS = [['eat', 'Food', 'fork', 't-orange'], ['do', 'Activities', 'mountain', 't-green'], ['stay', 'Hotels', 'bed', 't-blue'], ['saved', 'Saved', 'heart', 't-gold']];
 const EX_SHOW = 6; // the closest 6 to the hall, then Show more (decision 69)
 const exList = (k) => PLACES.filter((p) => (k === 'saved' ? S.saved.has(p.id) : p.kind === k)).sort((a, b) => a.mi - b.mi);
 const exBack = (p) => (p.kind === 'stay' ? `<span class="sub">${esc(p.price)}</span>` : p.tip ? `<span class="tip">${ic('leaf')} ${esc(p.tip)}</span>` : `<span class="sub">${costText(p)}</span>`);
@@ -1808,7 +1809,7 @@ SCREENS.social = () => { const list = myChats(); const waiting = INVITES_IN.filt
   // board posts, if any; then tiles, Messages first.
   const un = canMessage() ? unreadCount() : 0, np = newPostCount();
   return bar('Social', 'chat') + `<main class="screen">
-  ${SITE.facebook ? `<div class="card flush">${row({ icon: 'users', tint: 't-blue', name: 'Feast Facebook group', sub: esc(SITE.name), attrs: 'data-act="toast" data-msg="Opens the Facebook group"', end: ic('external') })}</div>` : ''}
+  ${SITE.facebook ? `<div class="card flush">${row({ icon: 'users', tint: 't-blue', name: 'Feast Facebook group', sub: esc(SITE.name), attrs: 'data-act="toast" data-msg="Opens the Facebook group"', end: ic('external') })}${row({ icon: 'hall', tint: 't-blue', name: 'Announcements', sub: 'COGWA Events app', attrs: 'data-act="toast" data-msg="Opens COGWA Events, or its store page if not installed"', end: ic('external') })}</div>` : ''}
   ${un || np ? `<div class="card flush">${un ? row({ icon: 'chat', tint: 't-gold', name: un === 1 ? '1 new message' : `${un} new messages`, attrs: 'data-go="messages"', chev: true }) : ''}${np ? row({ icon: 'chat', tint: 't-gold', name: np === 1 ? '1 new site board post' : `${np} new site board posts`, attrs: 'data-go="board"', chev: true }) : ''}</div>` : ''}
   <div class="tiles compact">${[...(canMessage() ? [['messages', 'chat', 't-gold', 'Messages', un ? `${un} new` : `${list.length} chats`]] : []), ['friends', 'users', 't-green', 'Friends', FRIENDS[myFam()].length === 1 ? '1 family' : FRIENDS[myFam()].length ? `${FRIENDS[myFam()].length} families` : 'None yet'], ...(minor() ? [] : [['directory', 'book', 't-blue', 'Directory', `${DIRECTORY.length} families`]]), ['board', 'chat', 't-orange', 'Site board', np ? `${np} new` : `${POSTS.length} posts`], ['invites', 'ticket', 't-gold', 'Invitations', waiting ? `${waiting} waiting` : 'None waiting']].map(([r, i, t, n, sub]) => `<button class="tile" data-go="${r}"><span class="sq ${t}">${ic(i)}</span><span>${n}<br><small>${sub}</small></span></button>`).join('')}</div>
 </main>`; };
