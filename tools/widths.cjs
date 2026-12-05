@@ -143,6 +143,7 @@ const REVIEWS = {
     ['jen: this Feast so far (past feasts)', async (p) => { await app(p, 'jen'); await p.click('[data-tab="cal"]'); await p.click('[data-go="past"]'); await p.click('[data-go="pastYear"] >> nth=0'); }],
     ['jen: print day (printout)', async (p) => { await close(p); await app(p, 'jen'); await p.click('[data-tab="cal"]'); await p.click('[data-go="printout"]:not([data-id="trip"])'); }],
     ['jen: print trip (printout)', async (p) => { await app(p, 'jen'); await p.click('[data-tab="cal"]'); await p.click('[data-go="printout"][data-id="trip"]'); }],
+    ['jen: answer a kid ask, Add it (form)', async (p) => { await close(p); await app(p, 'jen'); await p.click('[data-go="notifs"]'); await p.click('[data-act="answerAsk"][data-v="added"] >> nth=0'); }],
     ['jen: home, earlier today folded', async (p) => { await close(p); await app(p, 'jen'); }],
     ['jen: home, earlier today (opened)', async (p) => { await p.click('[data-k="homeEarlier"]'); }],
     ['jen: home before the Feast', async (p) => { await app(p, 'jen', 'before'); }],
