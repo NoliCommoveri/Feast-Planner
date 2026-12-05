@@ -254,6 +254,7 @@ const INFO = {
   sendto: ['Send to', 'Lists people in your family and group who added a phone or email, and directory families who listed theirs. Nothing is sent from Feast Planner: your messages or email app opens with the code or link filled in.'],
   directory: ['Directory', 'Only what you turn on is listed, and only signed-in adults can see it. Listing is not consent to receive email from the app.'],
   teen: ['Kid or teen', 'A teen gets the regular app with My money, messages and open activities. A kid gets the simpler version. Parents still see their Feast money either way, and invitations to other families still need a parent’s OK. Turns adult at 18.'],
+  notice: ['Change of plans', 'A new time or place on a shared plan tells everyone on it, with this note: a notice on the plan, a line on the calendar, and an alert. Other changes are saved without telling anyone.'],
   canEdit: ['Calendar access', 'Off: the kid sees the plans and sends requests. On: the kid adds and changes family plans. Either way the kid keeps their own plans.'],
   rate: ['About this page', 'No account, name, email or location is kept. Ratings show once three or more are in.'],
   admin: ['Admin', 'Nothing is published to the catalog without your OK or a site coordinator’s. Typed notes from the public page wait here.'],
@@ -360,10 +361,11 @@ SCREENS.home = () => {
   <div class="tiles compact">${[['activities', 'church', 'hall', 't-blue', 'Church activities', `${CHURCH.length} activities`], ['activities', 'open', 'ticket', 't-gold', 'Open activities', `${OPEN.length} activities`], ['friends', '', 'users', 't-green', 'Friends here', friendsHere.length === 1 ? '1 family' : `${friendsHere.length} families`], ['board', '', 'chat', 't-orange', 'Site board', `${POSTS.length} posts`]].map(([r, id, i, t, n, sub]) => `<button class="tile" ${r === 'friends' || r === 'board' ? `data-act="toSocial" data-r="${r}"` : `data-go="${r}" data-id="${id}"`}><span class="sq ${t}">${ic(i)}</span><span>${n}<br><small>${sub}</small></span></button>`).join('')}</div>
 </main>`;
 };
+const cancelled = (p) => (p.open ? OPEN.find((o) => o.id === p.id)?.status : p.status)?.kind === 'cancel';
 const planRow = (p) => {
   const [i, t] = slotIcon(p);
   const attrs = p.svc ? `data-go="service" data-id="${p.id}"` : p.church ? `data-go="activity" data-id="${p.id}"` : p.open ? `data-go="open" data-id="${p.id}"` : `data-go="plan" data-id="${p.id}"`;
-  return row({ icon: i, tint: t, name: esc(p.title), sub: esc(planSub(p)), end: time12(p.time), attrs });
+  return row({ icon: i, tint: t, name: cancelled(p) ? `<s>${esc(p.title)}</s>` : esc(p.title), sub: esc(planSub(p)), end: time12(p.time), attrs });
 };
 const churchTotal = (a) => addCounts([a.others, countOf([...GOING[a.id]].map((m) => PEOPLE[m]), a.date)]);
 const openTotal = (o) => addCounts([...o.joined.map((j) => j.c), countOf([...GOING[o.id]].map((m) => PEOPLE[m]), o.date)]);
@@ -388,7 +390,7 @@ SCREENS.cal = () => {
   </div>
   ${myGroups().length > 1 ? `<div class="chips"><button class="chip ${!S.calGroup ? 'on' : ''}" data-act="calGroup" data-g="">All</button>${myGroups().map((g) => `<button class="chip ${S.calGroup === g.id ? 'on' : ''}" data-act="calGroup" data-g="${g.id}">${esc(g.short)}</button>`).join('')}</div>` : ''}
   ${fam.length > 1 ? `<div class="chips"><button class="chip ${!pick ? 'on' : ''}" data-act="calWho" data-m="">Everyone</button>${fam.map((m) => `<button class="chip ${pick === m.id ? 'on' : ''}" data-act="calWho" data-m="${m.id}">${esc(m.name)}</button>`).join('')}</div>` : ''}
-  <div class="card flush">${shown.map((p) => { const [ico, t] = slotIcon(p); const attrs = p.svc ? `data-go="service" data-id="${p.id}"` : p.church ? `data-go="activity" data-id="${p.id}"` : p.open ? `data-go="open" data-id="${p.id}"` : `data-go="plan" data-id="${p.id}"`; return row({ time: time12(p.time).replace(' ', '<br>'), icon: ico, tint: t, name: esc(p.title), sub: esc(planSub(p)), attrs, end: ic('more') }); }).join('') || '<div class="empty">No plans</div>'}</div>
+  <div class="card flush">${shown.map((p) => { const [ico, t] = slotIcon(p); const attrs = p.svc ? `data-go="service" data-id="${p.id}"` : p.church ? `data-go="activity" data-id="${p.id}"` : p.open ? `data-go="open" data-id="${p.id}"` : `data-go="plan" data-id="${p.id}"`; return row({ time: time12(p.time).replace(' ', '<br>'), icon: ico, tint: t, name: cancelled(p) ? `<s>${esc(p.title)}</s>` : esc(p.title), sub: esc(planSub(p)), attrs, end: ic('more') }); }).join('') || '<div class="empty">No plans</div>'}</div>
   <button class="btn main" data-act="addPlan" data-from="cal">${ic('plus')} ${minor() && !me().canEdit ? 'Ask to add' : 'Add plan'}</button>
   <div class="btns noprint"><button class="btn quiet" data-act="print">${ic('print')} Print day</button><button class="btn quiet" data-act="print">${ic('print')} Print trip</button></div>
   <button class="btn quiet" data-go="past">${ic('book')} Past Feasts</button>
@@ -436,13 +438,13 @@ SCREENS.plan = (id) => {
   ${pl ? `<div class="card flush">${row({ icon: pl.icon, tint: pl.tint, name: esc(pl.name), sub: placeLine(pl), attrs: `data-go="place" data-id="${pl.id}"`, chev: true })}</div>` : ''}
   ${p.date < today() && p.vis !== 'me' ? `${sec('Did you go?')}<div class="seg">${[['yes', 'Went'], ['no', "Didn't go"]].map(([k, l]) => `<button class="${(p.went || {})[myFam()] === k ? 'on' : ''}" data-act="planWent" data-id="${p.id}" data-v="${k}">${l}</button>`).join('')}</div>` : ''}
   ${shared ? `${sec("Who's going")}<div class="card flush">${(p.vis === 'group' ? G(p.group).fams : [p.fam]).map((f) => { const ids = whoOf(p, f); return row({ avatar: initials(famName(f)), name: esc(famName(f)) + (f === myFam() ? ' (you)' : ''), sub: ids.length ? (ids.length === famMembers(f).length ? `Everyone: ${esc(names(ids))}` : esc(names(ids))) : 'Not going', attrs: f === myFam() && canChange ? `data-act="pickWho" data-id="${p.id}"` : '', chev: f === myFam() && canChange }); }).join('')}</div>` : ''}
-  ${(p.vis === 'group' || p.vis === 'family') && !p.fromInvite && p.date >= today() ? `<div class="btns"><button class="btn" data-act="late" data-id="${p.id}" data-fam="${p.vis === 'family' ? 1 : ''}">${ic('clock')} I'm running late</button>${canChange ? `<button class="btn" data-act="change" data-id="${p.id}" data-fam="${p.vis === 'family' ? 1 : ''}">${ic('bell')} Change of plans</button>` : ''}</div>` : ''}
+  ${(p.vis === 'group' || p.vis === 'family') && !p.fromInvite && p.status?.kind !== 'cancel' && p.date >= today() ? `<div class="btns"><button class="btn" data-act="late" data-id="${p.id}" data-fam="${p.vis === 'family' ? 1 : ''}">${ic('clock')} I'm running late</button></div>` : ''}
   ${p.invited ? `${sec("Who's coming")}<div class="card flush">${row({ avatar: initials(famName(p.fam)), name: esc(famName(p.fam)), sub: familyLine(famHeads(p.fam, p.date)), end: 'Host' })}${p.invited.map((i) => row({ avatar: initials(i.fam), name: esc(i.fam), sub: familyLine(i.c), end: i.ans || 'Waiting' })).join('')}</div>
     <div class="card"><b>${p.invited.filter((i) => i.ans !== "Can't").length + 1} families · ${familyLine(heads)}</b></div>${ownCost(pl, whoOf(p, myFam()), p.date)}` : ''}
   ${p.fromInvite ? (() => { const i = INVITES_IN.find((x) => x.id === p.fromInvite); return `<div class="card flush">${row({ avatar: initials(i.from), name: `Your answer: ${esc(i.ans)}`, sub: `Host: ${esc(i.from)}`, attrs: `data-go="invitation" data-id="${i.id}"`, chev: true })}</div>${ownCost(i.place && placeById(i.place), whoOf(p, myFam()), p.date)}`; })() : ''}
   ${canMessage() && canChatPlan(p) ? `<button class="btn" data-go="chat" data-id="p:${p.id}">${ic('chat')} Message</button>` : ''}
   <div class="btns">${mine && !p.fromInvite && (!minor() || me().canEdit) ? `<button class="btn" data-act="invite" data-id="${p.id}">${ic('userPlus')} Invite</button>` : ''}${isTeen() ? `<button class="btn" data-act="kidSpend">${ic('wallet')} I spent money</button>` : ''}${!minor() ? `<button class="btn" data-act="logExpense" data-note="${esc(p.title)}" data-cat="${expenseCat(p)}">${ic('wallet')} Log expense</button>` : ''}</div>
-  ${canChange ? `<div class="btns"><button class="btn quiet" data-act="addPlan" data-id="${p.id}">${ic('edit')} Change</button><button class="btn danger" data-act="deletePlan" data-id="${p.id}">${ic('trash')} Delete</button></div>` : ''}
+  ${canChange && p.status?.kind !== 'cancel' ? `<div class="btns"><button class="btn quiet" data-act="addPlan" data-id="${p.id}">${ic('edit')} Change</button>${p.vis === 'me' ? `<button class="btn danger" data-act="deletePlan" data-id="${p.id}">${ic('trash')} Delete</button>` : `<button class="btn danger" data-act="cancelPlan" data-id="${p.id}">${ic('x')} Cancel plan</button>`}</div>` : ''}
 </main>`;
 };
 
@@ -527,9 +529,9 @@ SCREENS.open = (id) => {
   ${o.note ? `<div>${esc(o.note)}</div>` : ''}</div>
   ${o.status ? `<div class="card alert">${ic(o.status.kind === 'late' ? 'clock' : 'bell')}<b>${esc(statusText(o.status))}</b>${o.status.kind !== 'late' && !FAMS[o.status.by] && !PEOPLE[o.status.by] ? `<div>From ${esc(o.status.by)}</div>` : ''}</div>` : ''}
   ${countCard(openTotal(o))}
-  ${mineHost && !isKid() ? `<div class="btns"><button class="btn" data-act="late" data-id="${o.id}" data-open="1">${ic('clock')} I'm running late</button><button class="btn" data-act="change" data-id="${o.id}" data-open="1">${ic('bell')} Change of plans</button></div>` : ''}
+  ${mineHost && !isKid() && o.status?.kind !== 'cancel' ? `<div class="btns"><button class="btn" data-act="late" data-id="${o.id}" data-open="1">${ic('clock')} I'm running late</button></div>` : ''}
   ${mineHost ? `${sec(`Families joined ${info('host')}`)}<div class="card flush">${o.joined.map((j) => row({ avatar: initials(j.fam), name: esc(j.fam), sub: familyLine(j.c) })).join('')}${row({ avatar: initials(famName(myFam())), name: `${esc(famName(myFam()))} (you)`, sub: familyLine(countOf([...GOING[o.id]].map((m) => PEOPLE[m]), o.date)) })}</div>
-    <div class="btns"><button class="btn quiet" data-act="newOpen" data-id="${o.id}">${ic('edit')} Change</button><button class="btn danger" data-act="cancelOpen" data-id="${o.id}">Cancel activity</button></div>`
+    ${o.status?.kind === 'cancel' ? '' : `<div class="btns"><button class="btn quiet" data-act="newOpen" data-id="${o.id}">${ic('edit')} Change</button><button class="btn danger" data-act="cancelOpen" data-id="${o.id}">Cancel activity</button></div>`}`
     : minor() ? (GOING[o.id].has(S.me) ? whoGoing(o.id, o.date) : me().canJoin ? `<button class="btn main" data-act="goSelf" data-id="${o.id}">${ic('check')} Join</button>` : `<button class="btn main" data-act="askGo" data-id="${o.id}">Ask to join</button>`)
       : `${joined ? whoGoing(o.id, o.date) : ''}<div style="display:flex;gap:.4rem;align-items:center">${joined ? `<button class="btn wide" data-act="leaveOpen" data-id="${o.id}">Can't go anymore</button>` : `<button class="btn main" data-act="joinOpen" data-id="${o.id}">${ic('check')} Join</button>`}${info('join')}</div>`}
   ${canMessage() && canChatOpen(o) ? `<button class="btn" data-go="chat" data-id="o:${o.id}">${ic('chat')} Message</button>` : ''}
@@ -894,9 +896,11 @@ SHEETS.addPlan = (o) => {
   ${vis === 'me' ? '' : `<div class="field"><span>Who's going</span><div class="chips" style="flex-wrap:wrap">${whoChips(o)}</div></div>`}
   ${ask ? '' : `<div class="field"><span>Who sees it ${info('vis')}</span>${visOpts.length > 4 ? `<div class="chips" style="flex-wrap:wrap">${visOpts.map(([v, l]) => `<button class="chip ${visOn(v) ? 'on' : ''}" data-act="sheetSet" data-k="vis" data-v="${v}">${esc(l)}</button>`).join('')}</div>` : `<div class="seg">${visOpts.map(([v, l]) => `<button class="${visOn(v) ? 'on' : ''}" data-act="sheetSet" data-k="vis" data-v="${v}">${l}</button>`).join('')}</div>`}</div>`}
   <label class="field"><span>Note</span><input class="input" maxlength="200" placeholder="Optional" data-sheet="note" value="${esc(o.note || '')}"></label>
+  ${o.id && o.vis !== 'me' && !ask ? `<label class="field"><span>Note to everyone ${info('notice')}</span><input class="input" maxlength="100" placeholder="Optional" data-sheet="notice" value="${esc(o.notice || '')}"></label>` : ''}
   <button class="btn main" data-act="savePlan">${ask ? 'Send to a parent' : 'Save'}</button>`;
 };
 const whoChips = (o) => { const fam = famMembers(myFam()); const picked = o.whoPick || fam.map((m) => m.id); return `<button class="chip ${picked.length === fam.length ? 'on' : ''}" data-act="whoAll">Everyone</button>${fam.map((m) => `<button class="chip ${picked.includes(m.id) ? 'on' : ''}" data-act="whoOne" data-m="${m.id}">${esc(m.name)}</button>`).join('')}`; };
+SHEETS.cancelPlan = (o) => sheetHead(o.open ? 'Cancel activity' : 'Cancel plan') + `<label class="field"><span>Note to everyone</span><input class="input" maxlength="100" placeholder="Optional" data-sheet="notice"></label><button class="btn danger" data-act="cancelPlanGo">${o.open ? 'Cancel activity' : 'Cancel plan'}</button>`;
 SHEETS.inviteWho = (o) => sheetHead(`Who's coming from ${esc(famName(myFam()))}`) + `<div class="chips" style="flex-wrap:wrap">${whoChips(o)}</div><button class="btn main" data-act="saveInviteWho">Send ${esc(o.v)}</button>`;
 SHEETS.pickWho = (o) => sheetHead(`Who's going from ${famName(myFam())}`) + `<div class="chips" style="flex-wrap:wrap">${whoChips(o)}</div><button class="btn main" data-act="saveWho">Save</button>`;
 SHEETS.late = (o) => sheetHead("I'm running late") + `<div class="field"><span>How late</span><div class="seg">${[5, 10, 15, 30].map((m) => `<button class="${Number(o.mins) === m ? 'on' : ''}" data-act="sheetSet" data-k="mins" data-v="${m}">${m} min</button>`).join('')}</div></div>
@@ -962,6 +966,7 @@ SHEETS.newOpen = (o) => sheetHead(o.id ? 'Change open activity' : 'Post an open 
   ${costFields(o, o.forWho === 'Adults')}
   <label class="field"><span>Limit</span><input class="input" inputmode="numeric" placeholder="No limit" data-sheet="limit" value="${esc(o.limit || '')}"></label>
   <label class="field"><span>Note</span><input class="input" maxlength="200" data-sheet="note" value="${esc(o.note || '')}"></label>
+  ${o.id ? `<label class="field"><span>Note to everyone ${info('notice')}</span><input class="input" maxlength="100" placeholder="Optional" data-sheet="notice" value="${esc(o.notice || '')}"></label>` : ''}
   <button class="btn main" data-act="postOpen">${o.id ? 'Save' : 'Post'}</button>`;
 SHEETS.newPost = () => sheetHead('New post') + `
   <div class="field"><span>Topic</span><div class="chips" style="flex-wrap:wrap">${TOPICS.map(([id, n]) => `<button class="chip ${S.sheet.o.topic === id ? 'on' : ''}" data-act="sheetSet" data-k="topic" data-v="${id}">${n}</button>`).join('')}</div></div>
@@ -1212,7 +1217,10 @@ const ACT = {
     const o = S.sheet.o; close();
     if (minor() && !me().canEdit) { ASKS.push({ id: 'k' + nextId++, kid: S.me, fam: myFam(), date: o.date || S.day || dayDefault(), time: '12:30', place: o.place || 'golf', words: `Can we go to ${o.place ? placeById(o.place).name : 'this'}?`, answer: 'waiting' }); toast('Sent to a parent'); return; }
     if (o.vis && o.vis.startsWith('group:')) { o.group = o.vis.slice(6); o.vis = 'group'; }
-    if (o.id) { const p = PLANS.find((x) => x.id === o.id); Object.assign(p, { date: o.date, slot: o.slot, place: o.place, vis: o.vis, group: o.group, time: o.time || p.time, note: o.note ?? p.note }); if (o.whoPick) p.who = { ...(p.who || {}), [myFam()]: o.whoPick }; toast('Plan changed'); return; }
+    if (o.id) { const p = PLANS.find((x) => x.id === o.id); const PLAN_WAS = { time: p.time, place: p.place }; const moved = (o.time && o.time !== p.time) || (o.place || '') !== (p.place || '');
+      Object.assign(p, { date: o.date, slot: o.slot, place: o.place, vis: o.vis, group: o.group, time: o.time || p.time, note: o.note ?? p.note }); if (o.whoPick) p.who = { ...(p.who || {}), [myFam()]: o.whoPick };
+      if (moved && p.vis !== 'me') { p.status = { kind: 'change', text: [o.time && o.time !== PLAN_WAS.time ? `now ${time12(p.time)}` : '', (o.place || '') !== (PLAN_WAS.place || '') ? `now at ${p.place ? placeById(p.place).name : 'a new place'}` : ''].filter(Boolean).join(', ').replace(/^n/, 'N'), by: S.me, note: o.notice || '' }; toast('Plan changed. Everyone on it was told.'); return; }
+      toast('Plan changed'); return; }
     const p = { id: 'p' + nextId++, date: o.date || S.day || dayDefault(), slot: o.slot || slotFor(o.place), time: o.time || '12:30', title: o.place ? placeById(o.place).name : o.slot || 'Plan', place: o.place || '', note: o.note || '', vis: o.vis || 'family', group: o.group, fam: myFam(), by: S.me };
     if (o.whoPick) p.who = { [myFam()]: o.whoPick };
     if (p.vis === 'invited') p.invited = [];
@@ -1291,9 +1299,13 @@ const ACT = {
   reply: (d) => { const p = POSTS.find((x) => x.id === d.id); p.replies.push({ by: myName(), fam: famName(myFam()), words: S.replyText || 'Thanks.' }); S.replyText = ''; toast('Reply posted'); },
   newOpen: (d) => { if (!d.id) { open('newOpen', {}); return; } const x = OPEN.find((o) => o.id === d.id); open('newOpen', { ...x, words: x.place ? placeById(x.place).name : x.words, adultCost: x.adult || '', kidCost: x.kid || '' }); },
   postOpen: () => { const o = S.sheet.o; if (o.forWho !== 'Adults' && !ratesOk(o)) { toast('Each new rate needs an age range'); return; } close(); const vals = { title: o.title || 'Beach volleyball', date: o.date || addDays(FEAST.start, 3), time: o.time || '15:00', forWho: o.forWho || 'Everyone', adult: Number(o.adultCost) || 0, kid: Number(o.kidCost) || 0, limit: Number(o.limit) || 0, note: o.note || '' };
-    if (o.id) { const x = OPEN.find((y) => y.id === o.id); const pl = x.place && placeById(x.place); if (!pl || o.words !== pl.name) { x.place = ''; x.words = o.words || ''; } Object.assign(x, vals); }
+    if (o.id) { const x = OPEN.find((y) => y.id === o.id); const pl = x.place && placeById(x.place); const wasWhere = pl ? pl.name : x.words; const wasTime = x.time; if (!pl || o.words !== pl.name) { x.place = ''; x.words = o.words || ''; } Object.assign(x, vals);
+      const parts = [vals.time !== wasTime ? `now ${time12(vals.time)}` : '', (o.words || '') !== (wasWhere || '') ? `now at ${o.words}` : ''].filter(Boolean);
+      if (parts.length) { x.status = { kind: 'change', text: parts.join(', ').replace(/^n/, 'N'), by: S.me, note: o.notice || '' }; toast('Saved. Everyone who joined was told.'); return; } }
     else { OPEN.push({ id: 'o' + nextId++, host: myFam(), ...vals, words: o.words || 'Riverside court', joined: [] }); GOING['o' + (nextId - 1)] = new Set(); NOT_GOING['o' + (nextId - 1)] = new Set(); } toast(o.id ? 'Saved' : 'Posted to the site'); },
-  cancelOpen: (d) => { const i = OPEN.findIndex((o) => o.id === d.id); const [o] = OPEN.splice(i, 1); S.stack.pop(); toast('Activity cancelled', () => OPEN.splice(i, 0, o)); },
+  cancelOpen: (d) => open('cancelPlan', { id: d.id, open: 1 }),
+  cancelPlan: (d) => open('cancelPlan', { id: d.id }),
+  cancelPlanGo: () => { const o = S.sheet.o; const x = o.open ? OPEN.find((y) => y.id === o.id) : PLANS.find((y) => y.id === o.id); const was = x.status; close(); x.status = { kind: 'cancel', by: S.me, note: o.notice || '' }; toast(o.open ? 'Activity cancelled. Everyone who joined was told.' : 'Plan cancelled. Everyone on it was told.', () => { x.status = was; }); },
   joinOpen: (d) => { const o = OPEN.find((x) => x.id === d.id); famMembers(myFam()).forEach((m) => setGoing(o.id, m.id, true)); toast(`Joined ${o.title}`, () => famMembers(myFam()).forEach((m) => GOING[o.id].delete(m.id))); },
   leaveOpen: (d) => { famMembers(myFam()).forEach((m) => { GOING[d.id].delete(m.id); NOT_GOING[d.id].delete(m.id); }); toast("Marked can't go"); },
   goAll: (d) => { const fam = famMembers(myFam()); const all = fam.every((m) => GOING[d.id].has(m.id)); fam.forEach((m) => setGoing(d.id, m.id, !all)); },
