@@ -237,7 +237,7 @@ const INFO = {
   housing: ['Housing setting', 'We stay together: one shared stay for the group, with each payment and due date visible to every family. Each family books its own: each family keeps its own stay.'],
   recovery: ['Recovery sheet', 'If every phone is lost, the sheet restores your wallet and journal. Without it, your family or group can let you back in, but your wallet and journal cannot be recovered.'],
   letin: ['Letting someone back in', 'The six digits confirm the two phones are connected to each other. Seeing the person, or hearing them on a call, confirms who it is.'],
-  chat: ['Messages', 'Only the people in this chat can read it. Feast Planner and the server cannot. Adults only.'],
+  chat: ['Messages', 'Only the people in this chat can read it. Feast Planner and the server cannot. Kids and teens only where a parent allows it.'],
   board: ['Board', `Visible to all Feast Planner users at ${SITE.short}. House rules: be courteous, no selling, no private details about others. Posts can be reported and hidden.`],
   rating: ['Ratings', 'Ratings are opinions from Feast attendees, not kitchen inspections. Ratings from app families and the public page are combined.'],
   famCode: ['Family code', 'Adults and kids with their own phone join with this code or link. People without an account are added by name.'],
@@ -739,6 +739,11 @@ const chatInfo = (id) => {
   if (k === 'p') { const pl = PLANS.find((x) => x.id === a); return { name: pl.title, icon: slotIcon(pl)[0], tint: slotIcon(pl)[1], sub: `${dayShort(pl.date)} · ${time12(pl.time)}`, over: pl.date < today() }; }
   const o = OPEN.find((x) => x.id === a); return { name: o.title, icon: 'ticket', tint: 't-gold', sub: `${dayShort(o.date)} · ${time12(o.time)}`, over: o.date < today() };
 };
+// How long a chat is kept (decision 91); its ⓘ says so.
+const chatEnds = (id) => { const [k, a] = id.split(':'); const on = (d) => `${dayShort(d)}, ${d.slice(0, 4)}`;
+  if (k === 'p' || k === 'o') { const x = k === 'p' ? PLANS.find((y) => y.id === a) : OPEN.find((y) => y.id === a); return `Read only once it's over. Removed from every phone on ${on(addDays(x.date, 30))}.`; }
+  if (k === 'g') return `Removed from every phone on ${on(addDays(FEAST.end, 30))}, 30 days after the Feast.`;
+  return 'Messages older than 12 months are removed from every phone.'; };
 const famChatId = (other) => `x:${myFam()}:${other}`;
 const canChatPlan = (p) => (p.vis === 'group' && myGroups().some((g) => g.id === (p.group || 'cm'))) || (p.vis === 'invited' && (p.fam === myFam() || INVITES_IN.some((i) => i.fam === myFam() && i.title === p.title)));
 const canChatOpen = (o) => (minor() ? GOING[o.id].has(S.me) : o.host === myFam() || [...GOING[o.id]].some((m) => PEOPLE[m].fam === myFam()));
@@ -773,7 +778,7 @@ SCREENS.social = () => { const list = myChats(); const waiting = INVITES_IN.filt
 SCREENS.messages = () => bar('Messages', '', { back: true, actions: info('chat') }) + `<main class="screen"><div class="card flush">${myChats().map(chatRow).join('')}</div></main>`;
 SCREENS.chat = (id) => { UNREAD.delete(`${S.me}|${id}`); const c = chatInfo(id); const msgs = CHATS[id] || (CHATS[id] = []);
   const mute = S.muted.has(id);
-  return bar(c.name, '', { back: true, actions: (c.over ? '' : act('muteChat', mute ? 'bellOff' : 'bell', mute ? 'Unmute' : 'Mute', 0, `data-id="${esc(id)}"`)) + info('chat') }) + `<main class="screen">
+  return bar(c.name, '', { back: true, actions: (c.over ? '' : act('muteChat', mute ? 'bellOff' : 'bell', mute ? 'Unmute' : 'Mute', 0, `data-id="${esc(id)}"`)) + info(`chat:${esc(id)}`) }) + `<main class="screen">
   ${c.sub ? `<div class="sub" style="color:var(--muted);text-align:center">${esc(c.sub)}</div>` : ''}
   <div class="msgs">${msgs.map((m, i) => m.hidden ? '<div class="msg hidden"><span>Hidden by Jen or the site coordinator</span></div>' : `<div class="msg ${m.by === S.me ? 'mine' : ''}">${m.by === S.me ? '' : `<span class="by"><span>${esc(msgName(m))}</span><button class="msgmore" data-act="msgMenu" data-id="${esc(id)}" data-i="${i}" aria-label="More">${ic('more')}</button></span>`}<span>${esc(m.words)}</span><small>${esc(m.when)}</small></div>`).join('') || '<div class="empty">No messages yet</div>'}</div>
   ${c.over ? '<div class="note" style="text-align:center">Read only · the activity is over</div>' : `<label class="field"><span>Message</span><textarea class="input" data-input="chat" data-chat="${esc(id)}" maxlength="1000">${esc(S.drafts[id] || '')}</textarea></label><button class="btn main" data-act="sendMsg" data-id="${esc(id)}">${ic('send')} Send</button>`}
@@ -1122,7 +1127,7 @@ function render() {
     html = screen + `<nav class="tabs">${tabs}</nav>`;
   }
   const sheet = S.sheet ? `<div class="veil" data-act="close"><div class="sheet" data-stop>${SHEETS[S.sheet.k](S.sheet.o)}</div></div>` : '';
-  const popText = S.pop ? (S.pop.startsWith('tip:') ? (() => { const pl = placeById(S.pop.slice(4)); return ['Clean-food tip', `${pl.name}: ${pl.tip}`]; })() : INFO[S.pop]) : null;
+  const popText = S.pop ? (S.pop.startsWith('chat:') ? ['Messages', `${INFO.chat[1]} ${chatEnds(S.pop.slice(5))}`] : S.pop.startsWith('tip:') ? (() => { const pl = placeById(S.pop.slice(4)); return ['Clean-food tip', `${pl.name}: ${pl.tip}`]; })() : INFO[S.pop]) : null;
   const pop = S.pop ? `<div class="veil" data-pop-close style="align-items:center"><div class="pop" data-stop><b>${esc(popText[0])}</b><p>${esc(popText[1])}</p><button class="btn navy" data-pop-close>OK</button></div></div>` : '';
   const toast = S.toast ? `<div class="toast">${esc(S.toast.msg)}${S.toast.undo ? '<button data-act="undo">Undo</button>' : ''}</div>` : '';
   root.className = `app ${isKid() && S.page === 'app' ? 'kid' : ''}`;

@@ -24,7 +24,7 @@
 - **No temporary phone numbers** and no texts or emails sent by Feast Planner; the phone's own apps still work through **Send to**.
 - **Report (decision 88):** **⋯** on someone else's message, then **Report**. The reporter's phone sends that one message (with who sent it and the chat's name) to Jen and the site coordinator, in the admin page's **Reports**. **Hide** hides it for everyone in the chat, for good; **Keep** clears the report. The sender isn't told who reported it.
 - **Alerts (decision 89):** the count on the Social tab and **New** on the chat; not in the bell's Notifications. On the lock screen, "New message · Carson and Miller group", never the words. The bell at the top of a chat mutes it; Settings → **Alerts** → **Messages** turns them all off. Muted chats still count in the app.
-- To settle in review R03: how long chats are kept.
+- **How long (decision 91):** a plan's or open activity's chat is read only once it's over and removed 30 days later; a group's chat is removed 30 days after the Feast; family chats and chats with another family keep 12 months of messages. Removed from the server and every phone; each chat's ⓘ says when.
 
 **The site's board (Jen, Dec 4).** A message board for each Feast site, for adults, with a few topics: **Rides and carpools**, **Kids and teens**, **Lost and found**, **Food and places**, **Rooms and housing**, **General**. A new site starts with these; Jen or a site coordinator can add or archive one.
 - A post has a title and words; replies sit under it. No pictures at first (nothing to check for pictures, as in MCCE's channels). Links are fine for adults.
