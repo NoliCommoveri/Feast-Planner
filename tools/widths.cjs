@@ -115,6 +115,9 @@ const REVIEWS = {
     ['lily (teen): settings', async (p) => { await app(p, 'lily'); await settings(p); }],
     ['jen: kid or teen switches (Emma)', async (p) => { await app(p, 'jen'); await settings(p, 'family'); await p.click('[data-act="member"][data-id="emma"]'); }],
     ['admin (Jen): a report in full', async (p) => { await close(p); await p.selectOption('[data-demo="page"]', 'admin'); await p.click('[data-act="adminTab"][data-t="reports"]'); await p.click('[data-act="viewReport"][data-id="r1"]'); }],
+    ['jen: an invitation', async (p) => { await close(p); await app(p, 'jen'); await p.click('[data-tab="social"]'); await p.click('[data-go="invites"]'); await p.click('[data-go="invitation"][data-id="i2"]'); }],
+    ['jen: who is coming (Going)', async (p) => { await p.click('[data-act="answerInvite"][data-v="Going"]'); }],
+    ['jen: host plan, headcount and own cost', async (p) => { await close(p); await app(p, 'jen'); await p.click('[data-tab="cal"]'); await p.click('[data-act="day"][data-d="2027-10-18"]'); await p.click('[data-go="plan"]:has-text("Lunch with friends")'); }],
     ['jen: invite to a plan (from a friend)', async (p) => { await app(p, 'jen'); await p.click('[data-tab="social"]'); await p.click('.tiles [data-go="friends"]'); await p.click('[data-act="friendMenu"]'); await p.click('[data-act="invitePick"]'); }],
   ],
 };

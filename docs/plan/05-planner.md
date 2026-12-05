@@ -12,6 +12,6 @@
 
 **Invite friends outside your group.**
 - On any plan, **Invite**: pick friends you've connected with, or send a link or code.
-- They answer **Going**, **Maybe** or **Can't**, with how many adults and kids, so the plan shows "About $140 for 3 families (6 adults, 7 kids)".
+- They open the invitation (what, host, day and time, place with **Directions**, their own estimate) and answer **Going** or **Maybe** with **Who's coming** (Everyone or a tick per person), or **Can't**. The host's plan shows a headcount ("3 families · 6 adults, 7 kids"), never a total cost; each family sees only its own **Estimated cost for the Carsons** (decision 92). An answered invitation shows on the calendar as "Invited · The Lees", with **Your answer** on the plan to change it.
 - One short note per plan. Talking happens in the plan's chat (**Message** on the plan; decisions 51, 87), in Social with every other chat.
 - **Friends going** to your site (and other sites) show on the Feast page, once both sides agree to be friends.
