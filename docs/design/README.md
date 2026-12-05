@@ -19,7 +19,7 @@ The green, purple and rust versions stay here as the other directions she looked
 
 **How it reads (Jen, Dec 4; CLAUDE.md section 4):** usable by an average 11-year-old; settings on one Settings page of tiles, linked from where they're used; no explanatory text on screens (help behind a small ⓘ); plain business-style wording, never cute or talking down. Where a mockup shows a line of explanation (like "🔒 Only you can see this"), it becomes an ⓘ or an icon with no sentence.
 
-**No wall of text (Jen, Dec 4; CLAUDE.md 4.7):** no page people open daily or often is longer than 1100px (about 1.5 screens of Jen's Galaxy S23 Ultra), at any phone width; pop-ups and forms are exempt. Longer content becomes tiles or buckets: filter chips, tabs, or tiles that open their own page. A page only slightly too long may fold a section into a collapse (a heading with a count, opens on tap).
+**No wall of text (Jen, Dec 4; CLAUDE.md 4.7):** no page people open daily or often is longer than 1100px (about 1.5 screens of Jen's Galaxy S23 Ultra), at any phone width; pop-ups and forms are exempt. Longer content becomes tiles or buckets: filter chips, tabs, or tiles that open their own page. A page only slightly too long may fold a section into a collapse (a heading with a count, opens on tap). The Calendar's day is exempt: it holds a whole day (decision 102).
 
 **Side by side lines up (Jen, Dec 4; CLAUDE.md 4.5):** fields or values next to each other use the `.cols` grid, so the boxes line up whatever the labels' lengths or wrapping.
 

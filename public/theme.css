@@ -326,3 +326,7 @@ button.slide-card { cursor: pointer; }
 .flip .btns.two { flex-wrap: wrap; } .flip .btns.two > .btn { flex: 1 1 6rem; }
 .wrap-any { overflow-wrap: anywhere; }
 .row.ask { flex-wrap: wrap; } .row.ask .txt { flex: 1 1 9rem; }
+/* Now bar on today's calendar (Jen, Dec 5): a gold line at the current time, its time in a gold pill on the left. */
+.nowbar { position: relative; height: 0; border-top: 2px solid var(--gold); margin: 0.55rem 0; }
+.nowbar span { position: absolute; left: 0.6rem; top: 0; transform: translateY(-50%); background: var(--gold); color: var(--navy); font-size: var(--text-xs); font-weight: 700; padding: 0.1rem 0.5rem; border-radius: 999px; white-space: nowrap; }
+.nowbar::after { content: ""; position: absolute; right: 0.6rem; top: 0; width: 0.6rem; height: 0.6rem; border-radius: 50%; background: var(--gold); transform: translateY(-50%) translateY(-1px); }

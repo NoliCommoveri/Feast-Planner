@@ -334,6 +334,10 @@ button.slide-card { cursor: pointer; }
 .flip .btns.two { flex-wrap: wrap; } .flip .btns.two > .btn { flex: 1 1 6rem; }
 .wrap-any { overflow-wrap: anywhere; }
 .row.ask { flex-wrap: wrap; } .row.ask .txt { flex: 1 1 9rem; }
+/* Now bar on today's calendar (Jen, Dec 5): a gold line at the current time, its time in a gold pill on the left. */
+.nowbar { position: relative; height: 0; border-top: 2px solid var(--gold); margin: 0.55rem 0; }
+.nowbar span { position: absolute; left: 0.6rem; top: 0; transform: translateY(-50%); background: var(--gold); color: var(--navy); font-size: var(--text-xs); font-weight: 700; padding: 0.1rem 0.5rem; border-radius: 999px; white-space: nowrap; }
+.nowbar::after { content: ""; position: absolute; right: 0.6rem; top: 0; width: 0.6rem; height: 0.6rem; border-radius: 50%; background: var(--gold); transform: translateY(-50%) translateY(-1px); }
 
 /* Prototype only: the demo bar at the top. Everything else comes from ../theme.css. */
 .demo { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; padding: 0.45rem 0.6rem; background: #17213A; color: #fff; font-size: var(--text-xs); }
@@ -1139,7 +1143,12 @@ const isAdmin = () => S.me === 'jen' || !!me().coordOf;
 const cur = () => G(S.grp);
 const isOrg = () => cur().organizers.includes(S.me);
 const today = () => (S.when === 'before' ? '2026-12-04' : addDays(FEAST.start, 2));
-const nowHour = 9;
+// The prototype's clock: today (During the Feast) starts at 11:15 AM and runs with the real minutes, so the Now bar moves.
+const NOW_START = 11 * 60 + 15, NOW_AT = Date.now();
+const nowMin = () => Math.min(23 * 60 + 59, NOW_START + Math.floor((Date.now() - NOW_AT) / 60000));
+const hhmm = (m) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+const toMin = (t) => { const [h, m] = t.split(':').map(Number); return h * 60 + m; };
+const nowHour = Math.floor(NOW_START / 60);
 const dayDefault = () => (S.when === 'before' ? FEAST.start : today());
 const myName = () => me().name;
 const famName = (f) => FAMS[f]?.name || f;
@@ -1257,7 +1266,7 @@ SCREENS.cal = () => {
   </div>
   ${myGroups().length > 1 ? `<div class="chips"><button class="chip ${!S.calGroup ? 'on' : ''}" data-act="calGroup" data-g="">All</button>${myGroups().map((g) => `<button class="chip ${S.calGroup === g.id ? 'on' : ''}" data-act="calGroup" data-g="${g.id}">${esc(g.short)}</button>`).join('')}</div>` : ''}
   ${fam.length > 1 ? `<div class="chips"><button class="chip ${!pick ? 'on' : ''}" data-act="calWho" data-m="">Everyone</button>${fam.map((m) => `<button class="chip ${pick === m.id ? 'on' : ''}" data-act="calWho" data-m="${m.id}">${esc(m.name)}</button>`).join('')}</div>` : ''}
-  <div class="card flush">${shown.map((p) => { const [ico, t] = slotIcon(p); const attrs = p.svc ? `data-go="service" data-id="${p.id}"` : p.church ? `data-go="activity" data-id="${p.id}"` : p.open ? `data-go="open" data-id="${p.id}"` : `data-go="plan" data-id="${p.id}"`; return row({ time: time12(p.time).replace(' ', '<br>'), icon: ico, tint: t, name: cancelled(p) ? `<s>${esc(p.title)}</s>` : esc(p.title), sub: esc(planSub(p)), attrs, end: ic('more') }); }).join('') || '<div class="empty">No plans</div>'}</div>
+  <div class="card flush cal-list">${shown.map((p) => { const [ico, t] = slotIcon(p); const attrs = `data-t="${p.time}" ${p.svc ? `data-go="service" data-id="${p.id}"` : p.church ? `data-go="activity" data-id="${p.id}"` : p.open ? `data-go="open" data-id="${p.id}"` : `data-go="plan" data-id="${p.id}"`}`; return row({ time: time12(p.time).replace(' ', '<br>'), icon: ico, tint: t, name: cancelled(p) ? `<s>${esc(p.title)}</s>` : esc(p.title), sub: esc(planSub(p)), attrs, end: ic('more') }); }).join('') || '<div class="empty">No plans</div>'}</div>
   <button class="btn main" data-act="addPlan" data-from="cal">${ic('plus')} ${minor() && !me().canEdit ? 'Ask to add' : 'Add plan'}</button>
   <div class="btns noprint"><button class="btn quiet" data-act="print">${ic('print')} Print day</button><button class="btn quiet" data-act="print">${ic('print')} Print trip</button></div>
   <button class="btn quiet" data-go="past">${ic('book')} Past Feasts</button>
@@ -2019,6 +2028,27 @@ PAGES.admin = (coord = false) => {
 const TABS = [['home', 'home', 'Home'], ['cal', 'calendar', 'Calendar'], ['explore', 'compass', 'Explore'], ['social', 'chat', 'Social'], ['wallet', 'wallet', 'Wallet']];
 const KTABS = [['ktoday', 'sun', 'Today'], ['kmoney', 'wallet', 'My money'], ['kfeast', 'calendar', 'Whole Feast']];
 // A teen's bar swaps Wallet for My money; a kid whose parent turned on Can message gets Messages (decision 90).
+// Now bar (Jen, Dec 5): on today's calendar, a gold line at the current time, between the plan that started and the next one. It moves as the clock runs.
+const NOWBAR = () => `<div class="nowbar noprint" role="note"><span>Now · ${time12(hhmm(nowMin()))}</span></div>`;
+function placeNow() {
+  const list = document.querySelector('.cal-list'); if (!list) return;
+  const isToday = S.when === 'during' && (S.day || dayDefault()) === today();
+  let bar = list.querySelector('.nowbar');
+  if (!isToday || list.querySelector('.empty')) { if (bar) bar.remove(); return; }
+  if (!bar) { list.insertAdjacentHTML('afterbegin', NOWBAR()); bar = list.querySelector('.nowbar'); }
+  bar.querySelector('span').textContent = `Now · ${time12(hhmm(nowMin()))}`;
+  const next = [...list.querySelectorAll('[data-t]')].find((r) => toMin(r.dataset.t) > nowMin());
+  if (next) { if (bar.nextElementSibling !== next) list.insertBefore(bar, next); } else if (list.lastElementChild !== bar) list.appendChild(bar);
+}
+// Opening the calendar on today jumps to what's on now: the plan that started within the last 2 hours, or else the next one (Jen, Dec 5).
+function jumpNow() {
+  const list = document.querySelector('.cal-list'), bar = list && list.querySelector('.nowbar'); if (!bar) { window.scrollTo(0, 0); return; }
+  const prev = bar.previousElementSibling, cur = prev && prev.dataset.t && nowMin() - toMin(prev.dataset.t) <= 120 ? prev : null;
+  const target = cur || bar.nextElementSibling || bar;
+  const head = document.querySelector('header.bar'), top = target.getBoundingClientRect().top + window.scrollY - (head ? head.getBoundingClientRect().bottom : 0) - 12;
+  window.scrollTo(0, Math.max(0, top - (target === bar.nextElementSibling ? bar.offsetHeight + 4 : 0)));
+}
+setInterval(placeNow, 30000);
 const tabsFor = () => (isKid() ? (me().canMsg ? [...KTABS, ['kmsg', 'chat', 'Messages']] : KTABS) : isTeen() ? TABS.map((t) => (t[0] === 'wallet' ? ['tmoney', 'wallet', 'My money'] : t)) : TABS);
 SCREENS.tmoney = () => KSCREENS.kmoney();
 const demoBar = () => `<div class="demo noprint"><b>Prototype</b> · sample data
@@ -2053,6 +2083,7 @@ function render() {
   const newSheet = root.querySelector('.sheet');
   if (sameSheet && newSheet) { keys(newSheet).forEach(([el, k]) => { if (kept[k] !== undefined) el.value = kept[k]; }); newSheet.scrollTop = scroll; }
   slidersReady();
+  placeNow();
 }
 
 let toastTimer;
@@ -2062,7 +2093,7 @@ const close = () => { S.sheet = null; };
 const setGoing = (aid, m, v) => { if (v) { GOING[aid].add(m); NOT_GOING[aid].delete(m); } else { GOING[aid].delete(m); NOT_GOING[aid].add(m); } };
 
 const ACT = {
-  close, day: (d) => { S.day = d.d; }, print: () => window.print(),
+  close, day: (d) => { S.day = d.d; S.jump = d.d === today(); }, print: () => window.print(),
   toast: (d) => toast(d.msg), toastClose: (d) => { close(); toast(d.msg); },
   addPlan: (d) => { if (d.id) { const p = PLANS.find((x) => x.id === d.id); open('addPlan', { ...p, vis: p.vis === 'group' && myGroups().length > 1 ? `group:${p.group || 'cm'}` : p.vis, whoPick: [...whoOf(p, myFam())] }); return; }
     const o = { place: d.place || '', date: S.day || dayDefault() };
@@ -2265,10 +2296,10 @@ root.addEventListener('click', (e) => {
   if (el.dataset.tip) { S.pop = `tip:${el.dataset.tip}`; render(); return; }
   if (el.dataset.demoWhen) { S.when = el.dataset.demoWhen; S.day = ''; render(); return; }
   if (el.hasAttribute('data-back')) { if ((S.page === 'admin' || S.page === 'coord') && S.fromApp) { S.page = 'app'; S.fromApp = false; render(); return; } if (S.page === 'signup') { S.signup = S.suHist.pop() || 'email'; if (S.signup === 'group') S.suAlone = false; } else S.stack.pop(); render(); return; }
-  if (el.dataset.tab) { S.tab = el.dataset.tab; S.stack = []; S.day = ''; render(); window.scrollTo(0, 0); return; }
+  if (el.dataset.tab) { S.tab = el.dataset.tab; S.stack = []; S.day = ''; render(); if (S.tab === 'cal' || S.tab === 'kfeast') jumpNow(); else window.scrollTo(0, 0); return; }
   if (el.dataset.go) { if (el.dataset.go === 'activities') S.actKind = ''; if (el.dataset.go !== 'cal') S.stack.push({ r: el.dataset.go, id: el.dataset.id }); close(); render(); window.scrollTo(0, 0); return; }
   const fn = ACT[el.dataset.act];
-  if (fn) { fn(el.dataset); render(); }
+  if (fn) { fn(el.dataset); render(); if (S.jump) { S.jump = false; jumpNow(); } }
 });
 root.addEventListener('change', (e) => {
   if (e.target.hasAttribute('data-coordsite')) { S.coordSite = e.target.value; render(); return; }

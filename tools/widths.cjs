@@ -130,6 +130,13 @@ const REVIEWS = {
     ['jen: invite to a plan (from a friend)', async (p) => { await p.click('[data-act="invitePick"]'); }],
     ['jen: remove friend', async (p) => { await close(p); await p.click('[data-act="unfriendAsk"]'); }],
   ],
+  R04: [
+    ['jen: calendar today with Now bar', async (p) => { await close(p); await app(p, 'jen'); await p.click('[data-tab="cal"]'); }],
+    ['jen: calendar another day', async (p) => { await p.click('[data-act="day"][data-d="2027-10-19"]'); }],
+    ['jen: calendar before the Feast', async (p) => { await app(p, 'jen', 'before'); await p.click('[data-tab="cal"]'); }],
+    ['emma: whole Feast (calendar) today', async (p) => { await kidApp(p, 'emma'); }],
+    ['jen: group plan', async (p) => { await app(p, 'jen'); await p.click('[data-tab="cal"]'); await p.click('[data-go="plan"]:has-text("Water park")'); }],
+  ],
 };
 
 // What counts as a problem.
@@ -187,7 +194,7 @@ const probe = (longOk) => {
     await p.goto('file://' + path.join(__dirname, '..', 'public', 'prototype', 'index.html'));
     for (const [name, run] of steps) {
       try { await run(p); } catch (e) { failed.push(`${w}px ${name}: ${e.message.split('\n')[0]}`); continue; }
-      const bad = await p.evaluate(probe, !!process.env.ZOOM || /show more|\(form\)/i.test(name)); // length is judged at the default text size // after Show more the reader asked for the rest; forms are exempt (4.7)
+      const bad = await p.evaluate(probe, !!process.env.ZOOM || /show more|\(form\)|calendar|: cal$/i.test(name)); // the Calendar's day holds a whole day (decision 102); // length is judged at the default text size // after Show more the reader asked for the rest; forms are exempt (4.7)
       bad.forEach((x) => problems.push(`${w}px (${label}) · ${name}: ${x}`));
       if (shots && (w === 320 || w === 430)) await p.screenshot({ path: path.join(shots, `${w}-${name.replace(/[^a-z0-9]+/gi, '-')}.png`), fullPage: true });
     }

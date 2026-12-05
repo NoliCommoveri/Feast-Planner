@@ -8,6 +8,7 @@
 - **Did you go?** (Jen, Dec 4, as in Lifehack). From a service's start, each person marks it **Went**, **Watched online** or **Missed**, with a reason for Missed (Sick, Weather, Travel, Car trouble, Work, Other). The words and reasons are Lifehack's (`feast.js`, CLAUDE.md 1d). Each person marks their own; a full-access adult can also mark for the family's kids. From a plan's day on, the family taps **Went** or **Didn't go** on it. Nothing is assumed: an unmarked one stays unmarked.
 - **Past Feasts** (a button at the bottom of the Calendar, and a tile in Settings): each year's site and dates; each person's services ("Went 8 · Watched online 1 · Missed 1 (sick 1)"); what the family went to, with stars where they rated it; and what they planned and didn't go to. **Print this Feast**. A full-access adult sees the whole family's services; everyone else sees their own.
 - Services show the speaker from the site's schedule; a change to the schedule shows up for everyone.
+- **Today on the Calendar** (decision 102): a gold **Now** line with the time between the plan that started and the next one, moving with the clock. Opening the Calendar on today jumps to the plan on now (started in the last 2 hours) or the next one. The day's list may run long; it holds the whole day.
 - Print a day or the whole trip.
 
 **Invite friends outside your group.**
