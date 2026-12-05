@@ -363,14 +363,14 @@ SCREENS.home = () => {
     </div>
   </div>
   ${sec(`${S.when === 'before' ? 'First day' : 'Today'} · ${dayShort(d)}`, 'View calendar', 'data-tab="cal"')}
-  <div class="card flush">${list.slice(0, 4).map(planRow).join('') || '<div class="empty">No plans</div>'}${list.length > 4 ? row({ icon: 'calendar', tint: 't-gold', name: `${list.length - 4} more ${S.when === 'before' ? 'that day' : 'today'}`, attrs: 'data-tab="cal"', chev: true }) : ''}</div>
+  <div class="card flush">${(() => { const { earlier, rest } = S.when === 'during' ? splitNow(list) : { earlier: [], rest: list }; return `${earlier.length ? fold('homeEarlier', 'Earlier today', earlier.length, earlier.map(planRow).join('')) : ''}${rest.slice(0, HOME_MAX).map(planRow).join('')}${rest.length > HOME_MAX ? row({ icon: 'calendar', tint: 't-gold', name: `${rest.length - HOME_MAX} more ${S.when === 'before' ? 'that day' : 'today'}`, attrs: 'data-tab="cal"', chev: true }) : ''}`; })() || '<div class="empty">No plans</div>'}</div>
   <div class="tiles compact">${[['activities', 'church', 'hall', 't-blue', 'Church activities', `${CHURCH.length} activities`], ['activities', 'open', 'ticket', 't-gold', 'Open activities', `${OPEN.length} activities`], ['friends', '', 'users', 't-green', 'Friends here', friendsHere.length === 1 ? '1 family' : `${friendsHere.length} families`], ['board', '', 'chat', 't-orange', 'Site board', `${POSTS.length} posts`]].map(([r, id, i, t, n, sub]) => `<button class="tile" ${r === 'friends' || r === 'board' ? `data-act="toSocial" data-r="${r}"` : `data-go="${r}" data-id="${id}"`}><span class="sq ${t}">${ic(i)}</span><span>${n}<br><small>${sub}</small></span></button>`).join('')}</div>
 </main>`;
 };
 const cancelled = (p) => (p.open ? OPEN.find((o) => o.id === p.id)?.status : p.status)?.kind === 'cancel';
 const planRow = (p) => {
   const [i, t] = slotIcon(p);
-  const attrs = p.svc ? `data-go="service" data-id="${p.id}"` : p.church ? `data-go="activity" data-id="${p.id}"` : p.open ? `data-go="open" data-id="${p.id}"` : `data-go="plan" data-id="${p.id}"`;
+  const attrs = `data-t="${p.time}" ${p.svc ? `data-go="service" data-id="${p.id}"` : p.church ? `data-go="activity" data-id="${p.id}"` : p.open ? `data-go="open" data-id="${p.id}"` : `data-go="plan" data-id="${p.id}"`}`;
   return row({ icon: i, tint: t, name: cancelled(p) ? `<s>${esc(p.title)}</s>` : esc(p.title), sub: esc(planSub(p)), end: time12(p.time), attrs });
 };
 const churchTotal = (a) => addCounts([a.others, countOf([...GOING[a.id]].map((m) => PEOPLE[m]), a.date)]);
@@ -405,7 +405,7 @@ SCREENS.cal = () => {
   </div>
   ${myGroups().length > 1 ? `<div class="chips"><button class="chip ${!S.calGroup ? 'on' : ''}" data-act="calGroup" data-g="">All</button>${myGroups().map((g) => `<button class="chip ${S.calGroup === g.id ? 'on' : ''}" data-act="calGroup" data-g="${g.id}">${esc(g.short)}</button>`).join('')}</div>` : ''}
   ${fam.length > 1 ? `<div class="chips"><button class="chip ${!pick ? 'on' : ''}" data-act="calWho" data-m="">Everyone</button>${fam.map((m) => `<button class="chip ${pick === m.id ? 'on' : ''}" data-act="calWho" data-m="${m.id}">${esc(m.name)}</button>`).join('')}</div>` : ''}
-  <div class="card flush cal-list">${shown.map((p) => { const [ico, t] = slotIcon(p); const attrs = `data-t="${p.time}" ${p.svc ? `data-go="service" data-id="${p.id}"` : p.church ? `data-go="activity" data-id="${p.id}"` : p.open ? `data-go="open" data-id="${p.id}"` : `data-go="plan" data-id="${p.id}"`}`; return row({ time: time12(p.time).replace(' ', '<br>'), icon: ico, tint: t, name: cancelled(p) ? `<s>${esc(p.title)}</s>` : esc(p.title), sub: esc(planSub(p)), attrs, end: ic('more') }); }).join('') || '<div class="empty">No plans</div>'}</div>
+  <div class="card flush cal-list" data-day="${d}">${shown.map((p) => { const [ico, t] = slotIcon(p); const attrs = `data-t="${p.time}" ${p.svc ? `data-go="service" data-id="${p.id}"` : p.church ? `data-go="activity" data-id="${p.id}"` : p.open ? `data-go="open" data-id="${p.id}"` : `data-go="plan" data-id="${p.id}"`}`; return row({ time: time12(p.time).replace(' ', '<br>'), icon: ico, tint: t, name: cancelled(p) ? `<s>${esc(p.title)}</s>` : esc(p.title), sub: esc(planSub(p)), attrs, end: ic('more') }); }).join('') || '<div class="empty">No plans</div>'}</div>
   <button class="btn main" data-act="addPlan" data-from="cal">${ic('plus')} ${minor() && !me().canEdit ? 'Ask to add' : 'Add plan'}</button>
   <div class="btns noprint"><button class="btn quiet" data-act="print">${ic('print')} Print day</button><button class="btn quiet" data-act="print">${ic('print')} Print trip</button></div>
   <button class="btn quiet" data-go="past">${ic('book')} Past Feasts</button>
@@ -884,7 +884,7 @@ KSCREENS.ktoday = () => {
   const answered = ASKS.filter((a) => a.kid === S.me && a.answer !== 'waiting');
   return bar('Today', 'sun', { actions: go('settings', 'gear', 'Settings') }) + `<main class="screen">
   <div class="card" style="text-align:center"><div class="big">${st.big}</div><div class="sub" style="color:var(--muted)">${st.small}</div><div><b>${dayLong(d)}</b></div></div>
-  <div class="card flush">${plansOn(d).map(planRow).join('') || '<div class="empty">No plans</div>'}</div>
+  <div class="card flush cal-list" data-day="${d}">${plansOn(d).map(planRow).join('') || '<div class="empty">No plans</div>'}</div>
   ${ASKS.filter((a) => a.kid === S.me).map((a) => `<div class="card">${row({ icon: 'hand', tint: 't-gold', name: esc(a.words), sub: a.answer === 'waiting' ? 'Waiting for a parent' : a.answer === 'added' ? 'Added to the calendar' : 'Not this time' })}</div>`).join('')}
   <button class="btn main" data-act="addPlan">${ic('hand')} Ask to add</button>
 </main>`;
@@ -1167,11 +1167,14 @@ PAGES.admin = (coord = false) => {
 const TABS = [['home', 'home', 'Home'], ['cal', 'calendar', 'Calendar'], ['explore', 'compass', 'Explore'], ['social', 'chat', 'Social'], ['wallet', 'wallet', 'Wallet']];
 const KTABS = [['ktoday', 'sun', 'Today'], ['kmoney', 'wallet', 'My money'], ['kfeast', 'calendar', 'Whole Feast']];
 // A teen's bar swaps Wallet for My money; a kid whose parent turned on Can message gets Messages (decision 90).
+// Home's Today (Jen, Dec 5): plans already over fold into **Earlier today**; the one on now (started in the last 2 hours) and the rest show, up to HOME_MAX, then "N more today".
+const HOME_MAX = 5;
+const splitNow = (list) => { const n = nowMin(); const started = list.filter((p) => toMin(p.time) <= n); const cur = started.length && n - toMin(started[started.length - 1].time) <= 120 ? started[started.length - 1] : null; const earlier = started.filter((p) => p !== cur); return { earlier, rest: list.filter((p) => !earlier.includes(p)) }; };
 // Now bar (Jen, Dec 5): on today's calendar, a gold line at the current time, between the plan that started and the next one. It moves as the clock runs.
 const NOWBAR = () => `<div class="nowbar noprint" role="note"><span>Now · ${time12(hhmm(nowMin()))}</span></div>`;
 function placeNow() {
   const list = document.querySelector('.cal-list'); if (!list) return;
-  const isToday = S.when === 'during' && (S.day || dayDefault()) === today();
+  const isToday = S.when === 'during' && list.dataset.day === today();
   let bar = list.querySelector('.nowbar');
   if (!isToday || list.querySelector('.empty')) { if (bar) bar.remove(); return; }
   if (!bar) { list.insertAdjacentHTML('afterbegin', NOWBAR()); bar = list.querySelector('.nowbar'); }
@@ -1435,7 +1438,7 @@ root.addEventListener('click', (e) => {
   if (el.dataset.tip) { S.pop = `tip:${el.dataset.tip}`; render(); return; }
   if (el.dataset.demoWhen) { S.when = el.dataset.demoWhen; S.day = ''; render(); return; }
   if (el.hasAttribute('data-back')) { if ((S.page === 'admin' || S.page === 'coord') && S.fromApp) { S.page = 'app'; S.fromApp = false; render(); return; } if (S.page === 'signup') { S.signup = S.suHist.pop() || 'email'; if (S.signup === 'group') S.suAlone = false; } else S.stack.pop(); render(); return; }
-  if (el.dataset.tab) { S.tab = el.dataset.tab; S.stack = []; S.day = ''; render(); if (S.tab === 'cal' || S.tab === 'kfeast') jumpNow(); else window.scrollTo(0, 0); return; }
+  if (el.dataset.tab) { S.tab = el.dataset.tab; S.stack = []; S.day = ''; render(); if (S.tab === 'cal' || S.tab === 'kfeast' || S.tab === 'ktoday') jumpNow(); else window.scrollTo(0, 0); return; }
   if (el.dataset.go) { if (el.dataset.go === 'activities') S.actKind = ''; if (el.dataset.go !== 'cal') S.stack.push({ r: el.dataset.go, id: el.dataset.id }); close(); render(); window.scrollTo(0, 0); return; }
   const fn = ACT[el.dataset.act];
   if (fn) { fn(el.dataset); render(); if (S.jump) { S.jump = false; jumpNow(); } }

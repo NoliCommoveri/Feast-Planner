@@ -136,6 +136,10 @@ const REVIEWS = {
     ['jen: calendar before the Feast', async (p) => { await app(p, 'jen', 'before'); await p.click('[data-tab="cal"]'); }],
     ['emma: whole Feast (calendar) today', async (p) => { await kidApp(p, 'emma'); }],
     ['jen: group plan', async (p) => { await app(p, 'jen'); await p.click('[data-tab="cal"]'); await p.click('[data-go="plan"]:has-text("Water park")'); }],
+    ['jen: home, earlier today folded', async (p) => { await app(p, 'jen'); }],
+    ['jen: home, earlier today (opened)', async (p) => { await p.click('[data-k="homeEarlier"]'); }],
+    ['jen: home before the Feast', async (p) => { await app(p, 'jen', 'before'); }],
+    ['emma: today (calendar) with Now bar', async (p) => { await kidApp(p, 'emma'); await p.click('[data-tab="ktoday"]'); }],
   ],
 };
 
@@ -160,6 +164,16 @@ const probe = (longOk) => {
     if (scrollsSideways(el) && !scrollsSideways(box)) continue;
     const r = el.getBoundingClientRect(), b = box.getBoundingClientRect();
     if (r.width && (r.left < b.left - 1 || r.right > b.right + 1)) bad.push(`sticks out of its box: <${el.tagName.toLowerCase()} ${el.className}> "${(el.textContent || '').trim().slice(0, 30)}" in <${box.tagName.toLowerCase()} ${box.className}>`);
+  }
+  // A one-word pill or button label broken in the middle of the word ("Goin g").
+  for (const el of document.querySelectorAll('.tag, .chip, .btn, .tab')) {
+    if (!el.offsetParent) continue;
+    for (const w of el.textContent.trim().split(/\s+/)) {
+      if (w.length < 3) continue;
+      const rng = document.createRange(); const tn = [...el.childNodes].find((n) => n.nodeType === 3 && n.textContent.includes(w)); if (!tn) continue;
+      const i = tn.textContent.indexOf(w); rng.setStart(tn, i); rng.setEnd(tn, i + w.length);
+      if (rng.getClientRects().length > 1) bad.push(`word broken in two: "${w}" in <${el.tagName.toLowerCase()} ${el.className}>`);
+    }
   }
   // Side-by-side fields (4.5): any two .field boxes on one line must have their inputs at the same top.
   const fields = [...document.querySelectorAll('.field')].filter((f) => f.offsetParent);
@@ -194,7 +208,7 @@ const probe = (longOk) => {
     await p.goto('file://' + path.join(__dirname, '..', 'public', 'prototype', 'index.html'));
     for (const [name, run] of steps) {
       try { await run(p); } catch (e) { failed.push(`${w}px ${name}: ${e.message.split('\n')[0]}`); continue; }
-      const bad = await p.evaluate(probe, !!process.env.ZOOM || /show more|\(form\)|calendar|: cal$/i.test(name)); // the Calendar's day holds a whole day (decision 102); // length is judged at the default text size // after Show more the reader asked for the rest; forms are exempt (4.7)
+      const bad = await p.evaluate(probe, !!process.env.ZOOM || /show more|\(form\)|calendar|: cal$|\(opened\)/i.test(name)); // the Calendar's day holds a whole day (decision 102); a collapse the reader opened may run long; // length is judged at the default text size // after Show more the reader asked for the rest; forms are exempt (4.7)
       bad.forEach((x) => problems.push(`${w}px (${label}) · ${name}: ${x}`));
       if (shots && (w === 320 || w === 430)) await p.screenshot({ path: path.join(shots, `${w}-${name.replace(/[^a-z0-9]+/gi, '-')}.png`), fullPage: true });
     }
