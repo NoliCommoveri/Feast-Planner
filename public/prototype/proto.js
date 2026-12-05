@@ -102,9 +102,9 @@ const OPEN = [
 let nextId = 100;
 const PLANS = [
   { id: 'p14', date: addDays(FEAST.start, 5), slot: 'Lunch', time: '12:00', title: 'Hart family lunch', words: 'Pavilion at Mynatt Park', vis: 'group', group: 'hart', fam: 'harts', by: 'karen' },
-  { id: 'p1', date: TRIP[0], slot: 'Other', time: '07:00', title: 'Drive to Gatlinburg', words: 'Leave from home', vis: 'group', fam: 'carsons', by: 'jen' },
-  { id: 'p2', date: FEAST.start, slot: 'Breakfast', time: '08:00', title: 'Breakfast at the cabin', vis: 'family', fam: 'carsons', by: 'jen' },
-  { id: 'p3', date: FEAST.start, slot: 'Dinner', time: '18:00', title: 'Dinner together', place: 'grill', vis: 'group', fam: 'carsons', by: 'jen' },
+  { id: 'p1', date: TRIP[0], slot: 'Other', time: '07:00', title: 'Drive to Gatlinburg', words: 'Leave from home', vis: 'group', fam: 'carsons', by: 'jen', went: { carsons: 'yes' } },
+  { id: 'p2', date: FEAST.start, slot: 'Breakfast', time: '08:00', title: 'Breakfast at the cabin', vis: 'family', fam: 'carsons', by: 'jen', went: { carsons: 'yes' } },
+  { id: 'p3', date: FEAST.start, slot: 'Dinner', time: '18:00', title: 'Dinner together', place: 'grill', vis: 'group', fam: 'carsons', by: 'jen', went: { carsons: 'yes' } },
   { id: 'p4', date: addDays(FEAST.start, 1), slot: 'Lunch', time: '12:30', title: 'Lunch', place: 'cafe', vis: 'family', fam: 'carsons', by: 'mike' },
   { id: 'p5', date: addDays(FEAST.start, 2), slot: 'Breakfast', time: '08:00', title: 'Breakfast', place: 'pancake', vis: 'family', fam: 'carsons', by: 'jen' },
   { id: 'p6', date: addDays(FEAST.start, 2), slot: 'Other', time: '07:00', title: 'Coffee with Sarah', vis: 'me', fam: 'carsons', by: 'jen' },
@@ -424,13 +424,14 @@ SCREENS.pastYear = (id) => {
     const marks = (pid) => SERVICES.filter((s) => s.date <= today()).map((s) => (SVC_MARKS[s.id] || {})[pid]);
     const past = PLANS.filter((p) => p.date < today() && canSee(p) && p.vis !== 'me');
     y = { year: Number(FEAST.start.slice(0, 4)), site: SITE.name, start: FEAST.start, end: FEAST.end, svcText: (pid) => svcCountText(svcCountOf(pid, marks(pid))),
-      went: past.filter((p) => (p.went || {})[myFam()] !== 'no').map((p) => [p.title, dayShort(p.date), slotIcon(p)[0]]), skipped: past.filter((p) => (p.went || {})[myFam()] === 'no').map((p) => [p.title, dayShort(p.date)]) };
+      went: past.filter((p) => (p.went || {})[myFam()] === 'yes').map((p) => [p.title, dayShort(p.date), slotIcon(p)[0]]), unmarked: past.filter((p) => !(p.went || {})[myFam()]).map((p) => [p.title, dayShort(p.date), slotIcon(p)[0], p.id]), skipped: past.filter((p) => (p.went || {})[myFam()] === 'no').map((p) => [p.title, dayShort(p.date)]) };
   } else { const x = PAST.find((v) => String(v.year) === id); y = { ...x, svcText: (pid) => (x.svc[pid] ? svcCountText(x.svc[pid]) : 'Nothing marked') }; }
   return bar(`${y.year} Feast`, '', { back: true }) + `<main class="screen">
   <div class="card"><b style="font-size:var(--text-lg)">${esc(y.site)}</b><div class="sub" style="color:var(--muted)">${rangeText(y.start, y.end)}</div></div>
   ${sec('Services')}<div class="card flush">${show.map((m) => row({ avatar: initials(m.name), name: esc(m.name), sub: esc(y.svcText(m.id)) })).join('')}</div>
   ${sec('Went')}<div class="card flush">${y.went.map(([n, d, i]) => row({ icon: i, tint: i === 'fork' ? 't-orange' : i === 'hall' ? 't-blue' : 't-green', name: esc(n), sub: esc(d) })).join('') || '<div class="empty">Nothing yet</div>'}</div>
-  ${sec("Didn't go")}<div class="card flush">${y.skipped.map(([n, d]) => row({ icon: 'x', tint: 't-blue', name: esc(n), sub: esc(d) })).join('') || '<div class="empty">Nothing</div>'}</div>
+  <div class="card flush">${fold(`didnt-${y.year}`, "Didn't go", y.skipped.length, y.skipped.map(([n, d]) => row({ icon: 'x', tint: 't-blue', name: esc(n), sub: esc(d) })).join('') || '<div class="empty">Nothing</div>')}</div>
+  ${(y.unmarked || []).length ? `${sec('Not marked')}<div class="card flush">${y.unmarked.map(([n, d, i, pid]) => row({ icon: i, tint: 't-blue', name: esc(n), sub: esc(d), attrs: `data-go="plan" data-id="${pid}"`, chev: true })).join('')}</div>` : ''}
   <button class="btn quiet" data-act="print">${ic('print')} Print this Feast</button>
 </main>`;
 };
