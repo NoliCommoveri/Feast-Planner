@@ -114,6 +114,7 @@ const REVIEWS = {
     ['lily (teen): open activity', async (p) => { await app(p, 'lily'); await p.click('[data-go="activities"][data-id="open"]'); await p.click('[data-go="open"][data-id="o1"]'); }],
     ['lily (teen): settings', async (p) => { await app(p, 'lily'); await settings(p); }],
     ['jen: kid or teen switches (Emma)', async (p) => { await app(p, 'jen'); await settings(p, 'family'); await p.click('[data-act="member"][data-id="emma"]'); }],
+    ['admin (Jen): a report in full', async (p) => { await close(p); await p.selectOption('[data-demo="page"]', 'admin'); await p.click('[data-act="adminTab"][data-t="reports"]'); await p.click('[data-act="viewReport"][data-id="r1"]'); }],
     ['jen: invite to a plan (from a friend)', async (p) => { await app(p, 'jen'); await p.click('[data-tab="social"]'); await p.click('.tiles [data-go="friends"]'); await p.click('[data-act="friendMenu"]'); await p.click('[data-act="invitePick"]'); }],
   ],
 };
