@@ -1540,7 +1540,7 @@ const EX_SHOW = 6; // the closest 6 to the hall, then Show more (decision 69)
 const exList = (k) => PLACES.filter((p) => (k === 'saved' ? S.saved.has(p.id) : p.kind === k)).sort((a, b) => a.mi - b.mi);
 const exBack = (p) => (p.kind === 'stay' ? `<span class="sub">${esc(p.price)}</span>` : p.tip ? `<span class="tip">${ic('leaf')} ${esc(p.tip)}</span>` : `<span class="sub">${costText(p)}</span>`);
 const exRow = (p) => { const on = S.flipped.has(p.id); return `<div class="flip mini ${on ? 'flipped' : ''}" tabindex="0" role="button" data-flip="${p.id}" aria-label="${esc(p.name)}, ${on ? 'show front' : 'show details'}"><div class="flip-in">
-  <div class="face front" aria-hidden="${on}"><span class="pic-sq ${p.tint}">${ic(p.icon)}</span><span class="txt"><span class="name">${esc(p.name)}</span><span class="sub">${placeLine(p)}</span></span><button class="heart ${S.saved.has(p.id) ? 'on' : ''}" data-act="save" data-id="${p.id}" aria-label="Save">${ic(S.saved.has(p.id) ? 'heartFill' : 'heart')}</button><span class="turn" aria-hidden="true">${ic('turn')}</span></div>
+  <div class="face front" aria-hidden="${on}"><span class="pic-sq ${p.tint}">${ic(p.icon)}</span><span class="txt"><span class="name">${esc(p.name)}</span><span class="sub">${placeLine(p)}</span>${p.kind === 'stay' && !minor() && curStayPlace() === p.id ? `<span class="tag green" style="align-self:flex-start">${ic('check')} Our stay</span>` : ''}</span><button class="heart ${S.saved.has(p.id) ? 'on' : ''}" data-act="save" data-id="${p.id}" aria-label="Save">${ic(S.saved.has(p.id) ? 'heartFill' : 'heart')}</button><span class="turn" aria-hidden="true">${ic('turn')}</span></div>
   <div class="face back" aria-hidden="${!on}" aria-label="${esc(p.name)}">${exBack(p)}<div class="btns two">${dirBtn(`${p.name}, ${SITE.name}`)}<button class="btn" data-go="place" data-id="${p.id}">${ic('chevR')} Details</button></div><span class="turn" aria-hidden="true">${ic('turn')}</span></div>
 </div></div>`; };
 const exRows = (list, key) => { const more = S.exMore[key] ? list.length : EX_SHOW; return `<div class="flips">${list.slice(0, more).map(exRow).join('') || '<div class="card"><div class="empty">No places match</div></div>'}</div>${list.length > more ? `<button class="btn quiet" data-act="exMore" data-k="${esc(key)}">Show ${list.length - more} more</button>` : ''}`; };
@@ -1581,7 +1581,7 @@ SCREENS.place = (id) => {
   ${PHOTOS[p.id] ? `${slider(`photos-${p.id}`, PHOTOS[p.id].map(([cap, t, i]) => `<div class="slide-photo ${t}">${ic(i)}<span class="cap">${esc(cap)}</span></div>`), 'photos')}<div class="note">${ic('link')} Photos: ${esc(p.link)}</div>` : ''}
   <div class="btns">${dirBtn(`${p.name}, ${SITE.name}`)}</div>
   <div class="btns"><button class="btn" data-act="addPlan" data-place="${p.id}">${ic('calendar')} ${minor() && !me().canEdit ? 'Ask to add' : 'Add to plan'}</button>${!minor() ? `<button class="btn" data-act="ratePlace" data-id="${p.id}">${ic('star')} Rate</button>` : ''}</div>
-  ${p.kind === 'stay' && !minor() ? `<button class="btn main" data-act="makeStay" data-id="${p.id}">${ic('bed')} Make this our stay</button>` : ''}
+  ${p.kind === 'stay' && !minor() ? (curStayPlace() === p.id ? `<div class="card flush">${row({ icon: 'check', tint: 't-gold', name: 'Our stay', sub: cur().housing === 'together' ? `${esc(STAY.name)} · ${nextPaymentText()}` : esc(OWN_STAYS[myFam()].name), attrs: 'data-go="stay"', chev: true })}</div>` : `<button class="btn main" data-act="makeStay" data-id="${p.id}">${ic('bed')} Make this our stay</button>`) : ''}
 </main>`;
 };
 
@@ -1619,6 +1619,8 @@ SCREENS.costs = () => bar('Shared costs', '', { back: true }) + `<main class="sc
     <div class="card flush" style="box-shadow:none;border:1px solid var(--line)">${GROUP.fams.filter((f) => f !== c.paidBy).map((f) => `<div class="row" style="cursor:default"><span class="avatar">${initials(famName(f))}</span><span class="txt"><span class="name">${esc(famName(f))}</span><span class="sub">${familyLine(famHeads(f, c.date))}</span></span><span class="end">${money(sh[f])}</span>${c.back[f] ? '<span class="tag green">Paid back</span>' : (f === myFam() || c.paidBy === myFam()) && !isKid() ? `<button class="btn" style="min-height:2.4rem;padding:.2rem .7rem" data-act="paidBack" data-id="${c.id}" data-f="${f}">Paid back</button>` : '<span class="tag muted">Owes</span>'}</div>`).join('')}</div></div>`; }).join('') || '<div class="card"><div class="empty">No shared costs</div></div>'}
   ${minor() ? '' : `<button class="btn main" data-act="addCost">${ic('plus')} Add shared cost</button>`}
 </main>`;
+// The place that is already the stay shows Our stay instead of Make this our stay (Jen, Dec 5).
+const curStayPlace = () => (cur().housing === 'together' ? STAY.place : (OWN_STAYS[myFam()] || {}).place);
 const nextPaymentText = () => { const n = STAY.payments.find((p) => !p.paidOn); return n ? `${n.what} ${money(n.amount)} due ${dayShort(n.due)}` : 'Paid in full'; };
 
 SCREENS.stay = () => {
