@@ -41,3 +41,5 @@
 - **Directory**: families whose listing has their phone or email turned on.
 - Each person has **Text** and/or **Email**; tapping one opens the phone's own messages or email app with the code or link filled in. Feast Planner never sends texts or emails itself. **Or type a phone or email** covers anyone else.
 - Kids never appear, and a kid's phone doesn't offer Send to. A directory entry's phone has **Call** and **Text**, its email **Email**. **Call** and **Text** also sit on **Let them in** ("Call or text Mike first").
+
+**The Social tab (decision 117).** The site's Facebook group is where people really talk, so Social opens with **Feast Facebook group**; then **N new messages** and **N new site board posts**, shown only when there are some; then tiles: **Messages**, **Friends**, **Directory**, **Site board**, **Invitations**.

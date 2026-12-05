@@ -407,6 +407,7 @@ button.slide-card { cursor: pointer; }
 .pr-lines { flex: 1; background-image: repeating-linear-gradient(to bottom, transparent 0, transparent calc(6cqw - 1px), #E9DDB8 calc(6cqw - 1px), #E9DDB8 6cqw); background-position: 0 1cqw; }
 .time small { display: block; font-weight: 400; font-size: var(--text-xs); color: var(--muted); margin-top: 0.1rem; }
 .row .end small { display: block; font-weight: 400; font-size: var(--text-xs); color: var(--muted); text-align: right; }
+.tiles.compact .tile { justify-content: flex-start; }
 
 /* Prototype only: the demo bar at the top. Everything else comes from ../theme.css. */
 .demo { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; padding: 0.45rem 0.6rem; background: #17213A; color: #fff; font-size: var(--text-xs); }
@@ -1155,6 +1156,9 @@ const REPORTS = [
 ];
 const UNREAD = new Set(['jen|p:p7', 'jen|x:carsons:The Lees', 'jen|g:cm', 'amy|g:cm', 'pop|f:millers']);
 const TOPICS = [['rides', 'Rides and carpools', 'car'], ['kids', 'Kids and teens', 'smile'], ['lost', 'Lost and found', 'search'], ['food', 'Food and places', 'fork'], ['rooms', 'Rooms and housing', 'bed'], ['general', 'General', 'chat']];
+// Site board posts not yet seen on this phone (Jen, Dec 5; decision 117): opening the board marks them seen.
+const NEW_POSTS = new Set(['jen|b1', 'jen|b2', 'amy|b2']);
+const newPostCount = () => POSTS.filter((p) => NEW_POSTS.has(`${S.me}|${p.id}`)).length;
 const POSTS = [
   { id: 'b1', topic: 'rides', title: 'Ride from Knoxville airport, Fri Oct 15', by: 'Greg Hale', fam: 'The Hales', when: '2 hr ago', words: 'Landing at 2:10 PM. Happy to share gas.', replies: [{ by: 'Kate Lee', fam: 'The Lees', words: 'We land at 1:45. Room for one more in our rental.' }] },
   { id: 'b2', topic: 'lost', title: 'Found: blue water bottle, room B', by: 'Leah Parker', fam: 'The Parkers', when: '5 hr ago', words: 'Left at the front desk of the hall.', replies: [] },
@@ -1565,7 +1569,7 @@ SCREENS.explore = () => {
     ${found.map((p) => `<g data-go="place" data-id="${p.id}" style="cursor:pointer"><circle cx="${p.x}" cy="${p.y}" r="4.2" fill="${p.kind === 'eat' ? '#C99A12' : p.kind === 'stay' ? '#1B3A6B' : '#5E6E8C'}"/></g>`).join('')}
     <rect x="44" y="44" width="16" height="8" rx="2" fill="#fff"/><text x="52" y="49.8" font-size="4" text-anchor="middle" fill="#17213A" font-weight="700">Feast Hall</text></svg></div>`}
   ${q ? `${sec(`${found.length === 1 ? '1 place' : `${found.length} places`}`)}${exRows(found, 'q')}`
-    : `<div class="tiles">${EX_KINDS.map(([k, n, i, t]) => { const c = exList(k).length; return `<button class="tile" data-go="exCat" data-id="${k}"><span class="sq ${t}">${ic(i)}</span><span>${n}<br><small>${c === 1 ? '1 place' : `${c} places`}</small></span></button>`; }).join('')}</div>`}
+    : `<div class="tiles compact">${EX_KINDS.map(([k, n, i, t]) => { const c = exList(k).length; return `<button class="tile" data-go="exCat" data-id="${k}"><span class="sq ${t}">${ic(i)}</span><span>${n}<br><small>${c === 1 ? '1 place' : `${c} places`}</small></span></button>`; }).join('')}</div>`}
   <button class="btn quiet" data-act="suggest">${ic('plus')} Suggest a place</button>
 </main>`;
 };
@@ -1796,15 +1800,17 @@ const msgName = (m) => (m.by ? `${PEOPLE[m.by].name}${PEOPLE[m.by].fam === myFam
 const unreadCount = () => myChats().filter((id) => UNREAD.has(`${S.me}|${id}`)).length;
 const chatRow = (id) => { const c = chatInfo(id); const m = (CHATS[id] || []).slice(-1)[0]; const un = UNREAD.has(`${S.me}|${id}`);
   return row({ icon: c.icon, tint: c.tint, avatar: c.avatar, name: `${un ? '<b>' : ''}${esc(c.name)}${un ? '</b>' : ''}`, sub: m ? `${m.by === S.me ? 'You' : esc(msgName(m).split(' (')[0])}: ${esc(m.words)}` : 'No messages yet', end: un ? '<span class="tag gold">New</span>' : m ? `<small>${esc(m.when)}</small>` : '', attrs: `data-go="chat" data-id="${esc(id)}"`, chev: !un }); };
-const SOCIAL_SHOW = 5;
 const savePost = (o) => { close(); const who = `${myName()} ${famName(myFam()).replace(/^The /, '').replace(/s$/, '')}`;
   if (o.id) { Object.assign(POSTS.find((x) => x.id === o.id), { topic: o.topic, title: o.title, words: o.words || '' }); toast('Post saved'); return; }
   POSTS.unshift({ id: 'b' + nextId++, topic: o.topic || 'general', title: o.title, by: who, fam: famName(myFam()), when: 'Just now', words: o.words || '', replies: [], mine: S.me, fresh: true }); if (S.boardTopic && S.boardTopic !== o.topic) S.boardTopic = ''; toast('Posted'); };
 SCREENS.social = () => { const list = myChats(); const waiting = INVITES_IN.filter((i) => i.fam === myFam() && !i.ans).length;
+  // Social (Jen, Dec 5; decision 117): the site's Facebook group comes first, since that's where people talk; then new messages and new
+  // board posts, if any; then tiles, Messages first.
+  const un = canMessage() ? unreadCount() : 0, np = newPostCount();
   return bar('Social', 'chat') + `<main class="screen">
-  ${canMessage() ? `${sec(`Messages ${info('chat')}`)}
-  <div class="card flush">${list.slice(0, SOCIAL_SHOW).map(chatRow).join('') || '<div class="empty">No messages</div>'}${list.length > SOCIAL_SHOW ? row({ icon: 'chat', name: `All messages (${list.length})`, attrs: 'data-go="messages"', chev: true }) : ''}</div>` : ''}
-  <div class="tiles compact">${[['friends', 'users', 't-green', 'Friends', FRIENDS[myFam()].length === 1 ? '1 family' : FRIENDS[myFam()].length ? `${FRIENDS[myFam()].length} families` : 'None yet'], ...(minor() ? [] : [['directory', 'book', 't-blue', 'Directory', `${DIRECTORY.length} families`]]), ['board', 'chat', 't-orange', 'Site board', `${POSTS.length} posts`], ['invites', 'ticket', 't-gold', 'Invitations', waiting ? `${waiting} waiting` : 'None waiting']].map(([r, i, t, n, sub]) => `<button class="tile" data-go="${r}"><span class="sq ${t}">${ic(i)}</span><span>${n}<br><small>${sub}</small></span></button>`).join('')}</div>
+  ${SITE.facebook ? `<div class="card flush">${row({ icon: 'users', tint: 't-blue', name: 'Feast Facebook group', sub: esc(SITE.name), attrs: 'data-act="toast" data-msg="Opens the Facebook group"', end: ic('external') })}</div>` : ''}
+  ${un || np ? `<div class="card flush">${un ? row({ icon: 'chat', tint: 't-gold', name: un === 1 ? '1 new message' : `${un} new messages`, attrs: 'data-go="messages"', chev: true }) : ''}${np ? row({ icon: 'chat', tint: 't-gold', name: np === 1 ? '1 new site board post' : `${np} new site board posts`, attrs: 'data-go="board"', chev: true }) : ''}</div>` : ''}
+  <div class="tiles compact">${[...(canMessage() ? [['messages', 'chat', 't-gold', 'Messages', un ? `${un} new` : `${list.length} chats`]] : []), ['friends', 'users', 't-green', 'Friends', FRIENDS[myFam()].length === 1 ? '1 family' : FRIENDS[myFam()].length ? `${FRIENDS[myFam()].length} families` : 'None yet'], ...(minor() ? [] : [['directory', 'book', 't-blue', 'Directory', `${DIRECTORY.length} families`]]), ['board', 'chat', 't-orange', 'Site board', np ? `${np} new` : `${POSTS.length} posts`], ['invites', 'ticket', 't-gold', 'Invitations', waiting ? `${waiting} waiting` : 'None waiting']].map(([r, i, t, n, sub]) => `<button class="tile" data-go="${r}"><span class="sq ${t}">${ic(i)}</span><span>${n}<br><small>${sub}</small></span></button>`).join('')}</div>
 </main>`; };
 SCREENS.messages = () => bar('Messages', '', { back: true, actions: info('chat') }) + `<main class="screen"><div class="card flush">${myChats().map(chatRow).join('')}</div></main>`;
 SCREENS.chat = (id) => { UNREAD.delete(`${S.me}|${id}`); const c = chatInfo(id); const msgs = CHATS[id] || (CHATS[id] = []);
@@ -1831,7 +1837,7 @@ SCREENS.invitation = (id) => { const i = INVITES_IN.find((x) => x.id === id); co
   ${i.ans && i.ans !== "Can't" ? `<div class="card flush">${row({ icon: 'users', name: `Who's coming from ${esc(famName(myFam()))}`, sub: who.length === famMembers(myFam()).length ? 'Everyone' : names(who), attrs: `data-act="answerInvite" data-id="${i.id}" data-v="${esc(i.ans)}"`, chev: true })}</div>` : ''}`}
 </main>`; };
 
-SCREENS.board = () => {
+SCREENS.board = () => { POSTS.forEach((p) => NEW_POSTS.delete(`${S.me}|${p.id}`));
   const t = S.boardTopic;
   const list = POSTS.filter((p) => !p.hidden && (!t || p.topic === t));
   return bar(`${SITE.short} board`, 'chat', { back: true, actions: info('board') }) + `<main class="screen">
