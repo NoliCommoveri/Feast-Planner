@@ -44,8 +44,8 @@ Nothing is taken from the Events app without COGWA's OK, even though it opens wi
 
 **Other church groups' sites** (UCG, LCG and others keep the Feast too): the catalog has an `org` field from day one so they can be added later without changes. COGWA only to start (Jen, Dec 4).
 
-**Site coordinators (Jen, Dec 4).** Jen can't keep every Feast site current herself, especially sites she isn't attending, so she names a **site coordinator** for a site: a trusted person with a Feast Planner account. Several per site are allowed, and one person can coordinate more than one site.
-- Jen names one on the admin page: **Sites** → a site → **Name a site coordinator** shows a one-time code (7 days) to send them; they type it in while signed in. Jen can remove a coordinator there too.
+**Site coordinators (Jen, Dec 4).** Jen can't keep every Feast site current herself, especially sites she isn't attending, so she names a **site coordinator** for a site (on screen, **App site coordinator**; decision 127): a trusted person with a Feast Planner account. Several per site are allowed, and one person can coordinate more than one site.
+- Jen names one on the admin page: **Sites** → a site → **Name an app site coordinator** shows a one-time code (7 days) to send them; they type it in while signed in. Jen can remove a coordinator there too.
 - **Sites** lists every site with its coordinators and when it was last updated; a site with no coordinator shows **Name one**.
 - A coordinator sees the same admin page, limited to their sites: **Catalog** (paste the site page, speaker schedule or housing list, check and **Publish**; fix a service or speaker; church activities, hotels and places), **Held** (OK or hide typed notes), **Reports** (hide or keep reported open activities and board posts), **QR cards**, and the church activity counts.
 - They can't name other coordinators, see other sites, or reach `/ops`. Everything they publish shows who published it, and Jen can undo it.

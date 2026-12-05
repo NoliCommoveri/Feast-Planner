@@ -75,6 +75,8 @@ The clickable prototype (`public/prototype/`, online at `/prototype/` and on cla
 
 9. **A button that opens a shared form fills in what you came from (Jen, Dec 5).** **Add to plan** on a place, **Log expense** on a plan, **Change**, **Invite to something** on a friend, **New post** on a board topic, **Add plan** on a calendar day, and anything like them, open the shared form with the page's place, day, kind, person, group, topic or saved values already picked or typed in. Nobody picks again what the page they came from already showed. Every review and build session checks each such button on the screens it touches.
 
+10. **Nothing on screen names Jen, and app titles say "app" (Jen, Dec 5).** What families see says **app admin** ("Hidden by app admin", "An app admin will review it"), covering Jen, other admins and site coordinators. Any title that may also exist outside the app gets **app** in front of it on screen: **App admin**, **App site coordinator** (each site has a church-appointed site festival coordinator, and the app's role must not read as theirs). The plan files may still say "Jen" and "site coordinator" for who does what.
+
 Check every screen against these in the prototype and the app, and any wording written into `docs/plan/`, before the pull request.
 
 ## 5. Asking Jen
