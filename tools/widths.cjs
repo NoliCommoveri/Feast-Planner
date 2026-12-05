@@ -17,8 +17,8 @@ const WIDTHS = [
   [430, 'iPhone Pro Max / Plus'],
 ];
 // CLAUDE.md 4.7: no page or sheet longer than about 1.5 screens of Jen's Galaxy S23 Ultra (824px tall),
-// rounded down to 1100px (Jen, Dec 4). Checked at every width, since narrow phones wrap more.
-const MAX_LEN = 1100;
+// rounded down to 1100px (Jen, Dec 4), raised to 1150px (Jen, Dec 5). Checked at every width, since narrow phones wrap more.
+const MAX_LEN = 1150;
 
 // Each step: [name, async (p, h) => {...}] where h has helpers. Steps run in order on one page.
 const app = async (p, me, when = 'during') => { await p.selectOption('[data-demo="page"]', 'app'); await p.selectOption('[data-demo="me"]', me); await p.click(`[data-demo-when="${when}"]`); await p.click('[data-tab="home"]'); };
@@ -192,7 +192,7 @@ const probe = (longOk) => {
     if (ia && ib && Math.abs(ia.getBoundingClientRect().top - ib.getBoundingClientRect().top) > 1) bad.push(`fields not lined up: "${fields[i].textContent.trim().slice(0, 25)}" / "${fields[j].textContent.trim().slice(0, 25)}"`);
   }
   // Length (4.7): the page (header to the end of its content, not the prototype's bar) and any open sheet.
-  const max = 1100; // MAX_LEN
+  const max = 1150; // MAX_LEN
   const head = document.querySelector('header.bar'), main = document.querySelector('main');
   if (!longOk && head && main && !document.querySelector('.sheet')) { const len = Math.round(main.getBoundingClientRect().bottom - head.getBoundingClientRect().top); if (len > max) bad.push(`too long: ${len}px (limit ${max})`); }
   // Pop-ups (sheets) and forms are exempt (Jen, Dec 4): the limit is for screens opened daily.

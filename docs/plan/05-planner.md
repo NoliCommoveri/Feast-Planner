@@ -2,6 +2,7 @@
 
 **The shared calendar (the planner).**
 - Each day of the trip, travel days too: **Breakfast, Lunch, Dinner, Services, Church activity, Other**, as Lifehack's planner has them. Pick from the site's places and activities instead of typing.
+- **Times** (decision 113): **Start**, an optional **End**, and **Start time is approximate**.
 - **Add plan** (decision 107): **What** offers **Breakfast, Lunch, Dinner, Church activity, Other**; services are already on every calendar. **Time** starts at 8:00 AM, 12:00 PM, 6:00 PM or 12:30 PM until you set it, and a time you set stays. **Church activity** lists that day's church activities; picking one marks **Who's going** going on it. **Where** is a pick-one list (decision 105). **Who sees it** comes before **Who's going**.
 - Each item is **Just me**, **My family**, **Our group** (every family in your group) or **Invited** (friends' families outside the group). A family traveling alone doesn't see **Our group**. A family in more than one group sees each group by name instead of **Our group** (decision 54).
 - **Who's going** (Jen, Dec 4): on a **My family** or **Our group** plan, everyone in the family unless someone picks fewer: **Everyone** or a tick for each person ("Mike takes Emma to mini golf"). The names show on the plan and the calendar row. On a group plan each family picks its own people, and every family in the group sees the names. The calendar has a row of names at the top (**Everyone**, then each person) to see one person's day; nothing is hidden by it.
