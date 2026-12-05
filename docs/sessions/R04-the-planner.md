@@ -2,7 +2,7 @@
 
 **Status:** planned. Prototype only (decision 46): nothing is built in the app.
 
-**The feature:** Plan each day: meals, services, activities; Just me / My family / Our group; Who's going; I'm running late and Change of plans; Went, Watched online or Missed; printing a day.
+**The feature:** Plan each day: meals, services, activities; Just me / My family / Our group; Who's going; I'm running late and **Change** (decision 93; one row of small person cards per family, decisions 94, 99); Went, Watched online or Missed; printing a day.
 
 **Views to show:** a family member, the group organizer, a kid, before and during the Feast.
 
