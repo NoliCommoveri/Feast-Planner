@@ -347,6 +347,10 @@ button.slide-card { cursor: pointer; }
 .famwho:has(> .fold:not(.on)) + .famwho:has(> .fold:not(.on)) { margin-top: calc(-1 * var(--gap)); }
 .famwho > .fold:not(.on) { padding-top: 0.15rem; padding-bottom: 0.15rem; }
 @media (max-width: 359px) { .screen { gap: 0.55rem; } }
+/* Pick one (decision 105): round, with a navy dot when picked. */
+.tick.one { border-radius: 50%; }
+.on > .tick.one { background: var(--surface); border-color: var(--navy); }
+.on > .tick.one::after { content: ""; width: 0.8rem; height: 0.8rem; border-radius: 50%; background: var(--navy); }
 
 /* Prototype only: the demo bar at the top. Everything else comes from ../theme.css. */
 .demo { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; padding: 0.45rem 0.6rem; background: #17213A; color: #fff; font-size: var(--text-xs); }
@@ -1203,7 +1207,8 @@ const row = ({ icon, tint = 't-blue', name, sub = '', end = '', attrs = '', chev
 const fold = (key, title, count, body) => { const on = S.folds.has(key); return `<button class="fold ${on ? 'on' : ''}" data-act="fold" data-k="${key}" aria-expanded="${on}"><span>${title}</span><span class="end">${count}${ic('chevR', 'chev')}</span></button>${on ? body : ''}`; };
 const sec = (title, more = '', moreAttrs = '') => `<div class="sec"><h2>${title}</h2>${more ? `<button class="more" ${moreAttrs}>${more} ›</button>` : ''}</div>`;
 const sw = (on, label, sub, attrs) => `<button class="switch ${on ? 'on' : ''}" ${attrs}><span class="txt"><span class="name">${label}</span>${sub ? `<br><span class="sub">${sub}</span>` : ''}</span><span class="knob"></span></button>`;
-const tick = (on, label, sub, attrs) => `<button class="row ${on ? 'on' : ''}" ${attrs}><span class="tick">${ic('check')}</span><span class="txt"><span class="name">${label}</span>${sub ? `<span class="sub">${sub}</span>` : ''}</span></button>`;
+// one = pick one (decision 105): a round marker with a dot, not a square tick box.
+const tick = (on, label, sub, attrs, one = false) => `<button class="row ${on ? 'on' : ''}" ${attrs} ${one ? `role="radio" aria-checked="${on}"` : ''}><span class="tick ${one ? 'one' : ''}">${one ? '' : ic('check')}</span><span class="txt"><span class="name">${label}</span>${sub ? `<span class="sub">${sub}</span>` : ''}</span></button>`;
 const initials = (n) => n.replace(/^The /, '').split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase();
 const starsRow = (p) => `${p.stars.toFixed(1)}★`;
 const placeLine = (p) => `${p.cat} · ${p.mi} mi · ${starsRow(p)}`;
@@ -1776,7 +1781,8 @@ const SHEETS = {};
 const sheetHead = (t) => `<div class="grab"></div><div class="head"><h2>${t}</h2><button class="act" style="color:var(--navy)" data-act="close" aria-label="Close">${ic('x')}</button></div>`;
 // A shared form fills in what the page it came from showed (decision 85).
 const slotFor = (id) => { const pl = id && placeById(id); return !pl ? 'Other' : pl.kind !== 'eat' ? 'Other' : pl.cat === 'Breakfast' ? 'Breakfast' : 'Lunch'; };
-const whereList = (id, slot) => { const pl = id && placeById(id); const pool = PLACES.filter((p) => (slot === 'Other' ? p.kind === 'do' : p.kind === 'eat') && p.id !== id); return (pl ? [pl, ...pool] : pool).slice(0, 4); };
+// The place the form opened with is listed first; the order then stays put while picking, so a tap never moves the list (CLAUDE.md 4.6).
+const whereList = (id, slot, picked) => { const pl = id && placeById(id); const pool = PLACES.filter((p) => (slot === 'Other' ? p.kind === 'do' : p.kind === 'eat') && p.id !== id); const list = (pl ? [pl, ...pool] : pool).slice(0, 4); const pk = picked && placeById(picked); return pk && !list.includes(pk) ? [...list.slice(0, 3), pk] : list; };
 const expenseCat = (p) => { const pl = p.place && placeById(p.place); return ['Breakfast', 'Lunch', 'Dinner'].includes(p.slot) || pl?.kind === 'eat' ? 'Food' : pl?.kind === 'stay' ? 'Lodging' : pl?.kind === 'do' ? 'Entertainment' : p.title.startsWith('Drive') ? 'Travel' : 'Other'; };
 SHEETS.addPlan = (o) => {
   const ask = minor() && !me().canEdit;
@@ -1788,7 +1794,7 @@ SHEETS.addPlan = (o) => {
   <div class="field"><span>Day</span><div class="days">${TRIP.map((x) => `<button class="day ${x === (o.date || S.day || dayDefault()) ? 'on' : ''}" data-act="sheetSet" data-k="date" data-v="${x}"><span>${dowShort(x)}</span><b>${monthDay(x)}</b></button>`).join('')}</div></div>
   <div class="field"><span>What</span><div class="chips" style="flex-wrap:wrap">${['Breakfast', 'Lunch', 'Dinner', 'Services', 'Church activity', 'Other'].map((s) => `<button class="chip ${slot === s ? 'on' : ''}" data-act="sheetSet" data-k="slot" data-v="${s}">${s}</button>`).join('')}</div></div>
   <label class="field"><span>Time</span><input class="input" type="time" data-sheet="time" value="${esc(o.time || '12:30')}"></label>
-  <div class="field"><span>Where</span><div class="card flush">${whereList(o.place, slot).map((p) => tick(o.place === p.id, esc(p.name), placeLine(p), `data-act="sheetSet" data-k="place" data-v="${p.id}"`)).join('')}</div><input class="input" placeholder="Or type a place"></div>
+  <div class="field"><span>Where</span><div class="card flush">${whereList((o.placeFirst === undefined ? (o.placeFirst = o.place || '') : o.placeFirst), slot, o.place).map((p) => tick(o.place === p.id, esc(p.name), placeLine(p), `data-act="pickPlace" data-v="${p.id}"`, true)).join('')}</div><input class="input" placeholder="Or type a place"></div>
   ${ask ? '' : `<div class="field"><span>Who sees it ${info('vis')}</span>${visOpts.length > 4 ? `<div class="chips" style="flex-wrap:wrap">${visOpts.map(([v, l]) => `<button class="chip ${visOn(v) ? 'on' : ''}" data-act="sheetSet" data-k="vis" data-v="${v}">${esc(l)}</button>`).join('')}</div>` : `<div class="seg">${visOpts.map(([v, l]) => `<button class="${visOn(v) ? 'on' : ''}" data-act="sheetSet" data-k="vis" data-v="${v}">${l}</button>`).join('')}</div>`}</div>`}
   ${vis === 'me' ? '' : `<div class="field"><span>Who's going</span><div class="chips" style="flex-wrap:wrap">${whoChips(o)}</div></div>`}
   <label class="field"><span>Note</span><input class="input" maxlength="200" placeholder="Optional" data-sheet="note" value="${esc(o.note || '')}"></label>
@@ -2112,6 +2118,7 @@ const ACT = {
     if (d.from === 'cal') { if (S.calWho) o.whoPick = [S.calWho]; if (S.calGroup && myGroups().length > 1) o.vis = `group:${S.calGroup}`; }
     open('addPlan', o); },
   sheetSet: (d) => { S.sheet.o[d.k] = d.v; },
+  pickPlace: (d) => { S.sheet.o.place = S.sheet.o.place === d.v ? '' : d.v; },
   calWho: (d) => { S.calWho = d.m; },
   calGroup: (d) => { S.calGroup = d.g; },
   svcMark: (d) => { const m = (SVC_MARKS[d.id] = SVC_MARKS[d.id] || {}); if (d.v === 'missed') { open('svcWhy', { id: d.id, m: d.m }); return; } m[d.m] = { status: d.v }; toast(`${PEOPLE[d.m].name}: ${P_SVC_STATUS[d.v]}`); },

@@ -339,3 +339,7 @@ button.slide-card { cursor: pointer; }
 .famwho:has(> .fold:not(.on)) + .famwho:has(> .fold:not(.on)) { margin-top: calc(-1 * var(--gap)); }
 .famwho > .fold:not(.on) { padding-top: 0.15rem; padding-bottom: 0.15rem; }
 @media (max-width: 359px) { .screen { gap: 0.55rem; } }
+/* Pick one (decision 105): round, with a navy dot when picked. */
+.tick.one { border-radius: 50%; }
+.on > .tick.one { background: var(--surface); border-color: var(--navy); }
+.on > .tick.one::after { content: ""; width: 0.8rem; height: 0.8rem; border-radius: 50%; background: var(--navy); }
