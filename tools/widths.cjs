@@ -120,6 +120,9 @@ const REVIEWS = {
     ['jen: host plan, headcount and own cost', async (p) => { await close(p); await app(p, 'jen'); await p.click('[data-tab="cal"]'); await p.click('[data-act="day"][data-d="2027-10-18"]'); await p.click('[data-go="plan"]:has-text("Lunch with friends")'); }],
     ['jen: change a group plan (note to everyone)', async (p) => { await close(p); await app(p, 'jen'); await p.click('[data-tab="cal"]'); await p.click('[data-act="day"][data-d="2027-10-20"]'); await p.click('[data-go="plan"]:has-text("Group cookout")'); await p.click('[data-act="addPlan"][data-id]'); }],
     ['jen: cancel plan', async (p) => { await close(p); await p.click('[data-act="cancelPlan"]'); }],
+    ['amy (coordinator): a board post with Hide', async (p) => { await close(p); await app(p, 'amy'); await p.click('[data-tab="social"]'); await p.click('.tiles [data-go="board"]'); await p.click('.post:has-text("Riverside")'); }],
+    ['jen: house rules (first post)', async (p) => { await close(p); await app(p, 'jen'); await p.click('[data-tab="social"]'); await p.click('.tiles [data-go="board"]'); await p.click('[data-act="newPost"]'); }],
+    ['jen: check your post (phone number)', async (p) => { await p.click('[data-act="agreeRules"]'); await p.fill('[data-sheet="title"]', 'Ride'); await p.fill('[data-sheet="words"]', 'Call (865) 555-0110'); await p.click('[data-act="postPost"]'); }],
     ['jen: invite to a plan (from a friend)', async (p) => { await app(p, 'jen'); await p.click('[data-tab="social"]'); await p.click('.tiles [data-go="friends"]'); await p.click('[data-act="friendMenu"]'); await p.click('[data-act="invitePick"]'); }],
   ],
 };

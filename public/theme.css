@@ -224,6 +224,8 @@ textarea.input { min-height: 5rem; resize: vertical; }
 /* board */
 .post { display: flex; flex-direction: column; gap: 0.3rem; padding: 0.75rem 0.85rem; background: none; border: 0; text-align: left; width: 100%; cursor: pointer; }
 .card.flush .post + .post { border-top: 1px solid var(--line); }
+.postacts { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.postacts .btn { min-height: 2.4rem; padding: 0.2rem 0.8rem; font-size: var(--text-sm); }
 .post .by { color: var(--muted); font-size: var(--text-xs); }
 .post p { margin: 0; }
 

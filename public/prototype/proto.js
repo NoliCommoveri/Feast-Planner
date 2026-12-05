@@ -217,7 +217,7 @@ const TOPICS = [['rides', 'Rides and carpools', 'car'], ['kids', 'Kids and teens
 const POSTS = [
   { id: 'b1', topic: 'rides', title: 'Ride from Knoxville airport, Fri Oct 15', by: 'Greg Hale', fam: 'The Hales', when: '2 hr ago', words: 'Landing at 2:10 PM. Happy to share gas.', replies: [{ by: 'Kate Lee', fam: 'The Lees', words: 'We land at 1:45. Room for one more in our rental.' }] },
   { id: 'b2', topic: 'lost', title: 'Found: blue water bottle, room B', by: 'Leah Parker', fam: 'The Parkers', when: '5 hr ago', words: 'Left at the front desk of the hall.', replies: [] },
-  { id: 'b3', topic: 'food', title: 'Riverside Café swaps bacon for turkey', by: 'Luis Ortiz', fam: 'The Ortizes', when: 'Yesterday', words: 'Ask for it with any breakfast plate.', replies: [{ by: 'Jen Carson', fam: 'The Carsons', words: 'Confirmed this morning.' }] },
+  { id: 'b3', topic: 'food', title: 'Riverside Café swaps bacon for turkey', by: 'Luis Ortiz', fam: 'The Ortizes', when: 'Yesterday', words: 'Ask for it with any breakfast plate.', replies: [{ by: 'Jen Carson', fam: 'The Carsons', words: 'Confirmed this morning.', mine: 'jen' }] },
   { id: 'b4', topic: 'rooms', title: 'Extra cabin night Oct 24', by: 'Dan Miller', fam: 'The Millers', when: 'Yesterday', words: 'Our cabin is booked through the 24th if anyone needs a place to stay the last night.', replies: [] },
   { id: 'b5', topic: 'kids', title: 'Teen volleyball, Wed after services', by: 'Brian Lee', fam: 'The Lees', when: '2 days ago', words: 'Sand court by the river. Bring water.', replies: [] },
 ];
@@ -264,7 +264,7 @@ const INFO = {
 // ---------- state ----------
 const S = {
   when: 'during', me: 'jen', page: 'app', tab: 'home', stack: [], day: '', sheet: null, pop: null, toast: null,
-  alerts: { status: true, msgs: true }, muted: new Set(), drafts: {},
+  alerts: { status: true, msgs: true }, muted: new Set(), drafts: {}, agreed: new Set(),
   folds: new Set(), flipped: new Set(), slides: {}, exploreQ: '', exSub: '', exMore: {}, svcDay: '', saved: new Set(['cafe', 'golf']), boardTopic: '', signup: 'email', suHist: [], suAlone: false, rate: { tab: 'eat', step: 'list', place: '', stars: 0, tips: new Set(), kids: '', again: '' }, admin: 'queue', kmTab: 'all', links: {}, adminPaste: '',
 };
 const me = () => PEOPLE[S.me];
@@ -775,6 +775,9 @@ const unreadCount = () => myChats().filter((id) => UNREAD.has(`${S.me}|${id}`)).
 const chatRow = (id) => { const c = chatInfo(id); const m = (CHATS[id] || []).slice(-1)[0]; const un = UNREAD.has(`${S.me}|${id}`);
   return row({ icon: c.icon, tint: c.tint, avatar: c.avatar, name: `${un ? '<b>' : ''}${esc(c.name)}${un ? '</b>' : ''}`, sub: m ? `${m.by === S.me ? 'You' : esc(msgName(m).split(' (')[0])}: ${esc(m.words)}` : 'No messages yet', end: un ? '<span class="tag gold">New</span>' : m ? `<small>${esc(m.when)}</small>` : '', attrs: `data-go="chat" data-id="${esc(id)}"`, chev: !un }); };
 const SOCIAL_SHOW = 5;
+const savePost = (o) => { close(); const who = `${myName()} ${famName(myFam()).replace(/^The /, '').replace(/s$/, '')}`;
+  if (o.id) { Object.assign(POSTS.find((x) => x.id === o.id), { topic: o.topic, title: o.title, words: o.words || '' }); toast('Post saved'); return; }
+  POSTS.unshift({ id: 'b' + nextId++, topic: o.topic || 'general', title: o.title, by: who, fam: famName(myFam()), when: 'Just now', words: o.words || '', replies: [], mine: S.me, fresh: true }); if (S.boardTopic && S.boardTopic !== o.topic) S.boardTopic = ''; toast('Posted'); };
 SCREENS.social = () => { const list = myChats(); const waiting = INVITES_IN.filter((i) => i.fam === myFam() && !i.ans).length;
   return bar('Social', 'chat') + `<main class="screen">
   ${canMessage() ? `${sec(`Messages ${info('chat')}`)}
@@ -808,7 +811,7 @@ SCREENS.invitation = (id) => { const i = INVITES_IN.find((x) => x.id === id); co
 
 SCREENS.board = () => {
   const t = S.boardTopic;
-  const list = POSTS.filter((p) => !t || p.topic === t);
+  const list = POSTS.filter((p) => !p.hidden && (!t || p.topic === t));
   return bar(`${SITE.short} board`, 'chat', { back: true, actions: info('board') }) + `<main class="screen">
   <div class="chips"><button class="chip ${!t ? 'on' : ''}" data-act="topic" data-t="">All</button>${TOPICS.map(([id, n, i]) => `<button class="chip ${t === id ? 'on' : ''}" data-act="topic" data-t="${id}">${ic(i)}${n}</button>`).join('')}</div>
   <div class="card flush">${list.map((p) => `<button class="post" data-go="post" data-id="${p.id}"><b>${esc(p.title)}</b><span class="by">${esc(p.by)} · ${esc(p.fam)} · ${p.when} · ${p.replies.length} ${p.replies.length === 1 ? 'reply' : 'replies'}</span></button>`).join('') || '<div class="empty">No posts</div>'}</div>
@@ -818,10 +821,11 @@ SCREENS.board = () => {
 SCREENS.post = (id) => {
   const p = POSTS.find((x) => x.id === id);
   return bar(TOPICS.find((t) => t[0] === p.topic)[1], '', { back: true }) + `<main class="screen">
-  <div class="card"><b style="font-size:var(--text-lg)">${esc(p.title)}</b><div class="by" style="color:var(--muted);font-size:var(--text-xs)">${esc(p.by)} · ${esc(p.fam)} · ${p.when}</div><p style="margin:0">${esc(p.words)}</p><button class="btn quiet" style="align-self:flex-start;min-height:2.4rem" data-act="toast" data-msg="Reported. Jen or the site coordinator will review it.">${ic('flag')} Report</button></div>
+  <div class="card"><b style="font-size:var(--text-lg)">${esc(p.title)}</b><div class="by" style="color:var(--muted);font-size:var(--text-xs)">${esc(p.by)} · ${esc(p.fam)} · ${p.when}</div><p style="margin:0">${esc(p.words)}</p>
+  <div class="postacts">${p.mine === S.me ? `${p.fresh ? `<button class="btn quiet" data-act="editPost" data-id="${p.id}">${ic('edit')} Change</button>` : ''}<button class="btn quiet" data-act="deletePost" data-id="${p.id}">${ic('trash')} Delete</button>` : `<button class="btn quiet" data-act="reportPost" data-id="${p.id}">${ic('flag')} Report</button>`}${isAdmin() && p.mine !== S.me ? `<button class="btn danger" data-act="hidePost" data-id="${p.id}">Hide</button>` : ''}</div></div>
   ${p.replies.length ? sec('Replies') : ''}
-  <div class="card flush">${p.replies.map((r) => `<div class="post" style="cursor:default"><span class="by">${esc(r.by)} · ${esc(r.fam)}</span><p>${esc(r.words)}</p></div>`).join('')}</div>
-  ${minor() ? '' : `<label class="field"><span>Reply</span><textarea class="input" data-input="reply" maxlength="500"></textarea></label><button class="btn main" data-act="reply" data-id="${p.id}">Post reply</button>`}
+  <div class="card flush">${p.replies.map((r, i) => r.hidden ? '<div class="post" style="cursor:default"><p style="color:var(--muted);font-style:italic">Hidden by Jen or the site coordinator</p></div>' : `<div class="post" style="cursor:default"><span class="by">${esc(r.by)} · ${esc(r.fam)}</span><p>${esc(r.words)}</p><div class="postacts">${r.mine === S.me ? `<button class="btn quiet" data-act="deleteReply" data-id="${p.id}" data-i="${i}">${ic('trash')} Delete</button>` : `<button class="btn quiet" data-act="reportPost" data-id="${p.id}" data-i="${i}">${ic('flag')} Report</button>`}${isAdmin() && r.mine !== S.me ? `<button class="btn danger" data-act="hideReply" data-id="${p.id}" data-i="${i}">Hide</button>` : ''}</div></div>`).join('')}</div>
+  ${minor() ? '' : `<label class="field"><span>Reply</span><textarea class="input" data-input="reply" maxlength="500">${esc(S.replyText || '')}</textarea></label><button class="btn main" data-act="reply" data-id="${p.id}">Post reply</button>`}
 </main>`;
 };
 
@@ -968,11 +972,15 @@ SHEETS.newOpen = (o) => sheetHead(o.id ? 'Change open activity' : 'Post an open 
   <label class="field"><span>Note</span><input class="input" maxlength="200" data-sheet="note" value="${esc(o.note || '')}"></label>
   ${o.id ? `<label class="field"><span>Note to everyone ${info('notice')}</span><input class="input" maxlength="100" placeholder="Optional" data-sheet="notice" value="${esc(o.notice || '')}"></label>` : ''}
   <button class="btn main" data-act="postOpen">${o.id ? 'Save' : 'Post'}</button>`;
-SHEETS.newPost = () => sheetHead('New post') + `
-  <div class="field"><span>Topic</span><div class="chips" style="flex-wrap:wrap">${TOPICS.map(([id, n]) => `<button class="chip ${S.sheet.o.topic === id ? 'on' : ''}" data-act="sheetSet" data-k="topic" data-v="${id}">${n}</button>`).join('')}</div></div>
-  <label class="field"><span>Title</span><input class="input" maxlength="80"></label>
-  <label class="field"><span>Post ${info('board')}</span><textarea class="input" maxlength="1000"></textarea></label>
-  <button class="btn main" data-act="postPost">Post</button>`;
+SHEETS.newPost = (o) => sheetHead(o.id ? 'Change post' : 'New post') + `
+  <div class="field"><span>Topic</span><div class="chips" style="flex-wrap:wrap">${TOPICS.map(([id, n]) => `<button class="chip ${o.topic === id ? 'on' : ''}" data-act="sheetSet" data-k="topic" data-v="${id}">${n}</button>`).join('')}</div></div>
+  <label class="field"><span>Title</span><input class="input" maxlength="80" data-sheet="title" value="${esc(o.title || '')}"></label>
+  <label class="field"><span>Post ${info('board')}</span><textarea class="input" maxlength="1000" data-sheet="words">${esc(o.words || '')}</textarea></label>
+  <button class="btn main" data-act="postPost">${o.id ? 'Save' : 'Post'}</button>`;
+// The first post asks for a one-tap I agree to Jen's house rules (file 07).
+SHEETS.houseRules = () => sheetHead('House rules') + `<div class="card"><div>${esc(INFO.board[1])}</div></div><button class="btn main" data-act="agreeRules">I agree</button>`;
+// A phone number or street address in a post is held for the poster to confirm (file 07).
+SHEETS.holdContact = (o) => sheetHead('Check your post') + `<div class="card"><b>This shows your ${o.what} to everyone at ${esc(SITE.short)}. Post it?</b></div><div class="btns two"><button class="btn quiet" data-act="holdEdit">Change it</button><button class="btn main" style="font-size:var(--text)" data-act="holdPost">Post it</button></div>`;
 SHEETS.addFriend = () => sheetHead('Add friend') + `
   <div class="card" style="align-items:center"><b>Your friend code</b>${qrSvg()}<div class="code" style="width:100%">FR8K-27QD</div></div>
   <label class="field"><span>Their friend code</span><input class="input" placeholder="XXXX-XXXX" style="text-transform:uppercase"></label>
@@ -1295,8 +1303,20 @@ const ACT = {
   removeFriend: (d) => { const l = FRIENDS[myFam()]; l.splice(l.indexOf(d.f), 1); close(); toast(`Removed ${d.f}`); },
   listing: (d) => { const L = MY_LISTING[myFam()] || (MY_LISTING[myFam()] = { on: false }); L[d.k] = !L[d.k]; },
   topic: (d) => { S.boardTopic = d.t; },
-  newPost: () => open('newPost', { topic: S.boardTopic || 'general' }), postPost: () => { close(); POSTS.unshift({ id: 'b' + nextId++, topic: S.sheet?.o?.topic || S.boardTopic || 'general', title: 'New post', by: `${myName()} ${famName(myFam()).replace(/^The /, '').replace(/s$/, '')}`, fam: famName(myFam()), when: 'Just now', words: '', replies: [] }); toast('Posted'); },
-  reply: (d) => { const p = POSTS.find((x) => x.id === d.id); p.replies.push({ by: myName(), fam: famName(myFam()), words: S.replyText || 'Thanks.' }); S.replyText = ''; toast('Reply posted'); },
+  newPost: () => (S.agreed.has(S.me) ? open('newPost', { topic: S.boardTopic || 'general' }) : open('houseRules')),
+  agreeRules: () => { S.agreed.add(S.me); open('newPost', { topic: S.boardTopic || 'general' }); },
+  postPost: () => { const o = S.sheet.o; if (!(o.title || '').trim()) { toast('Add a title'); return; }
+    const what = /\(?\d{3}\)?[\s.-]?\d{3}[\s.-]\d{4}/.test(`${o.title} ${o.words}`) ? 'phone number' : /\d+\s+\w+\s+(st|street|rd|road|ave|avenue|dr|drive|ln|lane|way|trail|blvd)\b/i.test(`${o.title} ${o.words}`) ? 'address' : '';
+    if (what && !o.ok) { open('holdContact', { ...o, what }); return; } savePost(o); },
+  holdEdit: () => { const o = { ...S.sheet.o }; delete o.what; open('newPost', o); },
+  holdPost: () => savePost({ ...S.sheet.o, ok: true }),
+  editPost: (d) => { const p = POSTS.find((x) => x.id === d.id); open('newPost', { id: p.id, topic: p.topic, title: p.title, words: p.words }); },
+  deletePost: (d) => { const i = POSTS.findIndex((x) => x.id === d.id); const [p] = POSTS.splice(i, 1); S.stack.pop(); toast('Post deleted', () => POSTS.splice(i, 0, p)); },
+  deleteReply: (d) => { const p = POSTS.find((x) => x.id === d.id); const i = Number(d.i); const [r] = p.replies.splice(i, 1); toast('Reply deleted', () => p.replies.splice(i, 0, r)); },
+  reportPost: () => toast('Reported. Jen or the site coordinator will review it.'),
+  hidePost: (d) => { const p = POSTS.find((x) => x.id === d.id); p.hidden = true; S.stack.pop(); toast('Post hidden', () => { p.hidden = false; }); },
+  hideReply: (d) => { const r = POSTS.find((x) => x.id === d.id).replies[Number(d.i)]; r.hidden = true; toast('Reply hidden', () => { r.hidden = false; }); },
+  reply: (d) => { const w = (S.replyText || '').trim(); if (!w) { toast('Type a reply'); return; } const p = POSTS.find((x) => x.id === d.id); p.replies.push({ by: myName(), fam: famName(myFam()), words: w, mine: S.me }); S.replyText = ''; toast('Reply posted'); },
   newOpen: (d) => { if (!d.id) { open('newOpen', {}); return; } const x = OPEN.find((o) => o.id === d.id); open('newOpen', { ...x, words: x.place ? placeById(x.place).name : x.words, adultCost: x.adult || '', kidCost: x.kid || '' }); },
   postOpen: () => { const o = S.sheet.o; if (o.forWho !== 'Adults' && !ratesOk(o)) { toast('Each new rate needs an age range'); return; } close(); const vals = { title: o.title || 'Beach volleyball', date: o.date || addDays(FEAST.start, 3), time: o.time || '15:00', forWho: o.forWho || 'Everyone', adult: Number(o.adultCost) || 0, kid: Number(o.kidCost) || 0, limit: Number(o.limit) || 0, note: o.note || '' };
     if (o.id) { const x = OPEN.find((y) => y.id === o.id); const pl = x.place && placeById(x.place); const wasWhere = pl ? pl.name : x.words; const wasTime = x.time; if (!pl || o.words !== pl.name) { x.place = ''; x.words = o.words || ''; } Object.assign(x, vals);
