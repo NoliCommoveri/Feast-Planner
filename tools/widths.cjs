@@ -141,6 +141,8 @@ const REVIEWS = {
     ['jen: add plan, church activity (form)', async (p) => { await close(p); await app(p, 'jen'); await p.click('[data-tab="cal"]'); await p.click('[data-act="addPlan"]'); await p.click('[data-act="pickSlot"][data-v="Church activity"]'); }],
     ['jen: a plan the day after', async (p) => { await close(p); await app(p, 'jen'); await p.click('[data-tab="cal"]'); await p.click('[data-act="day"][data-d="2027-10-17"]'); await p.click('.cal-list [data-go="plan"] >> nth=0'); }],
     ['jen: this Feast so far (past feasts)', async (p) => { await app(p, 'jen'); await p.click('[data-tab="cal"]'); await p.click('[data-go="past"]'); await p.click('[data-go="pastYear"] >> nth=0'); }],
+    ['jen: print day (printout)', async (p) => { await close(p); await app(p, 'jen'); await p.click('[data-tab="cal"]'); await p.click('[data-go="printout"]:not([data-id="trip"])'); }],
+    ['jen: print trip (printout)', async (p) => { await app(p, 'jen'); await p.click('[data-tab="cal"]'); await p.click('[data-go="printout"][data-id="trip"]'); }],
     ['jen: home, earlier today folded', async (p) => { await close(p); await app(p, 'jen'); }],
     ['jen: home, earlier today (opened)', async (p) => { await p.click('[data-k="homeEarlier"]'); }],
     ['jen: home before the Feast', async (p) => { await app(p, 'jen', 'before'); }],
@@ -213,7 +215,7 @@ const probe = (longOk) => {
     await p.goto('file://' + path.join(__dirname, '..', 'public', 'prototype', 'index.html'));
     for (const [name, run] of steps) {
       try { await run(p); } catch (e) { failed.push(`${w}px ${name}: ${e.message.split('\n')[0]}`); continue; }
-      const bad = await p.evaluate(probe, !!process.env.ZOOM || /show more|\(form\)|calendar|: cal$|\(opened\)/i.test(name)); // the Calendar's day holds a whole day (decision 102); a collapse the reader opened may run long; // length is judged at the default text size // after Show more the reader asked for the rest; forms are exempt (4.7)
+      const bad = await p.evaluate(probe, !!process.env.ZOOM || /show more|\(form\)|calendar|: cal$|\(opened\)|\(printout\)/i.test(name)); // the Calendar's day holds a whole day (decision 102); a collapse the reader opened may run long; // length is judged at the default text size // after Show more the reader asked for the rest; forms are exempt (4.7)
       bad.forEach((x) => problems.push(`${w}px (${label}) · ${name}: ${x}`));
       if (shots && (w === 320 || w === 430)) await p.screenshot({ path: path.join(shots, `${w}-${name.replace(/[^a-z0-9]+/gi, '-')}.png`), fullPage: true });
     }

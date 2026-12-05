@@ -408,10 +408,54 @@ SCREENS.cal = () => {
   ${fam.length > 1 ? `<div class="chips"><button class="chip ${!pick ? 'on' : ''}" data-act="calWho" data-m="">Everyone</button>${fam.map((m) => `<button class="chip ${pick === m.id ? 'on' : ''}" data-act="calWho" data-m="${m.id}">${esc(m.name)}</button>`).join('')}</div>` : ''}
   <div class="card flush cal-list" data-day="${d}">${shown.map((p) => { const [ico, t] = slotIcon(p); const attrs = `data-t="${p.time}" ${p.svc ? `data-go="service" data-id="${p.id}"` : p.church ? `data-go="activity" data-id="${p.id}"` : p.open ? `data-go="open" data-id="${p.id}"` : `data-go="plan" data-id="${p.id}"`}`; return row({ time: time12(p.time).replace(' ', '<br>'), icon: ico, tint: t, name: cancelled(p) ? `<s>${esc(p.title)}</s>` : esc(p.title), sub: esc(planSub(p)), attrs, chev: true }); }).join('') || '<div class="empty">No plans</div>'}</div>
   <button class="btn main" data-act="addPlan" data-from="cal">${ic('plus')} ${minor() && !me().canEdit ? 'Ask to add' : 'Add plan'}</button>
-  <div class="btns noprint"><button class="btn quiet" data-act="print">${ic('print')} Print day</button><button class="btn quiet" data-act="print">${ic('print')} Print trip</button></div>
+  <div class="btns noprint"><button class="btn quiet" data-go="printout" data-id="${d}">${ic('print')} Print day</button><button class="btn quiet" data-go="printout" data-id="trip">${ic('print')} Print trip</button></div>
   <button class="btn quiet" data-go="past">${ic('book')} Past Feasts</button>
 </main>`;
 };
+
+// Printouts (Jen, Dec 5; decision 110): a keepsake, not an itinerary. Print trip starts with a cover;
+// each day is one page: the three meals across the top (no times), then Services, Church activity and
+// Activities under headings. Only what the family planned and didn't mark Didn't go; nothing cancelled.
+const PR_MEALS = [['Breakfast', 'fork'], ['Lunch', 'fork'], ['Dinner', 'fork']];
+const prWho = (p) => { const fam = famMembers(myFam()); if (p.svc) return ''; const ids = p.church || p.open ? [...GOING[p.id]].filter((m) => PEOPLE[m].fam === myFam()) : whoOf(p, myFam()); if (!ids.length) return ''; if (ids.length === fam.length && fam.length > 1) return 'The whole family'; const n = ids.map((m) => PEOPLE[m].name); return n.length > 1 ? `${n.slice(0, -1).join(', ')} and ${n[n.length - 1]}` : n[0]; };
+const prWhere = (p) => { if (p.church) { const a = CHURCH.find((x) => x.id === p.id); return a ? a.where : ''; } if (p.open) { const o = OPEN.find((x) => x.id === p.id); return o ? (o.place ? placeById(o.place).name : o.words || '') : ''; } return p.place ? placeById(p.place).name : p.words || ''; };
+const prKept = (p) => !cancelled(p) && (p.went || {})[myFam()] !== 'no';
+const prDayLabel = (d) => { if (d < FEAST.start || d > FEAST.end) return 'Travel day'; const n = daysBetween(FEAST.start, d) + 1; return n === 8 ? 'Day 8 · Last Great Day' : n === 1 ? 'Day 1 · First day of the Feast' : `Day ${n} of 8`; };
+const prItem = (p, sub) => { const where = prWhere(p), who = prWho(p); return `<div class="pr-item"><div class="pr-name">${esc(p.svc ? p.title : p.title)}</div>${[sub, where && where !== p.title ? where : '', who].filter(Boolean).map((x) => `<div class="pr-line">${esc(x)}</div>`).join('')}${p.note ? `<div class="pr-note">${esc(p.note)}</div>` : ''}</div>`; };
+const prMeal = (p) => { const where = prWhere(p), who = prWho(p); const name = where || p.title; return `<div class="pr-meal-item"><div class="pr-name">${esc(name)}</div>${where && p.title !== where && !['Breakfast', 'Lunch', 'Dinner'].includes(p.title) ? `<div class="pr-line">${esc(p.title)}</div>` : ''}${who ? `<div class="pr-line">${esc(who)}</div>` : ''}${p.note ? `<div class="pr-note">${esc(p.note)}</div>` : ''}</div>`; };
+const prHead = () => `<div class="pr-kicker">${ic('wheat')}<span>Feast of Tabernacles ${FEAST.start.slice(0, 4)} · ${esc(SITE.name)}</span></div>`;
+const prFoot = (right) => `<div class="pr-foot"><span>${esc(famName(myFam()))}</span><span>${esc(right)}</span></div>`;
+function prDay(d) {
+  const all = plansOn(d).filter(prKept);
+  const meals = PR_MEALS.map(([m, i]) => `<div class="pr-meal"><div class="pr-meal-head">${ic(i)}<span>${m}</span></div>${all.filter((p) => p.slot === m).map(prMeal).join('') || '<div class="pr-none">—</div>'}</div>`).join('');
+  const groups = [['Services', all.filter((p) => p.svc), (p) => (S.when === 'before' ? '' : `Speaker: ${p.speaker}`)], ['Church activity', all.filter((p) => p.church), () => ''], ['Activities', all.filter((p) => !p.svc && !p.church && !PR_MEALS.some(([m]) => m === p.slot)), () => '']];
+  return `<section class="pr-page">${prHead()}<h1 class="pr-title">${esc(dayFull(d))}</h1><div class="pr-sub">${esc(prDayLabel(d))}</div><div class="pr-rule"></div>
+  <div class="pr-meals">${meals}</div>
+  ${groups.filter(([, l]) => l.length).map(([h, l, sub]) => `<div class="pr-sec"><h2>${h}</h2><div class="pr-items">${l.map((p) => prItem(p, sub(p))).join('')}</div></div>`).join('')}
+  <div class="pr-sec pr-notes"><h2>Notes</h2><div class="pr-lines"></div></div>
+  ${prFoot(prDayLabel(d))}</section>`;
+}
+function prCover() {
+  const fam = famMembers(myFam());
+  const kept = TRIP.flatMap((d) => plansOn(d).filter(prKept));
+  const n = { days: daysBetween(FEAST.start, FEAST.end) + 1, svc: kept.filter((p) => p.svc).length, meals: kept.filter((p) => PR_MEALS.some(([m]) => m === p.slot)).length, acts: kept.filter((p) => !p.svc && !PR_MEALS.some(([m]) => m === p.slot)).length };
+  return `<section class="pr-page pr-cover"><div class="pr-cover-in">
+  <div class="pr-seal">${ic('wheat')}</div>
+  <div class="pr-kicker pr-center"><span>${FEAST.start.slice(0, 4)}</span></div>
+  <h1 class="pr-big">Feast of Tabernacles</h1>
+  <div class="pr-rule pr-short"></div>
+  <div class="pr-fam">${esc(famName(myFam()))}</div>
+  <div class="pr-names">${fam.map((m) => esc(m.name)).join(' · ')}</div>
+  <div class="pr-place">${esc(SITE.name)}<br>${esc(SITE.hall)}</div>
+  <div class="pr-dates">${esc(rangeFull(FEAST.start, FEAST.end))}</div>
+  <div class="pr-stats">${[[n.days, 'days'], [n.svc, 'services'], [n.meals, 'meals'], [n.acts, 'activities']].map(([v, l]) => `<div><b>${v}</b><span>${l}</span></div>`).join('')}</div>
+  </div></section>`;
+}
+// The preview screen: the pages as they print, on the phone, with Print below.
+SCREENS.printout = (id) => bar(id === 'trip' ? 'Print trip' : 'Print day', '', { back: true }) + `<main class="screen">
+  <div class="printout">${id === 'trip' ? prCover() + TRIP.map(prDay).join('') : prDay(id)}</div>
+  <button class="btn main noprint" data-act="print">${ic('print')} Print</button>
+</main>`;
 SCREENS.past = () => bar('Past Feasts', 'book', { back: true }) + `<main class="screen">
   ${S.when === 'during' ? `<div class="card flush">${row({ icon: 'calendar', tint: 't-gold', name: `${FEAST.start.slice(0, 4)} · ${esc(SITE.name)}`, sub: 'This Feast', attrs: 'data-go="pastYear" data-id="now"', chev: true })}</div>` : ''}
   <div class="card flush">${PAST.map((y) => row({ icon: 'book', tint: 't-blue', name: `${y.year} · ${esc(y.site)}`, sub: rangeText(y.start, y.end), attrs: `data-go="pastYear" data-id="${y.year}"`, chev: true })).join('')}</div>
@@ -432,7 +476,7 @@ SCREENS.pastYear = (id) => {
   ${sec('Went')}<div class="card flush">${y.went.map(([n, d, i]) => row({ icon: i, tint: i === 'fork' ? 't-orange' : i === 'hall' ? 't-blue' : 't-green', name: esc(n), sub: esc(d) })).join('') || '<div class="empty">Nothing yet</div>'}</div>
   <div class="card flush">${fold(`didnt-${y.year}`, "Didn't go", y.skipped.length, y.skipped.map(([n, d]) => row({ icon: 'x', tint: 't-blue', name: esc(n), sub: esc(d) })).join('') || '<div class="empty">Nothing</div>')}</div>
   ${(y.unmarked || []).length ? `${sec('Not marked')}<div class="card flush">${y.unmarked.map(([n, d, i, pid]) => row({ icon: i, tint: 't-blue', name: esc(n), sub: esc(d), attrs: `data-go="plan" data-id="${pid}"`, chev: true })).join('')}</div>` : ''}
-  <button class="btn quiet" data-act="print">${ic('print')} Print this Feast</button>
+  ${id === 'now' ? `<button class="btn quiet" data-go="printout" data-id="trip">${ic('print')} Print this Feast</button>` : `<button class="btn quiet" data-act="print">${ic('print')} Print this Feast</button>`}
 </main>`;
 };
 

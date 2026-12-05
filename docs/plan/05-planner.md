@@ -11,7 +11,7 @@
 - **Past Feasts** (a button at the bottom of the Calendar, and a tile in Settings): each year's site and dates; each person's services ("Went 8 · Watched online 1 · Missed 1 (sick 1)"); what the family went to, with stars where they rated it; and what they planned and didn't go to. **Print this Feast**. A full-access adult sees the whole family's services; everyone else sees their own.
 - Services show the speaker from the site's schedule; a change to the schedule shows up for everyone.
 - **Today on the Calendar** (decision 102): a gold **Now** line with the time between the plan that started and the next one, moving with the clock. Opening the Calendar on today jumps to the plan on now (started in the last 2 hours) or the next one. The day's list may run long; it holds the whole day. A kid's **Today** has the same Now line and jump. On an adult's Home, today's plans that are over fold into **Earlier today**; the one on now and the rest show, up to 5, then **N more today** (decision 103).
-- Print a day or the whole trip.
+- **Print a day or the whole trip** (decision 110): a keepsake record, not an itinerary. A navy cover for the trip, then a page per day: meals as three columns across the top (no times), then Services, Church activity and Activities under headings, and lined Notes. A preview opens first, with **Print**.
 
 **Invite friends outside your group.**
 - On any plan, **Invite**: pick friends you've connected with, or send a link or code.

@@ -16,6 +16,11 @@ export const dayLong = (iso) => `${FMT_DOW_LONG[weekday(iso)]}, ${monthDay(iso)}
 // "Oct 16 – Oct 23, 2027"
 export const rangeText = (a, b) => `${monthDay(a)} – ${monthDay(b)}, ${b.slice(0, 4)}`;
 
+// Printouts (decision 110): "Monday, October 18" and "October 16 – 23, 2027".
+const FMT_MON_LONG = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+export const dayFull = (iso) => `${FMT_DOW_LONG[weekday(iso)]}, ${FMT_MON_LONG[Number(iso.slice(5, 7)) - 1]} ${Number(iso.slice(8, 10))}`;
+export const rangeFull = (a, b) => { const ma = FMT_MON_LONG[Number(a.slice(5, 7)) - 1], mb = FMT_MON_LONG[Number(b.slice(5, 7)) - 1]; return `${ma} ${Number(a.slice(8, 10))} – ${mb === ma ? '' : `${mb} `}${Number(b.slice(8, 10))}, ${b.slice(0, 4)}`; };
+
 // '09:30' -> '9:30 AM'
 export function time12(hhmm) {
   if (!/^\d{1,2}:\d{2}$/.test(hhmm || '')) return '';

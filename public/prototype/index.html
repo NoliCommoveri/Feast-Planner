@@ -352,6 +352,60 @@ button.slide-card { cursor: pointer; }
 .on > .tick.one { background: var(--surface); border-color: var(--navy); }
 .on > .tick.one::after { content: ""; width: 0.8rem; height: 0.8rem; border-radius: 50%; background: var(--navy); }
 
+/* Printouts (decision 110): a keepsake of the Feast. Sizes are in cqw so the phone preview and the paper match. */
+.printout { display: flex; flex-direction: column; gap: 1rem; }
+.pr-page { container-type: inline-size; background: #fff; color: var(--navy); aspect-ratio: 8.5 / 11; border-radius: 0.3rem; box-shadow: var(--shadow); overflow: hidden; position: relative; display: flex; flex-direction: column; padding: 7cqw 7cqw 5cqw; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.pr-page::before { content: ""; position: absolute; inset: 2.4cqw; border: 0.25cqw solid var(--gold); border-radius: 1cqw; pointer-events: none; }
+.pr-page::after { content: ""; position: absolute; inset: 3.2cqw; border: 0.1cqw solid #E9DDB8; border-radius: 0.6cqw; pointer-events: none; }
+.pr-page > *, .pr-cover-in > * { position: relative; z-index: 1; }
+.pr-kicker { display: flex; align-items: center; gap: 1.2cqw; font-size: 2.1cqw; letter-spacing: 0.22em; text-transform: uppercase; font-weight: 700; color: #9A7A1E; }
+.pr-kicker .ic { width: 3.2cqw; height: 3.2cqw; color: var(--gold); }
+.pr-title { font-family: Georgia, 'Times New Roman', serif; font-weight: 400; font-size: 7cqw; line-height: 1.1; margin: 2.2cqw 0 0.6cqw; color: var(--navy); }
+.pr-sub { font-family: Georgia, 'Times New Roman', serif; font-style: italic; font-size: 3cqw; color: #5B6B88; }
+.pr-rule { height: 0.9cqw; margin: 3cqw 0 3.6cqw; border-top: 0.3cqw solid var(--gold); border-bottom: 0.12cqw solid var(--gold); width: 100%; }
+.pr-rule.pr-short { width: 22cqw; margin: 3cqw auto; }
+.pr-meals { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2.4cqw; }
+.pr-meal { background: #FBF6EA; border-radius: 1.6cqw; padding: 2.6cqw 2.4cqw 2.8cqw; min-height: 24cqw; display: flex; flex-direction: column; gap: 1.6cqw; border-top: 0.8cqw solid var(--gold); }
+.pr-meal-head { display: flex; align-items: center; gap: 1cqw; font-size: 2cqw; letter-spacing: 0.2em; text-transform: uppercase; font-weight: 700; color: #9A7A1E; }
+.pr-meal-head .ic { width: 2.8cqw; height: 2.8cqw; }
+.pr-meal-item + .pr-meal-item { border-top: 0.12cqw solid #E9DDB8; padding-top: 1.4cqw; }
+.pr-name { font-family: Georgia, 'Times New Roman', serif; font-size: 3.3cqw; line-height: 1.2; color: var(--navy); }
+.pr-line { font-size: 2.3cqw; color: #5B6B88; line-height: 1.35; margin-top: 0.4cqw; }
+.pr-note { font-family: Georgia, 'Times New Roman', serif; font-style: italic; font-size: 2.3cqw; color: #5B6B88; margin-top: 0.6cqw; }
+.pr-none { font-family: Georgia, serif; font-size: 4cqw; color: #D9CBA0; }
+.pr-sec { margin-top: 4.2cqw; }
+.pr-sec h2 { display: flex; align-items: center; gap: 2cqw; margin: 0 0 2cqw; font-size: 2.2cqw; letter-spacing: 0.22em; text-transform: uppercase; font-weight: 700; color: #9A7A1E; }
+.pr-sec h2::after { content: ""; flex: 1; border-top: 0.12cqw solid #E9DDB8; }
+.pr-items { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2.4cqw 4cqw; }
+.pr-item { border-left: 0.6cqw solid var(--navy); padding-left: 2cqw; }
+.pr-foot { margin-top: 0; display: flex; justify-content: space-between; font-family: Georgia, 'Times New Roman', serif; font-style: italic; font-size: 2.1cqw; color: #8C97AD; padding-top: 3cqw; }
+.pr-cover { background: var(--navy); color: #fff; justify-content: center; }
+.pr-cover::before { border-color: var(--gold); }
+.pr-cover::after { border-color: rgba(242, 194, 48, 0.35); }
+.pr-cover-in { display: flex; flex-direction: column; align-items: center; text-align: center; }
+.pr-seal { width: 16cqw; height: 16cqw; border-radius: 50%; border: 0.4cqw solid var(--gold); display: grid; place-items: center; color: var(--gold); margin-bottom: 4cqw; }
+.pr-seal .ic { width: 9cqw; height: 9cqw; }
+.pr-center { justify-content: center; color: var(--gold); font-size: 2.6cqw; }
+.pr-big { font-family: Georgia, 'Times New Roman', serif; font-weight: 400; font-size: 9cqw; line-height: 1.05; margin: 2cqw 0 0; color: #fff; }
+.pr-fam { font-family: Georgia, 'Times New Roman', serif; font-size: 6cqw; color: var(--gold); }
+.pr-names { font-size: 2.6cqw; letter-spacing: 0.12em; margin-top: 1.4cqw; color: #DCE3F0; }
+.pr-place { font-family: Georgia, 'Times New Roman', serif; font-style: italic; font-size: 3.2cqw; margin-top: 7cqw; line-height: 1.4; color: #DCE3F0; }
+.pr-dates { font-size: 2.6cqw; letter-spacing: 0.2em; text-transform: uppercase; font-weight: 700; margin-top: 2cqw; color: var(--gold); }
+.pr-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2cqw; margin-top: 9cqw; width: 80%; border-top: 0.15cqw solid rgba(242, 194, 48, 0.5); padding-top: 4cqw; }
+.pr-stats div { display: flex; flex-direction: column; gap: 0.6cqw; }
+.pr-stats b { font-family: Georgia, 'Times New Roman', serif; font-weight: 400; font-size: 6cqw; color: #fff; }
+.pr-stats span { font-size: 2cqw; letter-spacing: 0.18em; text-transform: uppercase; color: #DCE3F0; }
+@page { size: letter; margin: 0.4in; }
+@media print {
+  .screen:has(> .printout) { padding: 0; gap: 0; }
+  .screen:has(> .printout) > :not(.printout) { display: none !important; }
+  .printout { display: block; }
+  .pr-page { box-shadow: none; border-radius: 0; width: 100%; aspect-ratio: auto; height: 10.15in; break-after: page; page-break-after: always; }
+  .pr-page:last-child { break-after: auto; page-break-after: auto; }
+}
+.pr-notes { flex: 1; display: flex; flex-direction: column; min-height: 12cqw; }
+.pr-lines { flex: 1; background-image: repeating-linear-gradient(to bottom, transparent 0, transparent calc(6cqw - 1px), #E9DDB8 calc(6cqw - 1px), #E9DDB8 6cqw); background-position: 0 1cqw; }
+
 /* Prototype only: the demo bar at the top. Everything else comes from ../theme.css. */
 .demo { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; padding: 0.45rem 0.6rem; background: #17213A; color: #fff; font-size: var(--text-xs); }
 .demo select { font: inherit; color: #17213A; background: #fff; font-size: var(--text-sm); min-height: 2.2rem; border-radius: 0.5rem; border: 0; padding: 0 0.4rem; max-width: 100%; }
@@ -763,6 +817,11 @@ const dayShort = (iso) => `${dowShort(iso)}, ${monthDay(iso)}`;
 const dayLong = (iso) => `${FMT_DOW_LONG[weekday(iso)]}, ${monthDay(iso)}`;
 // "Oct 16 – Oct 23, 2027"
 const rangeText = (a, b) => `${monthDay(a)} – ${monthDay(b)}, ${b.slice(0, 4)}`;
+
+// Printouts (decision 110): "Monday, October 18" and "October 16 – 23, 2027".
+const FMT_MON_LONG = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const dayFull = (iso) => `${FMT_DOW_LONG[weekday(iso)]}, ${FMT_MON_LONG[Number(iso.slice(5, 7)) - 1]} ${Number(iso.slice(8, 10))}`;
+const rangeFull = (a, b) => { const ma = FMT_MON_LONG[Number(a.slice(5, 7)) - 1], mb = FMT_MON_LONG[Number(b.slice(5, 7)) - 1]; return `${ma} ${Number(a.slice(8, 10))} – ${mb === ma ? '' : `${mb} `}${Number(b.slice(8, 10))}, ${b.slice(0, 4)}`; };
 
 // '09:30' -> '9:30 AM'
 function time12(hhmm) {
@@ -1282,10 +1341,54 @@ SCREENS.cal = () => {
   ${fam.length > 1 ? `<div class="chips"><button class="chip ${!pick ? 'on' : ''}" data-act="calWho" data-m="">Everyone</button>${fam.map((m) => `<button class="chip ${pick === m.id ? 'on' : ''}" data-act="calWho" data-m="${m.id}">${esc(m.name)}</button>`).join('')}</div>` : ''}
   <div class="card flush cal-list" data-day="${d}">${shown.map((p) => { const [ico, t] = slotIcon(p); const attrs = `data-t="${p.time}" ${p.svc ? `data-go="service" data-id="${p.id}"` : p.church ? `data-go="activity" data-id="${p.id}"` : p.open ? `data-go="open" data-id="${p.id}"` : `data-go="plan" data-id="${p.id}"`}`; return row({ time: time12(p.time).replace(' ', '<br>'), icon: ico, tint: t, name: cancelled(p) ? `<s>${esc(p.title)}</s>` : esc(p.title), sub: esc(planSub(p)), attrs, chev: true }); }).join('') || '<div class="empty">No plans</div>'}</div>
   <button class="btn main" data-act="addPlan" data-from="cal">${ic('plus')} ${minor() && !me().canEdit ? 'Ask to add' : 'Add plan'}</button>
-  <div class="btns noprint"><button class="btn quiet" data-act="print">${ic('print')} Print day</button><button class="btn quiet" data-act="print">${ic('print')} Print trip</button></div>
+  <div class="btns noprint"><button class="btn quiet" data-go="printout" data-id="${d}">${ic('print')} Print day</button><button class="btn quiet" data-go="printout" data-id="trip">${ic('print')} Print trip</button></div>
   <button class="btn quiet" data-go="past">${ic('book')} Past Feasts</button>
 </main>`;
 };
+
+// Printouts (Jen, Dec 5; decision 110): a keepsake, not an itinerary. Print trip starts with a cover;
+// each day is one page: the three meals across the top (no times), then Services, Church activity and
+// Activities under headings. Only what the family planned and didn't mark Didn't go; nothing cancelled.
+const PR_MEALS = [['Breakfast', 'fork'], ['Lunch', 'fork'], ['Dinner', 'fork']];
+const prWho = (p) => { const fam = famMembers(myFam()); if (p.svc) return ''; const ids = p.church || p.open ? [...GOING[p.id]].filter((m) => PEOPLE[m].fam === myFam()) : whoOf(p, myFam()); if (!ids.length) return ''; if (ids.length === fam.length && fam.length > 1) return 'The whole family'; const n = ids.map((m) => PEOPLE[m].name); return n.length > 1 ? `${n.slice(0, -1).join(', ')} and ${n[n.length - 1]}` : n[0]; };
+const prWhere = (p) => { if (p.church) { const a = CHURCH.find((x) => x.id === p.id); return a ? a.where : ''; } if (p.open) { const o = OPEN.find((x) => x.id === p.id); return o ? (o.place ? placeById(o.place).name : o.words || '') : ''; } return p.place ? placeById(p.place).name : p.words || ''; };
+const prKept = (p) => !cancelled(p) && (p.went || {})[myFam()] !== 'no';
+const prDayLabel = (d) => { if (d < FEAST.start || d > FEAST.end) return 'Travel day'; const n = daysBetween(FEAST.start, d) + 1; return n === 8 ? 'Day 8 · Last Great Day' : n === 1 ? 'Day 1 · First day of the Feast' : `Day ${n} of 8`; };
+const prItem = (p, sub) => { const where = prWhere(p), who = prWho(p); return `<div class="pr-item"><div class="pr-name">${esc(p.svc ? p.title : p.title)}</div>${[sub, where && where !== p.title ? where : '', who].filter(Boolean).map((x) => `<div class="pr-line">${esc(x)}</div>`).join('')}${p.note ? `<div class="pr-note">${esc(p.note)}</div>` : ''}</div>`; };
+const prMeal = (p) => { const where = prWhere(p), who = prWho(p); const name = where || p.title; return `<div class="pr-meal-item"><div class="pr-name">${esc(name)}</div>${where && p.title !== where && !['Breakfast', 'Lunch', 'Dinner'].includes(p.title) ? `<div class="pr-line">${esc(p.title)}</div>` : ''}${who ? `<div class="pr-line">${esc(who)}</div>` : ''}${p.note ? `<div class="pr-note">${esc(p.note)}</div>` : ''}</div>`; };
+const prHead = () => `<div class="pr-kicker">${ic('wheat')}<span>Feast of Tabernacles ${FEAST.start.slice(0, 4)} · ${esc(SITE.name)}</span></div>`;
+const prFoot = (right) => `<div class="pr-foot"><span>${esc(famName(myFam()))}</span><span>${esc(right)}</span></div>`;
+function prDay(d) {
+  const all = plansOn(d).filter(prKept);
+  const meals = PR_MEALS.map(([m, i]) => `<div class="pr-meal"><div class="pr-meal-head">${ic(i)}<span>${m}</span></div>${all.filter((p) => p.slot === m).map(prMeal).join('') || '<div class="pr-none">—</div>'}</div>`).join('');
+  const groups = [['Services', all.filter((p) => p.svc), (p) => (S.when === 'before' ? '' : `Speaker: ${p.speaker}`)], ['Church activity', all.filter((p) => p.church), () => ''], ['Activities', all.filter((p) => !p.svc && !p.church && !PR_MEALS.some(([m]) => m === p.slot)), () => '']];
+  return `<section class="pr-page">${prHead()}<h1 class="pr-title">${esc(dayFull(d))}</h1><div class="pr-sub">${esc(prDayLabel(d))}</div><div class="pr-rule"></div>
+  <div class="pr-meals">${meals}</div>
+  ${groups.filter(([, l]) => l.length).map(([h, l, sub]) => `<div class="pr-sec"><h2>${h}</h2><div class="pr-items">${l.map((p) => prItem(p, sub(p))).join('')}</div></div>`).join('')}
+  <div class="pr-sec pr-notes"><h2>Notes</h2><div class="pr-lines"></div></div>
+  ${prFoot(prDayLabel(d))}</section>`;
+}
+function prCover() {
+  const fam = famMembers(myFam());
+  const kept = TRIP.flatMap((d) => plansOn(d).filter(prKept));
+  const n = { days: daysBetween(FEAST.start, FEAST.end) + 1, svc: kept.filter((p) => p.svc).length, meals: kept.filter((p) => PR_MEALS.some(([m]) => m === p.slot)).length, acts: kept.filter((p) => !p.svc && !PR_MEALS.some(([m]) => m === p.slot)).length };
+  return `<section class="pr-page pr-cover"><div class="pr-cover-in">
+  <div class="pr-seal">${ic('wheat')}</div>
+  <div class="pr-kicker pr-center"><span>${FEAST.start.slice(0, 4)}</span></div>
+  <h1 class="pr-big">Feast of Tabernacles</h1>
+  <div class="pr-rule pr-short"></div>
+  <div class="pr-fam">${esc(famName(myFam()))}</div>
+  <div class="pr-names">${fam.map((m) => esc(m.name)).join(' · ')}</div>
+  <div class="pr-place">${esc(SITE.name)}<br>${esc(SITE.hall)}</div>
+  <div class="pr-dates">${esc(rangeFull(FEAST.start, FEAST.end))}</div>
+  <div class="pr-stats">${[[n.days, 'days'], [n.svc, 'services'], [n.meals, 'meals'], [n.acts, 'activities']].map(([v, l]) => `<div><b>${v}</b><span>${l}</span></div>`).join('')}</div>
+  </div></section>`;
+}
+// The preview screen: the pages as they print, on the phone, with Print below.
+SCREENS.printout = (id) => bar(id === 'trip' ? 'Print trip' : 'Print day', '', { back: true }) + `<main class="screen">
+  <div class="printout">${id === 'trip' ? prCover() + TRIP.map(prDay).join('') : prDay(id)}</div>
+  <button class="btn main noprint" data-act="print">${ic('print')} Print</button>
+</main>`;
 SCREENS.past = () => bar('Past Feasts', 'book', { back: true }) + `<main class="screen">
   ${S.when === 'during' ? `<div class="card flush">${row({ icon: 'calendar', tint: 't-gold', name: `${FEAST.start.slice(0, 4)} · ${esc(SITE.name)}`, sub: 'This Feast', attrs: 'data-go="pastYear" data-id="now"', chev: true })}</div>` : ''}
   <div class="card flush">${PAST.map((y) => row({ icon: 'book', tint: 't-blue', name: `${y.year} · ${esc(y.site)}`, sub: rangeText(y.start, y.end), attrs: `data-go="pastYear" data-id="${y.year}"`, chev: true })).join('')}</div>
@@ -1306,7 +1409,7 @@ SCREENS.pastYear = (id) => {
   ${sec('Went')}<div class="card flush">${y.went.map(([n, d, i]) => row({ icon: i, tint: i === 'fork' ? 't-orange' : i === 'hall' ? 't-blue' : 't-green', name: esc(n), sub: esc(d) })).join('') || '<div class="empty">Nothing yet</div>'}</div>
   <div class="card flush">${fold(`didnt-${y.year}`, "Didn't go", y.skipped.length, y.skipped.map(([n, d]) => row({ icon: 'x', tint: 't-blue', name: esc(n), sub: esc(d) })).join('') || '<div class="empty">Nothing</div>')}</div>
   ${(y.unmarked || []).length ? `${sec('Not marked')}<div class="card flush">${y.unmarked.map(([n, d, i, pid]) => row({ icon: i, tint: 't-blue', name: esc(n), sub: esc(d), attrs: `data-go="plan" data-id="${pid}"`, chev: true })).join('')}</div>` : ''}
-  <button class="btn quiet" data-act="print">${ic('print')} Print this Feast</button>
+  ${id === 'now' ? `<button class="btn quiet" data-go="printout" data-id="trip">${ic('print')} Print this Feast</button>` : `<button class="btn quiet" data-act="print">${ic('print')} Print this Feast</button>`}
 </main>`;
 };
 
