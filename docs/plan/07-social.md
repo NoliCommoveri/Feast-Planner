@@ -22,7 +22,8 @@
 - **Locked so only the people in the chat can read them**, with the family, group or plan key they already share; the server passes sealed messages and never reads them.
 - **Adults only.** Kids never see a chat and nobody can message a kid.
 - **No temporary phone numbers** and no texts or emails sent by Feast Planner; the phone's own apps still work through **Send to**.
-- To settle in review R03: Report and Hide in a chat (the reporter's phone would send the reported message to Jen or the site coordinator, since nobody else can read it), notifications, and how long chats are kept.
+- **Report (decision 88):** **⋯** on someone else's message, then **Report**. The reporter's phone sends that one message (with who sent it and the chat's name) to Jen and the site coordinator, in the admin page's **Reports**. **Hide** hides it for everyone in the chat, for good; **Keep** clears the report. The sender isn't told who reported it.
+- To settle in review R03: notifications, and how long chats are kept.
 
 **The site's board (Jen, Dec 4).** A message board for each Feast site, for adults, with a few topics: **Rides and carpools**, **Kids and teens**, **Lost and found**, **Food and places**, **Rooms and housing**, **General**. A new site starts with these; Jen or a site coordinator can add or archive one.
 - A post has a title and words; replies sit under it. No pictures at first (nothing to check for pictures, as in MCCE's channels). Links are fine for adults.
