@@ -15,7 +15,7 @@
 | Your display name and family name | Families and friends you've joined | Yes (inside the family or friend record) |
 | Who in your family is going to a church activity or open activity | Your family; the host of an open activity sees your family's name and counts | Yes for who; the counts (adults, kids by age band) are plain so every family can see them |
 | Open activities: what, when, where, host | Signed-in families at that site | No: posted to the site, like the catalog |
-| Messages (friend family, group, plan or open activity) | The adults in that chat | Yes, the key the chat's families, group or plan already share; the server passes sealed messages; kids never see one. A reported message is sent by the reporter's phone, that one message only, to Jen and the site coordinator (decision 88) |
+| Messages (friend family, group, plan or open activity) | The adults in that chat | Yes, the key the chat's families, group or plan already share; the server passes sealed messages; kids never see one. A reported message is sent by the reporter's phone, that one message only, to Jen and the site coordinator (decision 88). The lock screen shows "New message" and the chat's name, opened on the phone, never the words (decision 89) |
 | I'm running late and Change of plans on a group plan | Everyone in the group | Yes, the group key: the server passes on a sealed message; the lock screen shows "Update from your group" until the phone opens it, then the words |
 | I'm running late and Change of plans on an open activity | The families who joined | No: the activity is posted to the site |
 | Your directory entry | Signed-in adults, only the parts you turned on | No: it's there to be found. Off until you turn it on |

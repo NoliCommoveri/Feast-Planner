@@ -258,6 +258,7 @@ const INFO = {
 // ---------- state ----------
 const S = {
   when: 'during', me: 'jen', page: 'app', tab: 'home', stack: [], day: '', sheet: null, pop: null, toast: null,
+  alerts: { status: true, msgs: true }, muted: new Set(), drafts: {},
   folds: new Set(), flipped: new Set(), slides: {}, exploreQ: '', exSub: '', exMore: {}, svcDay: '', saved: new Set(['cafe', 'golf']), boardTopic: '', signup: 'email', suHist: [], suAlone: false, rate: { tab: 'eat', step: 'list', place: '', stars: 0, tips: new Set(), kids: '', again: '' }, admin: 'queue', kmTab: 'all', links: {}, adminPaste: '',
 };
 const me = () => PEOPLE[S.me];
@@ -756,10 +757,11 @@ SCREENS.social = () => { const list = myChats(); const waiting = INVITES_IN.filt
 </main>`; };
 SCREENS.messages = () => bar('Messages', '', { back: true, actions: info('chat') }) + `<main class="screen"><div class="card flush">${myChats().map(chatRow).join('')}</div></main>`;
 SCREENS.chat = (id) => { UNREAD.delete(`${S.me}|${id}`); const c = chatInfo(id); const msgs = CHATS[id] || (CHATS[id] = []);
-  return bar(c.name, '', { back: true, actions: info('chat') }) + `<main class="screen">
+  const mute = S.muted.has(id);
+  return bar(c.name, '', { back: true, actions: (c.over ? '' : act('muteChat', mute ? 'bellOff' : 'bell', mute ? 'Unmute' : 'Mute', 0, `data-id="${esc(id)}"`)) + info('chat') }) + `<main class="screen">
   ${c.sub ? `<div class="sub" style="color:var(--muted);text-align:center">${esc(c.sub)}</div>` : ''}
   <div class="msgs">${msgs.map((m, i) => m.hidden ? '<div class="msg hidden"><span>Hidden by Jen or the site coordinator</span></div>' : `<div class="msg ${m.by === S.me ? 'mine' : ''}">${m.by === S.me ? '' : `<span class="by"><span>${esc(msgName(m))}</span><button class="msgmore" data-act="msgMenu" data-id="${esc(id)}" data-i="${i}" aria-label="More">${ic('more')}</button></span>`}<span>${esc(m.words)}</span><small>${esc(m.when)}</small></div>`).join('') || '<div class="empty">No messages yet</div>'}</div>
-  ${c.over ? '<div class="note" style="text-align:center">Read only · the activity is over</div>' : `<label class="field"><span>Message</span><textarea class="input" data-input="chat" maxlength="1000"></textarea></label><button class="btn main" data-act="sendMsg" data-id="${esc(id)}">${ic('send')} Send</button>`}
+  ${c.over ? '<div class="note" style="text-align:center">Read only · the activity is over</div>' : `<label class="field"><span>Message</span><textarea class="input" data-input="chat" data-chat="${esc(id)}" maxlength="1000">${esc(S.drafts[id] || '')}</textarea></label><button class="btn main" data-act="sendMsg" data-id="${esc(id)}">${ic('send')} Send</button>`}
 </main>`; };
 SCREENS.invites = () => { const list = INVITES_IN.filter((i) => i.fam === myFam());
   return bar('Invitations', '', { back: true }) + `<main class="screen">${list.map((i) => `<div class="card"><b>${esc(i.from)} invited you</b><div>${esc(i.title)} · ${dayShort(i.date)} · ${time12(i.time)}</div><div class="seg">${['Going', 'Maybe', "Can't"].map((v) => `<button class="${i.ans === v ? 'on' : ''}" data-act="answerInvite" data-id="${i.id}" data-v="${esc(v)}">${esc(v)}</button>`).join('')}</div></div>`).join('') || '<div class="card"><div class="empty">No invitations</div></div>'}</main>`; };
@@ -875,7 +877,8 @@ SHEETS.makeStay = (o) => { const pl = placeById(o.id); const together = cur().ho
   <label class="field"><span>Total cost</span><input class="input" inputmode="decimal" placeholder="$0" data-sheet="total" value="${v('total', '')}"></label>
   ${together ? `<div class="field"><span>Payments</span>${Array.from({ length: o.pays }, (_, i) => `<div class="paybox"><label class="field sub"><span>What</span><input class="input" data-sheet="pay${i}what" placeholder="Deposit" value="${v(`pay${i}what`, '')}"></label><div class="cols rate pay"><label class="field sub"><span>Amount</span><input class="input" inputmode="decimal" placeholder="$0" data-sheet="pay${i}amount" value="${v(`pay${i}amount`, '')}"></label><label class="field sub"><span>Due</span><input class="input" type="date" data-sheet="pay${i}due" value="${v(`pay${i}due`, '')}"></label><button class="btn quiet x" data-act="delPay" data-i="${i}" aria-label="Remove payment">${ic('trash')}</button></div></div>`).join('')}<button class="btn quiet" data-act="addPay">${ic('plus')} New payment</button></div>` : ''}
   <button class="btn main" data-act="saveStay">Save</button>`; };
-SHEETS.alerts = () => sheetHead('Alerts') + `<div class="card flush">${sw(true, "I'm running late and Change of plans", 'On the lock screen', 'data-act="toast" data-msg="Alerts turned off on this phone"')}</div>`;
+// Alerts on the lock screen (decision 89): messages show "New message · <chat>", never the words; each chat can be muted.
+SHEETS.alerts = () => sheetHead('Alerts') + `<div class="card flush">${sw(S.alerts.status, "I'm running late and Change of plans", 'On the lock screen', 'data-act="alertSw" data-k="status"')}${isKid() ? '' : sw(S.alerts.msgs, 'Messages', S.muted.size ? `On the lock screen · ${S.muted.size} muted ${S.muted.size === 1 ? 'chat' : 'chats'}` : 'On the lock screen', 'data-act="alertSw" data-k="msgs"')}</div>`;
 SHEETS.svcWhy = (o) => sheetHead(`Why ${PEOPLE[o.m].name} missed it`) + `<div class="chips" style="flex-wrap:wrap">${P_SVC_WHY.map(([k, l]) => `<button class="chip" data-act="svcWhy" data-v="${k}">${l}</button>`).join('')}</div>`;
 SHEETS.siteCoords = (o) => { const x = COORD_SITES.find((y) => y.site === o.site); return sheetHead(esc(o.site)) + `${sec('Site coordinators')}<div class="card flush">${x.who.map((w) => `<div class="row" style="cursor:default"><span class="avatar">${initials(w)}</span><span class="txt"><span class="name">${esc(w)}</span></span><button class="btn danger" style="min-height:2.4rem;padding:.2rem .8rem" data-act="removeCoord" data-site="${esc(o.site)}" data-who="${esc(w)}">Remove</button></div>`).join('') || '<div class="empty">No coordinator</div>'}</div><button class="btn main" data-act="nameCoordFor" data-v="${esc(o.site)}">${ic('userPlus')} Name a site coordinator</button>`; };
 SHEETS.nameCoord = (o) => sheetHead('Name a site coordinator') + `<div class="field"><span>Feast site</span><div class="chips" style="flex-wrap:wrap">${COORD_SITES.map((x) => `<button class="chip ${o.site === x.site ? 'on' : ''}" data-act="sheetSet" data-k="site" data-v="${esc(x.site)}">${esc(x.site)}</button>`).join('')}</div></div>
@@ -1178,7 +1181,9 @@ const ACT = {
   giveKid: (d) => open('giveKid', { id: d.id, amt: '' }),
   saveGive: (d) => { const o = S.sheet.o; close(); const amt = Number(o.amt || 0); KIDMONEY[d.id].unshift({ date: today(), kind: 'in', from: myName(), amount: amt }); if (wallet()) wallet().spent.unshift({ date: today(), cat: 'Gifts', amount: amt, note: `Gave ${PEOPLE[d.id].name} Feast money` }); toast(`${money(amt)} given to ${PEOPLE[d.id].name}`); },
   fixKid: (d) => { const [x] = KIDMONEY[d.id].splice(Number(d.i), 1); toast('Entry removed', () => KIDMONEY[d.id].splice(Number(d.i), 0, x)); },
-  sendMsg: (d) => { const w = (S.chatText || '').trim(); if (!w) { toast('Type a message'); return; } (CHATS[d.id] = CHATS[d.id] || []).push({ by: S.me, words: w, when: 'Just now', t: msgT++ }); S.chatText = ''; },
+  sendMsg: (d) => { const w = (S.drafts[d.id] || '').trim(); if (!w) { toast('Type a message'); return; } (CHATS[d.id] = CHATS[d.id] || []).push({ by: S.me, words: w, when: 'Just now', t: msgT++ }); S.drafts[d.id] = ''; },
+  muteChat: (d) => { if (S.muted.has(d.id)) { S.muted.delete(d.id); toast('Alerts on for this chat'); } else { S.muted.add(d.id); toast('Chat muted. New messages still show in Social.'); } },
+  alertSw: (d) => { S.alerts[d.k] = !S.alerts[d.k]; },
   msgMenu: (d) => open('msgMenu', { id: d.id, i: Number(d.i) }),
   reportMsg: (d) => { const m = CHATS[d.id][Number(d.i)]; if (!REPORTS.some((r) => r.chat === d.id && r.i === Number(d.i))) REPORTS.push({ id: 'r' + nextId++, kind: 'msg', chat: d.id, i: Number(d.i), label: `Message: “${m.words}”`, sub: `${msgName(m)} · ${d.id.startsWith('x:') ? `Chat with ${chatInfo(d.id).name}` : `${chatInfo(d.id).name} chat`} · Reported by 1 person` }); close(); toast('Reported. Jen or the site coordinator will review it.'); },
   hideReport: (d) => { const r = REPORTS.find((x) => x.id === d.id); r.done = true; if (r.kind === 'msg') CHATS[r.chat][r.i].hidden = true; toast('Hidden', () => { r.done = false; if (r.kind === 'msg') CHATS[r.chat][r.i].hidden = false; }); },
@@ -1293,7 +1298,7 @@ root.addEventListener('change', (e) => {
 root.addEventListener('input', (e) => {
   if (e.target.dataset.input === 'exploreQ') { S.exploreQ = e.target.value; const pos = e.target.selectionStart; render(); const i = root.querySelector('[data-input="exploreQ"]'); i.focus(); i.setSelectionRange(pos, pos); }
   if (e.target.dataset.input === 'reply') S.replyText = e.target.value;
-  if (e.target.dataset.input === 'chat') S.chatText = e.target.value;
+  if (e.target.dataset.input === 'chat') S.drafts[e.target.dataset.chat] = e.target.value;
   if (e.target.dataset.input === 'suSite') S.suSite = e.target.value;
   if (e.target.dataset.input === 'adminPaste') S.adminPaste = e.target.value;
   if (e.target.dataset.link) S.links[e.target.dataset.link] = e.target.value;

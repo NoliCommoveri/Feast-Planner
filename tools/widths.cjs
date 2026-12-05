@@ -109,6 +109,7 @@ const REVIEWS = {
     ['jen: board', async (p) => { await app(p, 'jen'); await p.click('[data-tab="social"]'); await p.click('.tiles [data-go="board"]'); }],
     ['jen: message menu (Report)', async (p) => { await close(p); await app(p, 'jen'); await p.click('[data-tab="social"]'); await p.click('[data-go="chat"][data-id="o:o2"]'); await p.click('.msgmore'); }],
     ['admin (Jen): reports', async (p) => { await close(p); await p.selectOption('[data-demo="page"]', 'admin'); await p.click('[data-act="adminTab"][data-t="reports"]'); }],
+    ['jen: settings alerts (messages)', async (p) => { await close(p); await app(p, 'jen'); await settings(p, 'alerts'); }],
     ['jen: invite to a plan (from a friend)', async (p) => { await app(p, 'jen'); await p.click('[data-tab="social"]'); await p.click('.tiles [data-go="friends"]'); await p.click('[data-act="friendMenu"]'); await p.click('[data-act="invitePick"]'); }],
   ],
 };
