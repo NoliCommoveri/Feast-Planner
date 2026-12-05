@@ -144,6 +144,8 @@ const REVIEWS = {
     ['jen: print day (printout)', async (p) => { await close(p); await app(p, 'jen'); await p.click('[data-tab="cal"]'); await p.click('[data-go="printout"]:not([data-id="trip"])'); }],
     ['jen: print trip (printout)', async (p) => { await app(p, 'jen'); await p.click('[data-tab="cal"]'); await p.click('[data-go="printout"][data-id="trip"]'); }],
     ['jen: answer a kid ask, Add it (form)', async (p) => { await close(p); await app(p, 'jen'); await p.click('[data-go="notifs"]'); await p.click('[data-act="answerAsk"][data-v="added"] >> nth=0'); }],
+    ['jen: change our stay (form)', async (p) => { await close(p); await app(p, 'jen'); await p.click('[data-tab="explore"]'); await p.click('[data-go="exCat"][data-id="stay"]'); await p.click('[data-flip="inn"] .front .name'); await p.click('[data-flip="inn"] .back [data-go="place"]'); await p.click('[data-act="makeStay"]'); }],
+    ['jen: our stay place page', async (p) => { await close(p); await app(p, 'jen'); await p.click('[data-tab="explore"]'); await p.click('[data-go="exCat"][data-id="stay"]'); await p.click('[data-flip="lodge"] .front .name'); await p.click('[data-flip="lodge"] .back [data-go="place"]'); }],
     ['jen: home, earlier today folded', async (p) => { await close(p); await app(p, 'jen'); }],
     ['jen: home, earlier today (opened)', async (p) => { await p.click('[data-k="homeEarlier"]'); }],
     ['jen: home before the Feast', async (p) => { await app(p, 'jen', 'before'); }],

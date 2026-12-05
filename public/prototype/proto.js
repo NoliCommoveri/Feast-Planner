@@ -182,7 +182,7 @@ const COSTS = [
   { id: 'c1', what: 'Water park tickets', date: addDays(FEAST.start, 2), amount: 480, paidBy: 'carsons', how: 'people', kidShare: 0.5, back: { millers: false, ruth: true, tyler: false } },
   { id: 'c2', what: 'Dinner together', date: FEAST.start, amount: 312, paidBy: 'millers', how: 'people', kidShare: 0.5, back: { carsons: false, ruth: false, tyler: true } },
 ];
-const costShares = (c) => splitByPeople(c.amount, GROUP.fams.map((f) => ({ key: f, ...famHeads(f, c.date) })), c.kidShare);
+const costShares = (c) => (c.byShares ? splitByPeople(c.amount, GROUP.fams.map((f) => ({ key: f, adults: c.byShares[f] || 0 }))) : splitByPeople(c.amount, GROUP.fams.map((f) => ({ key: f, ...famHeads(f, c.date) })), c.kidShare));
 
 // ---------- friends, directory, board ----------
 const FRIENDS = { carsons: ['The Lees', 'The Ortizes', 'The Parkers'], millers: ['The Lees'], ruth: [], tyler: [] };
@@ -256,6 +256,7 @@ const INFO = {
   growUp: ['Growing up', 'Their phone offers Start your own family. Their wallet, journal and Just-me plans go with them, and their Feast money becomes their wallet. They stay in your groups. Family plans stay with your family, and the family key changes.'],
   groups: ['Groups', 'A group is the families at the same Feast site in a given year. Your family can be in more than one group at its site. Each group sees only its own plans, stay and costs. Organizers are set in each group.'],
   access: ['Access levels', "Full access: plans, family codes, people, kids' phones and Feast money. Limited access: plans and their own wallet. Organizer: the group's settings and codes."],
+  stayChange: ['Changing the stay', 'Pick what happened to each payment already made. Refunded drops it. Moves to the new stay counts it as paid toward the new place. Not refunded keeps it as a shared cost, split like the stay. Payments not yet made are dropped. Everyone in the group is told.'],
   contact: ['Contact details', 'Your phone and email are visible to your family and the families in your group, and are used only to send codes and links. The sign-in email is separate and never shown. The directory listing has its own switches.'],
   sendto: ['Send to', 'Lists people in your family and group who added a phone or email, and directory families who listed theirs. Nothing is sent from Feast Planner: your messages or email app opens with the code or link filled in.'],
   directory: ['Directory', 'Only what you turn on is listed, and only signed-in adults can see it. Listing is not consent to receive email from the app.'],
@@ -657,7 +658,7 @@ SCREENS.place = (id) => {
   ${PHOTOS[p.id] ? `${slider(`photos-${p.id}`, PHOTOS[p.id].map(([cap, t, i]) => `<div class="slide-photo ${t}">${ic(i)}<span class="cap">${esc(cap)}</span></div>`), 'photos')}<div class="note">${ic('link')} Photos: ${esc(p.link)}</div>` : ''}
   <div class="btns">${dirBtn(`${p.name}, ${SITE.name}`)}</div>
   <div class="btns"><button class="btn" data-act="addPlan" data-place="${p.id}">${ic('calendar')} ${minor() && !me().canEdit ? 'Ask to add' : 'Add to plan'}</button>${!minor() ? `<button class="btn" data-act="ratePlace" data-id="${p.id}">${ic('star')} Rate</button>` : ''}</div>
-  ${p.kind === 'stay' && !minor() ? (curStayPlace() === p.id ? `<div class="card flush">${row({ icon: 'check', tint: 't-gold', name: 'Our stay', sub: cur().housing === 'together' ? `${esc(STAY.name)} · ${nextPaymentText()}` : esc(OWN_STAYS[myFam()].name), attrs: 'data-go="stay"', chev: true })}</div>` : `<button class="btn main" data-act="makeStay" data-id="${p.id}">${ic('bed')} Make this our stay</button>`) : ''}
+  ${p.kind === 'stay' && !minor() ? (curStayPlace() === p.id ? `<div class="card flush">${row({ icon: 'check', tint: 't-gold', name: 'Our stay', sub: cur().housing === 'together' ? `${esc(STAY.name)} · ${nextPaymentText()}` : esc(OWN_STAYS[myFam()].name), attrs: 'data-go="stay"', chev: true })}</div>` : `<button class="btn main" data-act="makeStay" data-id="${p.id}">${ic('bed')} ${stayChanging() ? 'Change our stay to this' : 'Make this our stay'}</button>`) : ''}
 </main>`;
 };
 
@@ -691,11 +692,14 @@ const costSummary = () => {
 SCREENS.costs = () => bar('Shared costs', '', { back: true }) + `<main class="screen">
   ${cur().housing === 'together' ? `${sec('Our stay')}<div class="card flush">${row({ icon: 'bed', tint: 't-blue', name: esc(STAY.name), sub: nextPaymentText(), attrs: 'data-go="stay"', chev: true })}</div>` : ''}
   ${sec('Costs')}
-  ${COSTS.filter(() => cur().id === 'cm').map((c) => { const sh = costShares(c); return `<div class="card"><div style="display:flex;justify-content:space-between;gap:.5rem"><b>${esc(c.what)}</b><b>${money(c.amount)}</b></div><div class="sub" style="color:var(--muted);font-size:var(--text-sm)">${dayShort(c.date)} · Paid by ${esc(famName(c.paidBy))} · Split by people, kids at half</div>
+  ${COSTS.filter(() => cur().id === 'cm').map((c) => { const sh = costShares(c); return `<div class="card"><div style="display:flex;justify-content:space-between;gap:.5rem"><b>${esc(c.what)}</b><b>${money(c.amount)}</b></div><div class="sub" style="color:var(--muted);font-size:var(--text-sm)">${dayShort(c.date)} · Paid by ${esc(famName(c.paidBy))} · ${c.byShares ? 'Split like the stay' : 'Split by people, kids at half'}</div>
     <div class="card flush" style="box-shadow:none;border:1px solid var(--line)">${GROUP.fams.filter((f) => f !== c.paidBy).map((f) => `<div class="row" style="cursor:default"><span class="avatar">${initials(famName(f))}</span><span class="txt"><span class="name">${esc(famName(f))}</span><span class="sub">${familyLine(famHeads(f, c.date))}</span></span><span class="end">${money(sh[f])}</span>${c.back[f] ? '<span class="tag green">Paid back</span>' : (f === myFam() || c.paidBy === myFam()) && !isKid() ? `<button class="btn" style="min-height:2.4rem;padding:.2rem .7rem" data-act="paidBack" data-id="${c.id}" data-f="${f}">Paid back</button>` : '<span class="tag muted">Owes</span>'}</div>`).join('')}</div></div>`; }).join('') || '<div class="card"><div class="empty">No shared costs</div></div>'}
   ${minor() ? '' : `<button class="btn main" data-act="addCost">${ic('plus')} Add shared cost</button>`}
 </main>`;
 // The place that is already the stay shows Our stay instead of Make this our stay (Jen, Dec 5).
+// Changing a group stay that already has payments (Jen, Dec 5; decision 116).
+const stayChanging = () => cur().housing === 'together' && !!STAY.place && STAY.payments.length > 0;
+const STAY_FATE = [['refunded', 'Refunded'], ['moves', 'Moves to the new stay'], ['kept', 'Not refunded']];
 const curStayPlace = () => (cur().housing === 'together' ? STAY.place : (OWN_STAYS[myFam()] || {}).place);
 const nextPaymentText = () => { const n = STAY.payments.find((p) => !p.paidOn); return n ? `${n.what} ${money(n.amount)} due ${dayShort(n.due)}` : 'Paid in full'; };
 
@@ -709,6 +713,7 @@ SCREENS.stay = () => {
   const paid = STAY.payments.filter((p) => p.paidOn).reduce((t, p) => t + p.amount, 0);
   const paidBy = {}; STAY.payments.forEach((p) => { if (p.paidOn) paidBy[p.paidBy] = (paidBy[p.paidBy] || 0) + p.amount; });
   return bar('Our stay', '', { back: true }) + `<main class="screen">
+  ${STAY.changed ? `<div class="card alert">${ic('bell')}<b>Changed by ${esc(PEOPLE[STAY.changed.by].name)} · was ${esc(STAY.changed.from)}</b></div>` : ''}
   <div class="card"><b style="font-size:var(--text-lg)">${esc(STAY.name)}</b><div>${dayShort(STAY.checkIn)} – ${dayShort(STAY.checkOut)}</div>${STAY.confirm ? `<div>Confirmation ${esc(STAY.confirm)}</div>` : ''}<div><span class="tag">Our group</span> ${info('housing')}</div>${STAY.setBy ? `<div class="sub" style="color:var(--muted);font-size:var(--text-sm)">Stay set by ${esc(PEOPLE[STAY.setBy].name)}</div>` : ''}
   <div class="split"><div><div class="label">Total</div><div class="big" style="font-size:var(--text-xl)">${money(STAY.total)}</div></div><i></i><div><div class="label">Paid</div><div class="big" style="font-size:var(--text-xl)">${money(paid)}</div></div></div>
   <div class="progress"><span style="width:${Math.round((paid / STAY.total) * 100)}%"></span></div></div>
@@ -918,6 +923,7 @@ const notifications = () => {
   if (!minor()) INVITES_IN.filter((i) => i.fam === myFam() && !i.ans).forEach((i) => out.push({ kind: 'invite', i }));
   PLANS.filter((p) => p.status && (p.vis === 'group' || (p.vis === 'family' && p.fam === myFam())) && p.status.by !== S.me).forEach((p) => out.push({ kind: 'status', p, go: 'plan' }));
   OPEN.filter((o) => o.status && o.host !== myFam() && [...GOING[o.id]].some((m) => PEOPLE[m].fam === myFam())).forEach((o) => out.push({ kind: 'status', p: o, go: 'open' }));
+  if (STAY.changed && STAY.changed.by !== S.me && cur().housing === 'together' && !minor()) out.push({ kind: 'stay' });
   if (S.me === 'jen' || S.me === 'amy') out.push({ kind: 'letin', who: S.me === 'jen' ? 'Mike' : 'Dan' });
   return out;
 };
@@ -925,6 +931,7 @@ SCREENS.notifs = () => bar('Notifications', '', { back: true }) + `<main class="
   ${notifications().map((n) => n.kind === 'ask' ? `<div class="card"><b>${esc(PEOPLE[n.a.kid].name)} asks</b><div>${esc(n.a.words)}</div><div class="sub" style="color:var(--muted)">${[dayShort(n.a.date), time12(n.a.time), n.a.place ? placeById(n.a.place).name : n.a.where].filter(Boolean).map(esc).join(' · ')}</div><div class="btns"><button class="btn main" style="font-size:var(--text)" data-act="answerAsk" data-id="${n.a.id}" data-v="added">Add it</button><button class="btn quiet" data-act="answerAsk" data-id="${n.a.id}" data-v="no">Not this time</button></div></div>`
     : n.kind === 'friend' ? `<div class="card"><b>${esc(n.f)} want to be friends</b><div class="btns"><button class="btn" data-act="acceptFriend" data-f="${esc(n.f)}">Accept</button><button class="btn quiet" data-act="notNow" data-f="${esc(n.f)}">Not now</button></div></div>`
       : n.kind === 'invite' ? `<div class="card flush">${row({ avatar: initials(n.i.from), name: `${esc(n.i.from)} invited you`, sub: `${esc(n.i.title)} · ${dayShort(n.i.date)} · ${time12(n.i.time)}`, attrs: `data-go="invitation" data-id="${n.i.id}"`, chev: true })}</div>`
+        : n.kind === 'stay' ? `<div class="card flush">${row({ icon: 'bed', tint: 't-gold', name: `${esc(PEOPLE[STAY.changed.by].name)} changed the stay to ${esc(placeById(STAY.place).name)}`, sub: `Was ${esc(STAY.changed.from)}`, attrs: 'data-go="stay"', chev: true })}</div>`
         : n.kind === 'status' ? `<div class="card flush">${row({ icon: n.p.status.kind === 'late' ? 'clock' : 'bell', tint: 't-gold', name: esc(statusText(n.p.status)), sub: `${esc(n.p.title)} · ${dayShort(n.p.date)} · ${time12(n.p.time)}${n.go === 'open' ? ` · ${esc(hostName(n.p))}` : ''}`, attrs: `data-go="${n.go}" data-id="${n.p.id}"`, chev: true })}</div>`
         : `<div class="card"><b>${esc(n.who)}'s new phone wants back in</b><button class="btn main" data-act="letIn" data-who="${esc(n.who)}">Review</button></div>`).join('') || '<div class="empty">Nothing new</div>'}
 </main>`;
@@ -1009,7 +1016,9 @@ SHEETS.change = (o) => sheetHead('Change of plans') + `<div class="field"><span>
 SHEETS.changeSite = () => sheetHead('Feast site') + `<div class="card flush">${COORD_SITES.map((x) => row({ icon: 'hall', tint: 't-blue', name: esc(x.site), sub: x.site === SITE.name ? `${esc(famName(myFam()))} · current` : '', end: x.site === SITE.name ? ic('check') : '', attrs: x.site === SITE.name ? '' : `data-act="confirm" data-msg="${esc(`Change ${famName(myFam())}'s Feast site to ${x.site}?`)}" data-ok="${esc(`Feast site: ${x.site}`)}"` })).join('')}</div>`;
 // Make this our stay (decision 77): the hotel filled in, dates default to the trip, one Save opens Our stay.
 SHEETS.makeStay = (o) => { const pl = placeById(o.id); const together = cur().housing === 'together'; const v = (k, d) => esc(o[k] ?? d);
-  return sheetHead(together ? 'Make this our stay' : 'Make this our stay') + `<label class="field"><span>Hotel</span><input class="input" data-sheet="name" value="${v('name', pl.name)}"></label>
+  const changing = together && stayChanging() && STAY.place !== o.id; const paidPays = changing ? STAY.payments.filter((x) => x.paidOn) : []; const paidSum = paidPays.reduce((t, x) => t + x.amount, 0); const due = changing ? STAY.payments.filter((x) => !x.paidOn).length : 0;
+  return sheetHead(changing ? 'Change our stay' : 'Make this our stay') + `${changing ? `<div class="card alert">${ic('bell')}<b>Your group already has a stay: ${esc(STAY.name)} · ${money(paidSum)} paid of ${money(STAY.total)}${due ? ` · ${due} ${due === 1 ? 'payment' : 'payments'} still due` : ''}</b> ${info('stayChange')}</div>
+  ${paidPays.map((x) => `<div class="field"><span>${esc(x.what)} · ${money(x.amount)} · paid by ${esc(famName(x.paidBy))}</span><div class="card flush">${STAY_FATE.map(([k, l]) => tick((o.fate || {})[x.id] === k, l, '', `data-act="stayFate" data-id="${x.id}" data-v="${k}"`, true)).join('')}</div></div>`).join('')}` : ''}<label class="field"><span>Hotel</span><input class="input" data-sheet="name" value="${v('name', pl.name)}"></label>
   <div class="cols"><label class="field sub"><span>Check-in</span><input class="input" type="date" data-sheet="checkIn" value="${v('checkIn', TRIP[0])}"></label><label class="field sub"><span>Check-out</span><input class="input" type="date" data-sheet="checkOut" value="${v('checkOut', TRIP[TRIP.length - 1])}"></label></div>
   <label class="field"><span>Confirmation number</span><input class="input" data-sheet="confirm" value="${v('confirm', '')}"></label>
   <label class="field"><span>Total cost</span><input class="input" inputmode="decimal" placeholder="$0" data-sheet="total" value="${v('total', '')}"></label>
@@ -1393,10 +1402,16 @@ const ACT = {
   delRate: (d) => { const o = S.sheet ? S.sheet.o : S.rate; o.rates = o.rates.filter((_, i) => i !== Number(d.i)); },
   sendRating: () => { const o = S.sheet ? S.sheet.o : S.rate; if (!ratesOk(o)) { toast('Each new rate needs an age range'); return; } if (S.sheet) { close(); toast('Rating saved'); } else { S.rate.step = 'thanks'; } },
   makeStay: (d) => open('makeStay', { id: d.id, pays: 1 }),
+  stayFate: (d) => { const o = S.sheet.o; o.fate = { ...(o.fate || {}), [d.id]: d.v }; },
   addPay: () => { S.sheet.o.pays++; },
   delPay: (d) => { const o = S.sheet.o; const i = Number(d.i); for (let j = i; j < o.pays - 1; j++) ['what', 'amount', 'due'].forEach((k) => { o[`pay${j}${k}`] = o[`pay${j + 1}${k}`]; }); ['what', 'amount', 'due'].forEach((k) => delete o[`pay${o.pays - 1}${k}`]); o.pays--; },
   saveStay: () => { const o = S.sheet.o; const pl = placeById(o.id); const name = o.name || pl.name; const num = (x) => Number(String(x || '').replace(/[^0-9.]/g, '')) || 0;
-    if (cur().housing === 'together') { const pays = Array.from({ length: o.pays }, (_, i) => ({ id: 'y' + nextId++, what: o[`pay${i}what`] || 'Payment', amount: num(o[`pay${i}amount`]), due: o[`pay${i}due`] || TRIP[0], paidBy: '', paidOn: '' })).filter((x) => x.amount); Object.assign(STAY, { name, place: o.id, checkIn: o.checkIn || TRIP[0], checkOut: o.checkOut || TRIP[TRIP.length - 1], confirm: o.confirm || '', total: num(o.total) || pays.reduce((t, x) => t + x.amount, 0), setBy: S.me, ...(pays.length ? { payments: pays } : {}) }); }
+    const changing = cur().housing === 'together' && stayChanging() && STAY.place !== o.id; let carried = [];
+    if (changing) { const paidPays = STAY.payments.filter((x) => x.paidOn); if (paidPays.some((x) => !(o.fate || {})[x.id])) { toast('Pick what happened to each payment'); return; }
+      const oldName = placeById(STAY.place).name;
+      paidPays.forEach((x) => { const f = o.fate[x.id]; if (f === 'moves') carried.push({ ...x, id: 'y' + nextId++, what: `${x.what} (from ${oldName})` }); if (f === 'kept') COSTS.push({ id: 'c' + nextId++, what: `${oldName} ${x.what.toLowerCase()} (not refunded)`, date: x.paidOn, amount: x.amount, paidBy: x.paidBy, byShares: { ...STAY.shares }, back: Object.fromEntries(GROUP.fams.filter((g) => g !== x.paidBy).map((g) => [g, false])) }); });
+      STAY.changed = { by: S.me, from: oldName }; }
+    if (cur().housing === 'together') { const pays = Array.from({ length: o.pays }, (_, i) => ({ id: 'y' + nextId++, what: o[`pay${i}what`] || 'Payment', amount: num(o[`pay${i}amount`]), due: o[`pay${i}due`] || TRIP[0], paidBy: '', paidOn: '' })).filter((x) => x.amount); Object.assign(STAY, { name, place: o.id, checkIn: o.checkIn || TRIP[0], checkOut: o.checkOut || TRIP[TRIP.length - 1], confirm: o.confirm || '', total: num(o.total) || [...carried, ...pays].reduce((t, x) => t + x.amount, 0), setBy: S.me, ...(pays.length || changing ? { payments: [...carried, ...pays] } : {}) }); }
     else Object.assign(OWN_STAYS[myFam()], { name, place: o.id, confirm: o.confirm || '' });
     close(); S.stack.push({ r: 'stay' }); toast('Stay saved'); },
   suggest: () => open('suggest'),
