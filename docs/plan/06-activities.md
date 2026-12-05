@@ -1,7 +1,7 @@
 # Church activities and open activities
 
 **Church activities: who's going (Jen, Dec 4).** The church runs activities at each Feast site (Family Day, the teen dance, the young adults' outing, the seniors' lunch, the kids' choir). They're in the catalog with the services, posted from the site's schedule on the admin page like everything else (file 04).
-- On each one, a family marks **Going** or **Not going** for each person: a tick list of the family's members with **Everyone** at the top, one save. Changeable up to the start. It goes on the family's calendar by itself.
+- On each one, a family marks **Going** or **Not going** for each person: a row of small cards, four across, one per family member (tap a card to switch it between Going and Not going), with **Everyone** above them (decision 99). Changeable up to the start. It goes on the family's calendar by itself.
 - **Every family sees the count**, never the names: "42 going: 30 adults, 12 kids (3 under 3, 4 ages 3 to 5, 3 ages 6 to 12, 2 teens 13 to 17)". A kid's age band comes from their birth date on the activity's day; a kid with no birth date counts as "kid, age not given".
 - Jen and that site's coordinators see the same counts (whoever runs the activity at the church needs a number for chairs and food), and nobody sees names.
 - A kid with **Can change the family's plans** off taps **I want to go**, and it goes to a parent as an **Ask to add**, as any plan does.
@@ -12,6 +12,7 @@
 - **Join** is one tap: it picks everyone in the family, with a tick list to change who. It goes on the family's calendar by itself. **Can't go anymore** takes it off.
 - The host sees which families joined and how many of each ("The Lees: 2 adults, 3 kids"), since joining shows your family's name to the host; the **ⓘ** on **Join** says so. Other families see only the count.
 - The host can change or cancel it; families who joined see "Cancelled by The Carsons" on their calendar.
-- On the day, the host family's adults have **I'm running late** and **Change of plans** (new time, new place or cancelled), as on a group plan (file 05). They go to the families who joined: a notice on the activity, the line on their calendar, an entry in **Notifications**, and the lock screen once the app is installed (session 11b).
+- **Friends going** (decision 95): an activity shows which friend families are going, by family name only ("The Lees, The Parkers"), to families they're friends with; the lists say "2 friend families".
+- On the day, the host family's adults have **I'm running late**, **Change** (a new time or place tells everyone who joined) and **Cancel activity**, as on a group plan (file 05, decision 93). They go to the families who joined: a notice on the activity, the line on their calendar, an entry in **Notifications**, and the lock screen once the app is installed (session 11b).
 - Kids don't post open activities. A kid with editing off asks to join, as with any plan.
 - Only signed-in families at that Feast site see them, never the public rating page. Anyone can tap **Report**; Jen or the site coordinator can hide one.

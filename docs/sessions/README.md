@@ -15,7 +15,7 @@ A session is one pull request. Each file says what it delivers, which plan files
 |---|---|---|---|
 | [R01](R01-families-and-groups.md) | Families and groups | a family member, an organizer, a limited-access adult | done |
 | [R02](R02-catalog-and-site-coordinators.md) | Catalog, sites and site coordinators | a family member, a site coordinator, Jen | done |
-| [R03](R03-social.md) | Friends, the directory, invitations, the site's board | a family member, another family, an organizer, Jen or a coordinator (Hide) | next |
+| [R03](R03-social.md) | Friends, the directory, invitations, the site's board | a family member, another family, an organizer, Jen or a coordinator (Hide) | done |
 | [R04](R04-the-planner.md) | The planner and who's going on a plan | a family member, an organizer, a kid | planned |
 | [R05](R05-activities.md) | Church activities and open activities | a family member, the host family, an organizer | planned |
 | [R06](R06-kids.md) | Kids | a kid, a parent, a limited-access adult | planned |
@@ -46,7 +46,7 @@ Starts when R01 to R11 are done. Same order as before; each session matches its 
 | [S09](S09-lifehack-reads-the-catalog.md) | Lifehack reads the catalog | planned | In Mom's app: pick her site, add places and hotels from the Feast list, speakers filled in. |
 | [S10](S10-lifehack-link.md) | Lifehack link | planned | In Mom's app: her group's plans and invitations show up; what she adds shows in Feast Planner. |
 | [S11](S11-the-app-on-your-phone.md) | The app on your phone | planned | Add Feast Planner to the home screen, open it and use it with no signal, print the whole trip, the journal, Past Feasts. |
-| [S11b](S11b-alerts-on-your-lock-screen.md) | Alerts on your lock screen | planned | Get I'm running late and Change of plans on your lock screen, even with the app closed. |
+| [S11b](S11b-alerts-on-your-lock-screen.md) | Alerts on your lock screen | planned | Get I'm running late, Change of plans and new messages on your lock screen, even with the app closed; mute a chat. |
 | [S12](S12-the-sites-board.md) | The site's board | planned | Read and post on your Feast site's board by topic, reply, report a post. |
 
 

@@ -18,3 +18,5 @@
 4. Rebuild, click through in a browser at phone width, and republish "Feast Planner Prototype" on claude.ai. Add this review's screens to `tools/widths.cjs` as R06 and run it: every screen at 320, 360, 375, 390, 412 and 430px with nothing past the edge, no cut-off text and side-by-side fields lined up (CLAUDE.md rule 3 and 4.5). Fix every problem.
 
 **Done when:** Jen OKs the feature in the prototype and asks for the pull request (CLAUDE.md rule 3), and `docs/log/R06.md` is written.
+
+**Started in R03 (decision 90):** Kid, Teen or Adult, and the three switches (Can change the family's plans, Can message, Can join open activities), with Lily (15) as the sample teen. Still open for Jen: teens in the directory, or a teens' circle of their own.
