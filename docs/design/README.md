@@ -19,6 +19,8 @@ The green, purple and rust versions stay here as the other directions she looked
 
 **How it reads (Jen, Dec 4; CLAUDE.md section 4):** usable by an average 11-year-old; settings on one Settings page of tiles, linked from where they're used; no explanatory text on screens (help behind a small ⓘ); plain business-style wording, never cute or talking down. Where a mockup shows a line of explanation (like "🔒 Only you can see this"), it becomes an ⓘ or an icon with no sentence.
 
+**No wall of text (Jen, Dec 4; CLAUDE.md 4.7):** no page people open daily or often is longer than 1100px (about 1.5 screens of Jen's Galaxy S23 Ultra), at any phone width; pop-ups and forms are exempt. Longer content becomes tiles or buckets: filter chips, tabs, or tiles that open their own page. A page only slightly too long may fold a section into a collapse (a heading with a count, opens on tap).
+
 **Side by side lines up (Jen, Dec 4; CLAUDE.md 4.5):** fields or values next to each other use the `.cols` grid, so the boxes line up whatever the labels' lengths or wrapping.
 
 ## What all four share (build to this)
@@ -43,3 +45,17 @@ The green, purple and rust versions stay here as the other directions she looked
 ## The prototype
 
 Built in session 0: `public/prototype/`, online at `/prototype/` and on claude.ai as "Feast Planner Prototype" (https://claude.ai/artifact/6mGxJuSTbPVV2usKzsEUtg). The bar at its top switches Before / During the Feast, whose phone it is (Group organizer, another family in the group, Limited access, a grown son in his own family, Kid), and the other pages (Sign up, the public rating page, Admin). Every screen in the not-drawn list above is now drawn there.
+
+## Moving pieces (Jen, Dec 4)
+
+**Flip cards** (decision 80): tap to turn, tap again to turn back. Used for each place in Explore's lists: the front reads like a row (picture square, name, the place line, heart) with a small navy turn icon in the top-right corner; the back holds the clean-food tip (or price or cost), **Directions** and **Details**, at about the same height as the front.
+- The turn icon is the cue; no "Tap to see more". Turns on a tap or click only, never on mouse hover (decision 81).
+- Buttons on a card (heart, Directions, Details) do their own thing and never turn it.
+- Both faces share one grid cell, so turning never changes the card's height, scrolls the page, moves focus or redraws anything else (CLAUDE.md 4.6).
+- Reduce motion: the card switches sides with no animation.
+- A card is focusable and turns with Enter or Space; the hidden side is `aria-hidden`.
+- Kept off flip cards: anything a person acts on as their main task (Going / Not going, Add plan, Log expense, Save, Report, I'm running late), money totals and today's plans.
+
+**Sliding rows** (decision 82): cards in a row that swipe sideways and snap, with navy outline **Previous** / **Next** arrows and a count ("2 / 5") that show only when there are more cards than fit. Only the row scrolls sideways, never the page. A tap on a card (picking a site) keeps the row where it was. Reduce motion: the arrows jump instead of gliding. Used for hotel photos, the Feast site's church activities, the site picker in sign-up, and family members in sign-up.
+
+**Slider bars** are still to be reviewed (R07: budget and kid's Feast money), each with a number box beside it.

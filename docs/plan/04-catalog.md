@@ -1,8 +1,8 @@
 # The Feast catalog
 
 **The Feast, preloaded.**
-- Pick your **Feast site** for the year from the list. The site's dates, hall, service times and (once posted) the **speaker schedule** are already there.
-- **Where to stay**: the site's hotel list (with any group rate and the booking link), plus other lodging nearby. Tap one to make it your stay; add your check-in, check-out and confirmation.
+- Pick your **Feast site** for the year from the list: one per family, picked by a full-access adult (Jen, Dec 4). Starting a group picks the group's site; a family started from a group invite has the group's site filled in (Jen, Dec 4). The site's dates, hall, service times and (once posted) the **speaker schedule** are already there.
+- **Where to stay**: the site's hotel list (with any group rate and the booking link), plus other lodging nearby. Tap **Make this our stay**: a short form with the hotel filled in, check-in and check-out (set to the day before and after the Feast), confirmation number, total cost and, for a group that stays together, payments with due dates; **Save** opens Our stay, which shows who set it (Jen, Dec 4).
 - **Places to eat** and **Things to do** near the hall, with what others thought, kid and adult prices where known, and clean-food notes ("has turkey bacon", "shellfish on most of the menu"). Save the ones you like to your list; add your own.
 
 Public, plain, read by everyone, cached on phones for offline. One set per Feast site per year.
@@ -49,5 +49,9 @@ Nothing is taken from the Events app without COGWA's OK, even though it opens wi
 - **Sites** lists every site with its coordinators and when it was last updated; a site with no coordinator shows **Name one**.
 - A coordinator sees the same admin page, limited to their sites: **Catalog** (paste the site page, speaker schedule or housing list, check and **Publish**; fix a service or speaker; church activities, hotels and places), **Held** (OK or hide typed notes), **Reports** (hide or keep reported open activities and board posts), **QR cards**, and the church activity counts.
 - They can't name other coordinators, see other sites, or reach `/ops`. Everything they publish shows who published it, and Jen can undo it.
+
+**How the catalog reads (Jen, Dec 4).** Explore: search, the map, then tiles **Food**, **Hotels**, **Activities**, **Saved**; each opens its own page with chips by kind, the closest 6 to the hall first, then **Show more**; a search hides the map. A clean-food tip shows as a small green leaf in lists (tap for a pop-up) and in full on the place's page. The Feast site page: name, hall, address, dates and source; **Services** (its own page, one day at a time); **Directions**; **Open COGWA Events** and **Facebook group**; **From COGWA** links. Settings has an **Admin** tile for Jen and site coordinators; the admin page has a **Site links** tab for those links, each with **Copy to all sites** for Jen.
+
+**Watch online (Jen, Dec 4).** Each Feast site's webcast link (added on the admin page's **Site links** as **Webcast**) opens from **Watch online** on every service and on the Feast site page; nothing is copied from the webcast.
 
 **Directions (Jen, Dec 4).** Every place, the Feast site's hall, each service, church activity, open activity and plan with a place has a **Directions** button with a directions icon. It opens the phone's own map app (Google Maps or the phone's map app on Android, Apple Maps on iPhone) with the address filled in, so the map app shows how far it is from where you are now and how to get there. Feast Planner never asks for or keeps anyone's location; the map app does that. The distance on each place stays "from the hall".

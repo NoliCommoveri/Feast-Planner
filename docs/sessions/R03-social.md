@@ -1,6 +1,6 @@
 # Review 03: Friends, the directory, invitations and the site's board
 
-**Status:** planned. Prototype only (decision 46): nothing is built in the app.
+**Status:** next. Prototype only (decision 46): nothing is built in the app.
 
 **The feature:** Add friends by code, QR, directory or link; Accept or Not now; the directory and each of its switches; invite friends to a plan and see Going / Maybe / Can't and the cost; the site's board by topic, replies, Report, Hide; messages with a friend family, your group, or on a plan or open activity (decision 51); Send to.
 
