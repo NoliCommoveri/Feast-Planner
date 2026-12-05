@@ -154,6 +154,24 @@ const REVIEWS = {
     ['jen: home before the Feast', async (p) => { await app(p, 'jen', 'before'); }],
     ['emma: today (calendar) with Now bar', async (p) => { await kidApp(p, 'emma'); await p.click('[data-tab="ktoday"]'); }],
   ],
+  R05: [
+    ['jen: church activities', async (p) => { await close(p); await app(p, 'jen'); await p.click('[data-go="activities"] >> nth=0'); }],
+    ['jen: family day', async (p) => { await p.click('[data-go="activity"][data-id="a1"]'); }],
+    ['jen: open activities', async (p) => { await app(p, 'jen'); await p.click('[data-go="activities"] >> nth=1'); }],
+    ['jen: mini golf (changed time)', async (p) => { await p.click('[data-go="open"][data-id="o1"]'); }],
+    ['jen: basketball full', async (p) => { await app(p, 'jen'); await p.click('[data-go="activities"] >> nth=1'); await p.click('[data-go="open"][data-id="o4"]'); }],
+    ['jen: sunrise walk, join with room for 1', async (p) => { await app(p, 'jen'); await p.click('[data-go="activities"] >> nth=1'); await p.click('[data-go="open"][data-id="o3"]'); await p.click('[data-act="joinOpen"]'); }],
+    ['jen: hosting board game night', async (p) => { await close(p); await app(p, 'jen'); await p.click('[data-go="activities"] >> nth=1'); await p.click('[data-go="open"][data-id="o2"]'); }],
+    ['jen: post an open activity', async (p) => { await app(p, 'jen'); await p.click('[data-go="activities"] >> nth=1'); await p.click('[data-act="newOpen"]'); }],
+    ['jen: post, under an age', async (p) => { await p.click('.sheet [data-act="sheetSet"][data-v="Under"]'); }],
+    ['jen: change board game night', async (p) => { await close(p); await app(p, 'jen'); await p.click('[data-go="activities"] >> nth=1'); await p.click('[data-go="open"][data-id="o2"]'); await p.click('[data-act="newOpen"][data-id="o2"]'); }],
+    ['amy: home with church activities card', async (p) => { await close(p); await app(p, 'amy'); }],
+    ['amy: church activities tick list', async (p) => { await p.click('[data-act="chOpen"]'); }],
+    ['amy: hide sheet', async (p) => { await close(p); await app(p, 'amy'); await p.click('[data-go="activities"] >> nth=1'); await p.click('[data-go="open"][data-id="o4"]'); await p.click('[data-act="hideOpen"]'); }],
+    ['amy: hidden activity', async (p) => { await p.click('[data-act="hideOpenGo"]'); }],
+    ['lily: open activity (teen)', async (p) => { await app(p, 'lily'); await p.click('[data-go="activities"] >> nth=1'); await p.click('[data-go="open"][data-id="o3"]'); }],
+    ['sign up: church activities', async (p) => { await close(p); await signupTo(p, [...SU, 'famStart', 'famPeople', 'famCode', 'group', 'grpStart', 'grpInvite', 'ready']); }],
+  ],
 };
 
 // What counts as a problem.

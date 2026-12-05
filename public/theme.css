@@ -94,6 +94,8 @@ button.row:hover { background: var(--cream); }
 
 /* chips */
 .chips { display: flex; gap: 0.45rem; overflow-x: auto; padding-bottom: 0.15rem; scrollbar-width: none; }
+/* The people a ticked church activity marks, under its row on the setup tick list (decision 124). */
+.chips.chwho { flex-wrap: wrap; padding: 0 0.9rem 0.8rem 3.1rem; }
 .chip { flex: none; min-height: 2.6rem; border-radius: 999px; border: 1.5px solid var(--line-strong); background: var(--surface); padding: 0 0.95rem; font-weight: 700; font-size: var(--text-sm); display: inline-flex; align-items: center; gap: 0.35rem; cursor: pointer; color: var(--ink); }
 .chip .ic { width: 1.05rem; height: 1.05rem; }
 .chip.on { background: var(--gold); border-color: var(--gold); color: var(--navy); }
