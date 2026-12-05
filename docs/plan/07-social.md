@@ -14,8 +14,11 @@
 - **Remove friend** from the family page, at any time, by any adult; the other family isn't told. Removing a friend takes them off future invitations, not plans they already joined.
 - A kid can tap **Add friend** on a friend's family; it goes to a parent first, as their invitations do.
 
+**The Social tab (Jen, Dec 5; decisions 86, 87).** The bottom bar's fourth tab, between Explore and Wallet; not on kids' phones. It opens on **Messages**, one list for every chat, newest first, with **New** on unread ones and a count on the tab (the first 5, then **All messages**). Under it, tiles: **Friends**, **Directory**, **Site board**, **Invitations** (from families outside your group). Home's Friends here and Site board tiles open these in the Social tab.
+
 **Messages (Jen, Dec 4).** Feast Planner has its own messages, for adults:
-- **Three kinds of chat:** with a **friend family** (the adults of both families), **your group** (every adult in it), and **on a plan or open activity** (the adults of the families going). A plan's or activity's chat goes read-only once the activity is over, like a delivery app's chat closing with the order.
+- **Kinds of chat:** with **another family** (a friend family or a family in your group: the adults of both families), **your group** (every adult in it), **your family** (its adults), and **on a plan or open activity** (the adults of the families going). A plan's or activity's chat goes read-only once the activity is over, like a delivery app's chat closing with the order.
+- **Message** on a family's page, the group page, a plan (group or invited) and an open activity (host or joined) opens that chat; all of them are also in Social's list.
 - **Locked so only the people in the chat can read them**, with the family, group or plan key they already share; the server passes sealed messages and never reads them.
 - **Adults only.** Kids never see a chat and nobody can message a kid.
 - **No temporary phone numbers** and no texts or emails sent by Feast Planner; the phone's own apps still work through **Send to**.

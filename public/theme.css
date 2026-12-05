@@ -38,6 +38,14 @@ h1, h2, h3 { margin: 0; }
 .tabs { position: sticky; bottom: 0; z-index: 5; background: var(--navy); display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 0.3rem; padding: 0.4rem 0.5rem calc(0.4rem + env(safe-area-inset-bottom, 0px)); }
 .tab { background: none; border: 0; color: #fff; display: flex; flex-direction: column; align-items: center; gap: 0.15rem; padding: 0.4rem 0.2rem; border-radius: var(--radius-sm); font-size: var(--text-xs); font-weight: 700; cursor: pointer; min-height: var(--tap); }
 .tab .ic { width: 1.45rem; height: 1.45rem; }
+.tab { position: relative; }
+.tab .dot { top: 0.15rem; right: 0.35rem; }
+/* Messages (R03): others on the left, yours on the right in navy. */
+.msgs { display: flex; flex-direction: column; gap: 0.5rem; }
+.msg { align-self: flex-start; max-width: 85%; display: flex; flex-direction: column; gap: 0.15rem; padding: 0.55rem 0.75rem; background: var(--surface); border-radius: var(--radius) var(--radius) var(--radius) 0.3rem; box-shadow: var(--shadow); overflow-wrap: anywhere; }
+.msg.mine { align-self: flex-end; background: var(--navy); color: #fff; border-radius: var(--radius) var(--radius) 0.3rem var(--radius); }
+.msg .by { font-size: var(--text-xs); font-weight: 700; color: var(--muted); }
+.msg small { font-size: var(--text-xs); opacity: 0.7; align-self: flex-end; }
 .tab.on { background: var(--gold); color: var(--navy); }
 
 /* cards and rows */

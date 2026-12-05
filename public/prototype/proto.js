@@ -186,6 +186,22 @@ const DIRECTORY = [
   { fam: 'The Parkers', adults: 'Sam and Leah Parker', kids: 'Eli, June', from: 'Chattanooga congregation', site: SITE.short, phone: '(423) 555-0144', email: 'parkers@example.com', link: '' },
 ];
 const MY_LISTING = { carsons: { on: false, names: true, from: true, site: true, phone: false, email: false, link: false, photo: false, kids: false }, millers: { on: true, names: true, from: true, site: true, phone: true, email: false, link: false, photo: false, kids: false } };
+// Messages (decisions 51, 87): one list in Social for every chat. Adults only; only the people in a chat can read it.
+// Chat ids: g:<group>, f:<family>, x:<family>:<other family's name>, p:<plan>, o:<open activity>.
+let msgT = 100;
+const CHATS = {
+  'g:cm': [{ by: 'amy', words: 'We get in around 3. Meet in the lodge lobby?', when: 'Yesterday', t: 3 }, { by: 'jen', words: 'Yes, lobby at 5.', when: 'Yesterday', t: 4 }, { by: 'dan', words: 'Cookout at the cabins is Thursday at 5:30.', when: '8:05 AM', t: 20 }],
+  'g:hart': [{ by: 'karen', words: 'Family lunch Thursday at the pavilion.', when: 'Yesterday', t: 5 }],
+  'f:carsons': [{ by: 'mike', words: 'I have the water park tickets.', when: '8:40 AM', t: 21 }],
+  'f:millers': [{ by: 'dan', words: 'Pop needs a ride at 9.', when: '8:15 AM', t: 19 }],
+  'x:carsons:The Lees': [{ name: 'Kate Lee', fam: 'The Lees', words: 'Want to sit together at services?', when: '7:55 AM', t: 18 }],
+  'x:carsons:The Parkers': [{ name: 'Leah Parker', fam: 'The Parkers', words: 'Picnic is at the big pavilion.', when: 'Yesterday', t: 6 }, { by: 'jen', words: 'We will be there.', when: 'Yesterday', t: 7 }],
+  'x:millers:The Lees': [],
+  'p:p3': [{ by: 'jen', words: 'Table for 12 under Carson.', when: 'Sat', t: 1 }, { by: 'amy', words: 'Running a few minutes behind.', when: 'Sat', t: 2 }],
+  'p:p7': [{ name: 'Brian Lee', fam: 'The Lees', words: 'We are bringing Grandma too.', when: '9:02 AM', t: 22 }],
+  'o:o2': [{ name: 'Kate Lee', fam: 'The Lees', words: 'Can we bring a two-player game?', when: 'Yesterday', t: 8 }],
+};
+const UNREAD = new Set(['jen|p:p7', 'jen|x:carsons:The Lees', 'jen|g:cm', 'amy|g:cm', 'pop|f:millers']);
 const TOPICS = [['rides', 'Rides and carpools', 'car'], ['kids', 'Kids and teens', 'smile'], ['lost', 'Lost and found', 'search'], ['food', 'Food and places', 'fork'], ['rooms', 'Rooms and housing', 'bed'], ['general', 'General', 'chat']];
 const POSTS = [
   { id: 'b1', topic: 'rides', title: 'Ride from Knoxville airport, Fri Oct 15', by: 'Greg Hale', fam: 'The Hales', when: '2 hr ago', words: 'Landing at 2:10 PM. Happy to share gas.', replies: [{ by: 'Kate Lee', fam: 'The Lees', words: 'We land at 1:45. Room for one more in our rental.' }] },
@@ -213,6 +229,7 @@ const INFO = {
   housing: ['Housing setting', 'We stay together: one shared stay for the group, with each payment and due date visible to every family. Each family books its own: each family keeps its own stay.'],
   recovery: ['Recovery sheet', 'If every phone is lost, the sheet restores your wallet and journal. Without it, your family or group can let you back in, but your wallet and journal cannot be recovered.'],
   letin: ['Letting someone back in', 'The six digits confirm the two phones are connected to each other. Seeing the person, or hearing them on a call, confirms who it is.'],
+  chat: ['Messages', 'Only the people in this chat can read it. Feast Planner and the server cannot. Adults only.'],
   board: ['Board', `Visible to all Feast Planner users at ${SITE.short}. House rules: be courteous, no selling, no private details about others. Posts can be reported and hidden.`],
   rating: ['Ratings', 'Ratings are opinions from Feast attendees, not kitchen inspections. Ratings from app families and the public page are combined.'],
   famCode: ['Family code', 'Adults and kids with their own phone join with this code or link. People without an account are added by name.'],
@@ -322,7 +339,7 @@ SCREENS.home = () => {
   </div>
   ${sec(`${S.when === 'before' ? 'First day' : 'Today'} · ${dayShort(d)}`, 'View calendar', 'data-tab="cal"')}
   <div class="card flush">${list.slice(0, 4).map(planRow).join('') || '<div class="empty">No plans</div>'}${list.length > 4 ? row({ icon: 'calendar', tint: 't-gold', name: `${list.length - 4} more ${S.when === 'before' ? 'that day' : 'today'}`, attrs: 'data-tab="cal"', chev: true }) : ''}</div>
-  <div class="tiles compact">${[['activities', 'church', 'hall', 't-blue', 'Church activities', `${CHURCH.length} activities`], ['activities', 'open', 'ticket', 't-gold', 'Open activities', `${OPEN.length} activities`], ['friends', '', 'users', 't-green', 'Friends here', friendsHere.length === 1 ? '1 family' : `${friendsHere.length} families`], ['board', '', 'chat', 't-orange', 'Site board', `${POSTS.length} posts`]].map(([r, id, i, t, n, sub]) => `<button class="tile" data-go="${r}" data-id="${id}"><span class="sq ${t}">${ic(i)}</span><span>${n}<br><small>${sub}</small></span></button>`).join('')}</div>
+  <div class="tiles compact">${[['activities', 'church', 'hall', 't-blue', 'Church activities', `${CHURCH.length} activities`], ['activities', 'open', 'ticket', 't-gold', 'Open activities', `${OPEN.length} activities`], ['friends', '', 'users', 't-green', 'Friends here', friendsHere.length === 1 ? '1 family' : `${friendsHere.length} families`], ['board', '', 'chat', 't-orange', 'Site board', `${POSTS.length} posts`]].map(([r, id, i, t, n, sub]) => `<button class="tile" ${r === 'friends' || r === 'board' ? `data-act="toSocial" data-r="${r}"` : `data-go="${r}" data-id="${id}"`}><span class="sq ${t}">${ic(i)}</span><span>${n}<br><small>${sub}</small></span></button>`).join('')}</div>
 </main>`;
 };
 const planRow = (p) => {
@@ -404,6 +421,7 @@ SCREENS.plan = (id) => {
   ${(p.vis === 'group' || p.vis === 'family') && p.date >= today() ? `<div class="btns"><button class="btn" data-act="late" data-id="${p.id}" data-fam="${p.vis === 'family' ? 1 : ''}">${ic('clock')} I'm running late</button>${canChange ? `<button class="btn" data-act="change" data-id="${p.id}" data-fam="${p.vis === 'family' ? 1 : ''}">${ic('bell')} Change of plans</button>` : ''}</div>` : ''}
   ${p.invited ? `${sec("Who's coming")}<div class="card flush">${row({ avatar: initials(famName(p.fam)), name: esc(famName(p.fam)), sub: familyLine(famHeads(p.fam, p.date)), end: 'Host' })}${p.invited.map((i) => row({ avatar: initials(i.fam), name: esc(i.fam), sub: familyLine(i.c), end: i.ans || 'Waiting' })).join('')}</div>
     <div class="card"><b>Estimated cost: ${money((pl ? pl.adult * heads.adults + pl.kid * heads.kids : 0))} for ${p.invited.filter((i) => i.ans !== "Can't").length + 1} families (${familyLine(heads)})</b></div>` : ''}
+  ${!isKid() && canChatPlan(p) ? `<button class="btn" data-go="chat" data-id="p:${p.id}">${ic('chat')} Message</button>` : ''}
   <div class="btns">${mine && !isKid() ? `<button class="btn" data-act="invite" data-id="${p.id}">${ic('userPlus')} Invite</button>` : ''}${!isKid() ? `<button class="btn" data-act="logExpense" data-note="${esc(p.title)}" data-cat="${expenseCat(p)}">${ic('wallet')} Log expense</button>` : ''}</div>
   ${canChange ? `<div class="btns"><button class="btn quiet" data-act="addPlan" data-id="${p.id}">${ic('edit')} Change</button><button class="btn danger" data-act="deletePlan" data-id="${p.id}">${ic('trash')} Delete</button></div>` : ''}
 </main>`;
@@ -494,6 +512,7 @@ SCREENS.open = (id) => {
     <div class="btns"><button class="btn quiet" data-act="newOpen" data-id="${o.id}">${ic('edit')} Change</button><button class="btn danger" data-act="cancelOpen" data-id="${o.id}">Cancel activity</button></div>`
     : isKid() ? `<button class="btn main" data-act="askGo" data-id="${o.id}">${me().canEdit ? 'Ask to join' : 'I want to go'}</button>`
       : `${joined ? whoGoing(o.id, o.date) : ''}<div style="display:flex;gap:.4rem;align-items:center">${joined ? `<button class="btn wide" data-act="leaveOpen" data-id="${o.id}">Can't go anymore</button>` : `<button class="btn main" data-act="joinOpen" data-id="${o.id}">${ic('check')} Join</button>`}${info('join')}</div>`}
+  ${!isKid() && canChatOpen(o) ? `<button class="btn" data-go="chat" data-id="o:${o.id}">${ic('chat')} Message</button>` : ''}
   ${!mineHost ? `<button class="btn quiet" data-act="toast" data-msg="Reported. Jen or the site coordinator will review it.">${ic('flag')} Report</button>` : ''}
 </main>`;
 };
@@ -625,6 +644,7 @@ SCREENS.group = (id) => {
   ${sec('Families')}
   <div class="card flush">${g.fams.map((f) => row({ avatar: initials(famName(f)), name: `${esc(famName(f))}${f === myFam() ? ' (you)' : ''}`, sub: famMembers(f).map((m) => m.name).join(', '), attrs: f === myFam() ? 'data-go="family"' : `data-go="otherFam" data-id="${f}"`, chev: true })).join('')}</div>
   <div class="card flush">${row({ icon: 'bed', tint: 't-blue', name: 'Our stay', sub: g.housing === 'together' ? nextPaymentText() : esc(OWN_STAYS[myFam()].name), attrs: 'data-go="stay"', chev: true })}${row({ icon: 'split', tint: 't-gold', name: 'Shared costs', sub: g.id === 'cm' ? costSummary() : 'None yet', attrs: 'data-go="costs"', chev: true })}</div>
+  <button class="btn" data-go="chat" data-id="g:${g.id}">${ic('chat')} Message the group</button>
   ${isFull() ? `<button class="btn main" data-act="inviteGroup">${ic('userPlus')} Invite to the group</button>` : ''}
   ${org ? '' : `<button class="btn quiet" data-act="confirm" data-msg="Leave ${esc(g.name)}?" data-sub="${g.id === 'cm' ? esc(costSummary()) : ''}" data-ok="Left the group">${ic('door')} Leave group</button>`}
 </main>`;
@@ -654,7 +674,7 @@ SCREENS.otherFam = (f) => {
   return bar(famName(f), 'family', { back: true }) + `<main class="screen">
   <div class="card flush">${fam.map((m) => row({ avatar: initials(m.name), name: esc(m.name), sub: m.access === 'kid' ? 'Kid' : 'Adult' })).join('')}</div>
   ${reach.map((m) => `${sec(esc(m.name))}<div class="card flush">${typeof m.phone === 'string' ? contactRow('phone', m.phone, [['Call', 'Calls'], ['Text', 'Opens your messages to']]) : ''}${m.email ? contactRow('mail', m.email, [['Email', 'Opens your email to']]) : ''}</div>`).join('')}
-  <button class="btn main" data-act="toast" data-msg="Opens a chat with ${esc(famName(f))}">${ic('chat')} Message</button>
+  <button class="btn main" data-go="chat" data-id="${esc(famChatId(famName(f)))}">${ic('chat')} Message</button>
   ${cur().fams.includes(f) && isOrg() ? `<button class="btn quiet" data-act="confirm" data-msg="Remove ${esc(famName(f))} from ${esc(cur().name)}? The group's key changes." data-ok="${esc(famName(f))} removed">${ic('trash')} Remove from the group</button>` : ''}
 </main>`;
 };
@@ -691,6 +711,51 @@ SCREENS.listing = () => {
   ${L.on || !full ? `<div class="card flush">${keys.map(([k, l]) => sw(L[k], l, '', `data-act="listing" data-k="${k}"`)).join('')}</div>` : ''}
 </main>`;
 };
+
+// ---------- Social (decision 86): messages, friends, directory, board, invitations ----------
+const chatOther = (id) => id.split(':').slice(2).join(':');
+const famKeyByName = (n) => Object.keys(FAMS).find((k) => FAMS[k].name === n);
+const chatInfo = (id) => {
+  const [k, a] = id.split(':');
+  if (k === 'g') { const g = G(a); return { name: g.name, icon: 'users', tint: 't-blue' }; }
+  if (k === 'f') return { name: `${famName(a)} (family)`, icon: 'family', tint: 't-green' };
+  if (k === 'x') { const n = chatOther(id); return { name: famKeyByName(n) ? famName(famKeyByName(n)) : n, avatar: initials(famKeyByName(n) ? famName(famKeyByName(n)) : n) }; }
+  if (k === 'p') { const pl = PLANS.find((x) => x.id === a); return { name: pl.title, icon: slotIcon(pl)[0], tint: slotIcon(pl)[1], sub: `${dayShort(pl.date)} · ${time12(pl.time)}`, over: pl.date < today() }; }
+  const o = OPEN.find((x) => x.id === a); return { name: o.title, icon: 'ticket', tint: 't-gold', sub: `${dayShort(o.date)} · ${time12(o.time)}`, over: o.date < today() };
+};
+const famChatId = (other) => `x:${myFam()}:${other}`;
+const canChatPlan = (p) => (p.vis === 'group' && myGroups().some((g) => g.id === (p.group || 'cm'))) || (p.vis === 'invited' && (p.fam === myFam() || INVITES_IN.some((i) => i.fam === myFam() && i.title === p.title)));
+const canChatOpen = (o) => o.host === myFam() || [...GOING[o.id]].some((m) => PEOPLE[m].fam === myFam());
+const myChats = () => {
+  const ids = [...myGroups().map((g) => `g:${g.id}`)];
+  if (famMembers(myFam()).filter((m) => m.access !== 'kid').length > 1) ids.push(`f:${myFam()}`);
+  Object.keys(CHATS).forEach((id) => { if (!CHATS[id].length || ids.includes(id)) return; const [k, a] = id.split(':');
+    if (k === 'x' && a === myFam()) ids.push(id);
+    if (k === 'p') { const pl = PLANS.find((x) => x.id === a); if (pl && canChatPlan(pl)) ids.push(id); }
+    if (k === 'o') { const o = OPEN.find((x) => x.id === a); if (o && canChatOpen(o)) ids.push(id); } });
+  const last = (id) => (CHATS[id] || []).slice(-1)[0];
+  return ids.sort((x, y) => ((last(y) || {}).t || 0) - ((last(x) || {}).t || 0));
+};
+const msgName = (m) => (m.by ? `${PEOPLE[m.by].name}${PEOPLE[m.by].fam === myFam() ? '' : ` (${famName(PEOPLE[m.by].fam)})`}` : `${m.name} (${m.fam})`);
+const unreadCount = () => myChats().filter((id) => UNREAD.has(`${S.me}|${id}`)).length;
+const chatRow = (id) => { const c = chatInfo(id); const m = (CHATS[id] || []).slice(-1)[0]; const un = UNREAD.has(`${S.me}|${id}`);
+  return row({ icon: c.icon, tint: c.tint, avatar: c.avatar, name: `${un ? '<b>' : ''}${esc(c.name)}${un ? '</b>' : ''}`, sub: m ? `${m.by === S.me ? 'You' : esc(msgName(m).split(' (')[0])}: ${esc(m.words)}` : 'No messages yet', end: un ? '<span class="tag gold">New</span>' : m ? `<small>${esc(m.when)}</small>` : '', attrs: `data-go="chat" data-id="${esc(id)}"`, chev: !un }); };
+const SOCIAL_SHOW = 5;
+SCREENS.social = () => { const list = myChats(); const waiting = INVITES_IN.filter((i) => i.fam === myFam() && !i.ans).length;
+  return bar('Social', 'chat') + `<main class="screen">
+  ${sec(`Messages ${info('chat')}`)}
+  <div class="card flush">${list.slice(0, SOCIAL_SHOW).map(chatRow).join('') || '<div class="empty">No messages</div>'}${list.length > SOCIAL_SHOW ? row({ icon: 'chat', name: `All messages (${list.length})`, attrs: 'data-go="messages"', chev: true }) : ''}</div>
+  <div class="tiles compact">${[['friends', 'users', 't-green', 'Friends', FRIENDS[myFam()].length === 1 ? '1 family' : FRIENDS[myFam()].length ? `${FRIENDS[myFam()].length} families` : 'None yet'], ['directory', 'book', 't-blue', 'Directory', `${DIRECTORY.length} families`], ['board', 'chat', 't-orange', 'Site board', `${POSTS.length} posts`], ['invites', 'ticket', 't-gold', 'Invitations', waiting ? `${waiting} waiting` : 'None waiting']].map(([r, i, t, n, sub]) => `<button class="tile" data-go="${r}"><span class="sq ${t}">${ic(i)}</span><span>${n}<br><small>${sub}</small></span></button>`).join('')}</div>
+</main>`; };
+SCREENS.messages = () => bar('Messages', '', { back: true, actions: info('chat') }) + `<main class="screen"><div class="card flush">${myChats().map(chatRow).join('')}</div></main>`;
+SCREENS.chat = (id) => { UNREAD.delete(`${S.me}|${id}`); const c = chatInfo(id); const msgs = CHATS[id] || (CHATS[id] = []);
+  return bar(c.name, '', { back: true, actions: info('chat') }) + `<main class="screen">
+  ${c.sub ? `<div class="sub" style="color:var(--muted);text-align:center">${esc(c.sub)}</div>` : ''}
+  <div class="msgs">${msgs.map((m) => `<div class="msg ${m.by === S.me ? 'mine' : ''}">${m.by === S.me ? '' : `<span class="by">${esc(msgName(m))}</span>`}<span>${esc(m.words)}</span><small>${esc(m.when)}</small></div>`).join('') || '<div class="empty">No messages yet</div>'}</div>
+  ${c.over ? '<div class="note" style="text-align:center">Read only · the activity is over</div>' : `<label class="field"><span>Message</span><textarea class="input" data-input="chat" maxlength="1000"></textarea></label><button class="btn main" data-act="sendMsg" data-id="${esc(id)}">${ic('send')} Send</button>`}
+</main>`; };
+SCREENS.invites = () => { const list = INVITES_IN.filter((i) => i.fam === myFam());
+  return bar('Invitations', '', { back: true }) + `<main class="screen">${list.map((i) => `<div class="card"><b>${esc(i.from)} invited you</b><div>${esc(i.title)} · ${dayShort(i.date)} · ${time12(i.time)}</div><div class="seg">${['Going', 'Maybe', "Can't"].map((v) => `<button class="${i.ans === v ? 'on' : ''}" data-act="answerInvite" data-id="${i.id}" data-v="${esc(v)}">${esc(v)}</button>`).join('')}</div></div>`).join('') || '<div class="card"><div class="empty">No invitations</div></div>'}</main>`; };
 
 SCREENS.board = () => {
   const t = S.boardTopic;
@@ -896,7 +961,7 @@ SHEETS.split = (o) => { const p = placeById(o.id); return sheetHead(`${p.stars.t
 // Invite to a plan from a friend: your upcoming plans; picking one opens Invite with that friend ticked (decision 85).
 SHEETS.invitePick = (o) => { const mine = PLANS.filter((p) => p.fam === myFam() && p.vis !== 'me' && p.date >= today()).sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
   return sheetHead(`Invite ${esc(o.f)} to`) + `<div class="card flush">${mine.map((p) => row({ icon: slotIcon(p)[0], tint: slotIcon(p)[1], name: esc(p.title), sub: `${dayShort(p.date)} · ${time12(p.time)}`, attrs: `data-act="invite" data-id="${p.id}" data-f="${esc(o.f)}"`, chev: true })).join('') || '<div class="empty">No upcoming plans</div>'}</div>`; };
-SHEETS.friendMenu = (o) => sheetHead(o.f) + `<div class="card flush">${row({ icon: 'userPlus', name: 'Invite to a plan', attrs: `data-act="invitePick" data-f="${esc(o.f)}"`, chev: true })}${row({ icon: 'trash', name: 'Remove friend', attrs: `data-act="removeFriend" data-f="${esc(o.f)}"` })}</div>`;
+SHEETS.friendMenu = (o) => sheetHead(o.f) + `<div class="card flush">${row({ icon: 'chat', name: 'Message', attrs: `data-go="chat" data-id="${esc(famChatId(o.f))}"`, chev: true })}${row({ icon: 'userPlus', name: 'Invite to a plan', attrs: `data-act="invitePick" data-f="${esc(o.f)}"`, chev: true })}${row({ icon: 'trash', name: 'Remove friend', attrs: `data-act="removeFriend" data-f="${esc(o.f)}"` })}</div>`;
 SHEETS.suggest = () => sheetHead('Suggest a place') + `<label class="field"><span>Name</span><input class="input"></label><label class="field"><span>Town</span><input class="input" value="${SITE.short}"></label><div class="field"><span>Kind</span><div class="seg"><button class="on">Food</button><button>Hotel</button><button>Activity</button></div></div><button class="btn main" data-act="toastClose" data-msg="Sent for review">Send</button>`;
 
 // Estimated cost: Per adult and Per kid, plus any kid rates by age range (Jen, Dec 4). Adults only drops the kid boxes.
@@ -1003,7 +1068,7 @@ PAGES.admin = (coord = false) => {
 };
 
 // ---------- the frame ----------
-const TABS = [['home', 'home', 'Home'], ['cal', 'calendar', 'Calendar'], ['explore', 'compass', 'Explore'], ['wallet', 'wallet', 'Wallet']];
+const TABS = [['home', 'home', 'Home'], ['cal', 'calendar', 'Calendar'], ['explore', 'compass', 'Explore'], ['social', 'chat', 'Social'], ['wallet', 'wallet', 'Wallet']];
 const KTABS = [['ktoday', 'sun', 'Today'], ['kmoney', 'wallet', 'My money'], ['kfeast', 'calendar', 'Whole Feast']];
 const demoBar = () => `<div class="demo noprint"><b>Prototype</b> · sample data
   <select data-demo="page" aria-label="Page"><option value="app" ${S.page === 'app' ? 'selected' : ''}>The app</option><option value="signup" ${S.page === 'signup' && !S.suInvite ? 'selected' : ''}>Sign up</option><option value="signupInvite" ${S.page === 'signup' && S.suInvite ? 'selected' : ''}>Sign up (from a group invite)</option><option value="rate" ${S.page === 'rate' ? 'selected' : ''}>Public rating page</option><option value="admin" ${S.page === 'admin' ? 'selected' : ''}>Admin page (Jen)</option><option value="coord" ${S.page === 'coord' ? 'selected' : ''}>Admin page (site coordinator)</option></select>
@@ -1019,7 +1084,8 @@ function render() {
     const tab = kid && !S.tab.startsWith('k') ? 'ktoday' : !kid && S.tab.startsWith('k') ? 'home' : S.tab;
     S.tab = tab;
     const screen = top ? (SCREENS[top.r] || KSCREENS[top.r])(top.id) : (kid ? KSCREENS : SCREENS)[tab]();
-    const tabs = (kid ? KTABS : TABS).map(([k, i, l]) => `<button class="tab ${tab === k && !top ? 'on' : ''}" data-tab="${k}">${ic(i)}${l}</button>`).join('');
+    const un = kid ? 0 : unreadCount();
+    const tabs = (kid ? KTABS : TABS).map(([k, i, l]) => `<button class="tab ${tab === k && !top ? 'on' : ''}" data-tab="${k}">${ic(i)}${l}${k === 'social' && un ? `<span class="dot">${un}</span>` : ''}</button>`).join('');
     html = screen + `<nav class="tabs">${tabs}</nav>`;
   }
   const sheet = S.sheet ? `<div class="veil" data-act="close"><div class="sheet" data-stop>${SHEETS[S.sheet.k](S.sheet.o)}</div></div>` : '';
@@ -1104,6 +1170,8 @@ const ACT = {
   giveKid: (d) => open('giveKid', { id: d.id, amt: '' }),
   saveGive: (d) => { const o = S.sheet.o; close(); const amt = Number(o.amt || 0); KIDMONEY[d.id].unshift({ date: today(), kind: 'in', from: myName(), amount: amt }); if (wallet()) wallet().spent.unshift({ date: today(), cat: 'Gifts', amount: amt, note: `Gave ${PEOPLE[d.id].name} Feast money` }); toast(`${money(amt)} given to ${PEOPLE[d.id].name}`); },
   fixKid: (d) => { const [x] = KIDMONEY[d.id].splice(Number(d.i), 1); toast('Entry removed', () => KIDMONEY[d.id].splice(Number(d.i), 0, x)); },
+  sendMsg: (d) => { const w = (S.chatText || '').trim(); if (!w) { toast('Type a message'); return; } (CHATS[d.id] = CHATS[d.id] || []).push({ by: S.me, words: w, when: 'Just now', t: msgT++ }); S.chatText = ''; },
+  toSocial: (d) => { S.tab = 'social'; S.stack = [{ r: d.r }]; window.scrollTo(0, 0); },
   invite: (d) => open('invite', { id: d.id, picked: d.f ? [d.f] : [] }), invitePick: (d) => open('invitePick', { f: d.f }),
   pickFriend: (d) => { const p = S.sheet.o.picked; const i = p.indexOf(d.f); if (i >= 0) p.splice(i, 1); else p.push(d.f); },
   sendInvite: () => { const o = S.sheet.o; close(); const p = PLANS.find((x) => x.id === o.id); if (p && o.picked.length) { p.vis = 'invited'; p.invited = [...(p.invited || []), ...o.picked.filter((f) => !(p.invited || []).some((i) => i.fam === f)).map((f) => ({ fam: f, ans: '', c: { adults: 2, kids: 2 } }))]; } toast(o.picked.length ? `Invited ${o.picked.join(', ')}` : 'Nobody picked'); },
@@ -1213,6 +1281,7 @@ root.addEventListener('change', (e) => {
 root.addEventListener('input', (e) => {
   if (e.target.dataset.input === 'exploreQ') { S.exploreQ = e.target.value; const pos = e.target.selectionStart; render(); const i = root.querySelector('[data-input="exploreQ"]'); i.focus(); i.setSelectionRange(pos, pos); }
   if (e.target.dataset.input === 'reply') S.replyText = e.target.value;
+  if (e.target.dataset.input === 'chat') S.chatText = e.target.value;
   if (e.target.dataset.input === 'suSite') S.suSite = e.target.value;
   if (e.target.dataset.input === 'adminPaste') S.adminPaste = e.target.value;
   if (e.target.dataset.link) S.links[e.target.dataset.link] = e.target.value;

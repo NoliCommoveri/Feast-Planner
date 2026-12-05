@@ -13,5 +13,5 @@
 **Invite friends outside your group.**
 - On any plan, **Invite**: pick friends you've connected with, or send a link or code.
 - They answer **Going**, **Maybe** or **Can't**, with how many adults and kids, so the plan shows "About $140 for 3 families (6 adults, 7 kids)".
-- One short note per plan, no message threads on a plan (it's a planner, not a group chat). Talking with other families happens on the site's board, below.
+- One short note per plan. Talking happens in the plan's chat (**Message** on the plan; decisions 51, 87), in Social with every other chat.
 - **Friends going** to your site (and other sites) show on the Feast page, once both sides agree to be friends.
