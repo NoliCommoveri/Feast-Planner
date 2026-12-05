@@ -4,6 +4,8 @@
 - On each one, a family marks **Going** or **Not going** for each person: a row of small cards, four across, one per family member (tap a card to switch it between Going and Not going), with **Everyone** above them (decision 99). Changeable up to the start. It goes on the family's calendar by itself.
 - **Every family sees the count**, never the names: "42 going: 30 adults, 12 kids (3 under 3, 4 ages 3 to 5, 3 ages 6 to 12, 2 teens 13 to 17)". A kid's age band comes from their birth date on the activity's day; a kid with no birth date counts as "kid, age not given".
 - Jen and that site's coordinators see the same counts (whoever runs the activity at the church needs a number for chairs and food), and nobody sees names.
+- **Picked at setup** (decision 106): sites run about one church activity a day (two only for separate age groups), much the same every year, and most families go to most. During first-run setup, or on the Feast's first day if none were posted at setup, the family sees all of them as a tick list, names only, ticked ahead of time by the family's ages (no teen activities without a teen, no kids' choir without a kid 5 to 12). Saving marks them going. Details in review R05.
+- **Add plan** has **Church activity** too: it lists that day's church activities, and picking one marks **Who's going** as going (decision 107).
 - A kid with **Can change the family's plans** off taps **I want to go**, and it goes to a parent as an **Ask to add**, as any plan does.
 
 **Open activities: a family invites everyone (Jen, Dec 4).** Any adult in a family can post an activity open to every Feast Planner family at their site: "Beach volleyball, Tuesday 3 PM, south pier, bring a towel".

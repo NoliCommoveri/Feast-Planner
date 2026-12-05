@@ -1792,15 +1792,20 @@ SHEETS.addPlan = (o) => {
   const visOn = (v) => v === vis || (vis === 'group' && v === `group:${o.group || 'cm'}`) || (v === 'group' && vis.startsWith('group:'));
   return sheetHead(ask ? 'Ask to add' : o.id ? 'Change plan' : 'Add plan') + `
   <div class="field"><span>Day</span><div class="days">${TRIP.map((x) => `<button class="day ${x === (o.date || S.day || dayDefault()) ? 'on' : ''}" data-act="sheetSet" data-k="date" data-v="${x}"><span>${dowShort(x)}</span><b>${monthDay(x)}</b></button>`).join('')}</div></div>
-  <div class="field"><span>What</span><div class="chips" style="flex-wrap:wrap">${['Breakfast', 'Lunch', 'Dinner', 'Services', 'Church activity', 'Other'].map((s) => `<button class="chip ${slot === s ? 'on' : ''}" data-act="sheetSet" data-k="slot" data-v="${s}">${s}</button>`).join('')}</div></div>
-  <label class="field"><span>Time</span><input class="input" type="time" data-sheet="time" value="${esc(o.time || '12:30')}"></label>
-  <div class="field"><span>Where</span><div class="card flush">${whereList((o.placeFirst === undefined ? (o.placeFirst = o.place || '') : o.placeFirst), slot, o.place).map((p) => tick(o.place === p.id, esc(p.name), placeLine(p), `data-act="pickPlace" data-v="${p.id}"`, true)).join('')}</div><input class="input" placeholder="Or type a place"></div>
-  ${ask ? '' : `<div class="field"><span>Who sees it ${info('vis')}</span>${visOpts.length > 4 ? `<div class="chips" style="flex-wrap:wrap">${visOpts.map(([v, l]) => `<button class="chip ${visOn(v) ? 'on' : ''}" data-act="sheetSet" data-k="vis" data-v="${v}">${esc(l)}</button>`).join('')}</div>` : `<div class="seg">${visOpts.map(([v, l]) => `<button class="${visOn(v) ? 'on' : ''}" data-act="sheetSet" data-k="vis" data-v="${v}">${l}</button>`).join('')}</div>`}</div>`}
+  <div class="field"><span>What</span><div class="chips" style="flex-wrap:wrap">${ADD_WHAT.map((s) => `<button class="chip ${slot === s ? 'on' : ''}" data-act="pickSlot" data-v="${s}">${s}</button>`).join('')}</div></div>
+  ${slot === 'Church activity' && !o.id ? churchPick(o) : `<label class="field"><span>Time</span><input class="input" type="time" data-sheet="time" ${o.timeSet ? '' : 'data-fresh'} value="${esc(o.time || SLOT_TIME[slot] || '12:30')}"></label>
+  <div class="field"><span>Where</span><div class="card flush">${whereList((o.placeFirst === undefined ? (o.placeFirst = o.place || '') : o.placeFirst), slot, o.place).map((p) => tick(o.place === p.id, esc(p.name), placeLine(p), `data-act="pickPlace" data-v="${p.id}"`, true)).join('')}</div><input class="input" placeholder="Or type a place"></div>`}
+  ${ask || slot === 'Church activity' ? '' : `<div class="field"><span>Who sees it ${info('vis')}</span>${visOpts.length > 4 ? `<div class="chips" style="flex-wrap:wrap">${visOpts.map(([v, l]) => `<button class="chip ${visOn(v) ? 'on' : ''}" data-act="sheetSet" data-k="vis" data-v="${v}">${esc(l)}</button>`).join('')}</div>` : `<div class="seg">${visOpts.map(([v, l]) => `<button class="${visOn(v) ? 'on' : ''}" data-act="sheetSet" data-k="vis" data-v="${v}">${l}</button>`).join('')}</div>`}</div>`}
   ${vis === 'me' ? '' : `<div class="field"><span>Who's going</span><div class="chips" style="flex-wrap:wrap">${whoChips(o)}</div></div>`}
-  <label class="field"><span>Note</span><input class="input" maxlength="200" placeholder="Optional" data-sheet="note" value="${esc(o.note || '')}"></label>
+  ${slot === 'Church activity' && !o.id ? '' : `<label class="field"><span>Note</span><input class="input" maxlength="200" placeholder="Optional" data-sheet="note" value="${esc(o.note || '')}"></label>`}
   ${o.id && o.vis !== 'me' && !ask ? `<label class="field"><span>Note to everyone ${info('notice')}</span><input class="input" maxlength="100" placeholder="Optional" data-sheet="notice" value="${esc(o.notice || '')}"></label>` : ''}
   <button class="btn main" data-act="savePlan">${ask ? 'Send to a parent' : 'Save'}</button>`;
 };
+// Add plan (decisions 106, 107): no Services (they're on every calendar from the site's schedule). Meals start at a usual time until you set one;
+// Church activity lists that day's church activities, and picking one marks Who's going as going on it, at the schedule's time and place.
+const ADD_WHAT = ['Breakfast', 'Lunch', 'Dinner', 'Church activity', 'Other'];
+const SLOT_TIME = { Breakfast: '08:00', Lunch: '12:00', Dinner: '18:00', Other: '12:30' };
+const churchPick = (o) => { const d = o.date || S.day || dayDefault(); const list = CHURCH.filter((a) => a.date === d); if (!list.some((a) => a.id === o.church)) o.church = list.length === 1 ? list[0].id : ''; return `<div class="field"><span>Church activity</span><div class="card flush">${list.map((a) => tick(o.church === a.id, esc(a.title), `${time12(a.time)} · ${esc(a.where)} · ${esc(a.forWho)}`, `data-act="sheetSet" data-k="church" data-v="${a.id}"`, true)).join('') || '<div class="empty">No church activity this day</div>'}</div></div>`; };
 const whoChips = (o) => { const fam = famMembers(myFam()); const picked = o.whoPick || fam.map((m) => m.id); return `<button class="chip ${picked.length === fam.length ? 'on' : ''}" data-act="whoAll">Everyone</button>${fam.map((m) => `<button class="chip ${picked.includes(m.id) ? 'on' : ''}" data-act="whoOne" data-m="${m.id}">${esc(m.name)}</button>`).join('')}`; };
 SHEETS.cancelPlan = (o) => sheetHead(o.open ? 'Cancel activity' : 'Cancel plan') + `<label class="field"><span>Note to everyone</span><input class="input" maxlength="100" placeholder="Optional" data-sheet="notice"></label><button class="btn danger" data-act="cancelPlanGo">${o.open ? 'Cancel activity' : 'Cancel plan'}</button>`;
 SHEETS.inviteWho = (o) => sheetHead(`Who's coming from ${esc(famName(myFam()))}`) + `<div class="chips" style="flex-wrap:wrap">${whoChips(o)}</div><button class="btn main" data-act="saveInviteWho">Send ${esc(o.v)}</button>`;
@@ -2094,7 +2099,7 @@ function render() {
   root.className = `app ${isKid() && S.page === 'app' ? 'kid' : ''}`;
   // Keep what's typed and where the sheet is scrolled when the same sheet redraws.
   const oldSheet = root.querySelector('.sheet');
-  const keys = (box) => { const seen = {}; return [...box.querySelectorAll('input:not([type=checkbox]):not([type=radio]),textarea')].map((el) => { const b = el.dataset.cost || el.dataset.sheet || el.dataset.input || `${el.closest('label,.field')?.querySelector('span')?.textContent || ''}|${el.placeholder}`; seen[b] = (seen[b] || 0) + 1; return [el, `${b}#${seen[b]}`]; }); };
+  const keys = (box) => { const seen = {}; return [...box.querySelectorAll('input:not([type=checkbox]):not([type=radio]):not([data-fresh]),textarea')].map((el) => { const b = el.dataset.cost || el.dataset.sheet || el.dataset.input || `${el.closest('label,.field')?.querySelector('span')?.textContent || ''}|${el.placeholder}`; seen[b] = (seen[b] || 0) + 1; return [el, `${b}#${seen[b]}`]; }); };
   const kept = {}; let scroll = 0, sameSheet = false;
   if (oldSheet && S.sheet && oldSheet.dataset.k === S.sheet.k) { sameSheet = true; scroll = oldSheet.scrollTop; keys(oldSheet).forEach(([el, k]) => { kept[k] = el.value; }); }
   root.innerHTML = demoBar() + html + sheet.replace('class="sheet" data-stop', `class="sheet" data-stop data-k="${S.sheet ? S.sheet.k : ''}"`) + pop + toast;
@@ -2118,6 +2123,7 @@ const ACT = {
     if (d.from === 'cal') { if (S.calWho) o.whoPick = [S.calWho]; if (S.calGroup && myGroups().length > 1) o.vis = `group:${S.calGroup}`; }
     open('addPlan', o); },
   sheetSet: (d) => { S.sheet.o[d.k] = d.v; },
+  pickSlot: (d) => { const o = S.sheet.o; o.slot = d.v; if (!o.timeSet) o.time = SLOT_TIME[d.v] || o.time; },
   pickPlace: (d) => { S.sheet.o.place = S.sheet.o.place === d.v ? '' : d.v; },
   calWho: (d) => { S.calWho = d.m; },
   calGroup: (d) => { S.calGroup = d.g; },
@@ -2151,11 +2157,12 @@ const ACT = {
     const o = S.sheet.o; close();
     if (minor() && !me().canEdit) { ASKS.push({ id: 'k' + nextId++, kid: S.me, fam: myFam(), date: o.date || S.day || dayDefault(), time: '12:30', place: o.place || 'golf', words: `Can we go to ${o.place ? placeById(o.place).name : 'this'}?`, answer: 'waiting' }); toast('Sent to a parent'); return; }
     if (o.vis && o.vis.startsWith('group:')) { o.group = o.vis.slice(6); o.vis = 'group'; }
+    if ((o.slot || slotFor(o.place)) === 'Church activity' && !o.id) { const a = CHURCH.find((x) => x.id === o.church); if (!a) { toast('Pick a church activity'); open('addPlan', o); return; } const who = o.whoPick || famMembers(myFam()).map((m) => m.id); who.forEach((m) => { GOING[a.id].add(m); NOT_GOING[a.id].delete(m); }); S.day = a.date; toast(`Going: ${a.title}`); return; }
     if (o.id) { const p = PLANS.find((x) => x.id === o.id); const PLAN_WAS = { time: p.time, place: p.place }; const moved = (o.time && o.time !== p.time) || (o.place || '') !== (p.place || '');
       Object.assign(p, { date: o.date, slot: o.slot, place: o.place, vis: o.vis, group: o.group, time: o.time || p.time, note: o.note ?? p.note }); if (o.whoPick) p.who = { ...(p.who || {}), [myFam()]: o.whoPick };
       if (moved && p.vis !== 'me') { p.status = { kind: 'change', text: [o.time && o.time !== PLAN_WAS.time ? `now ${time12(p.time)}` : '', (o.place || '') !== (PLAN_WAS.place || '') ? `now at ${p.place ? placeById(p.place).name : 'a new place'}` : ''].filter(Boolean).join(', ').replace(/^n/, 'N'), by: S.me, note: o.notice || '' }; toast('Plan changed. Everyone on it was told.'); return; }
       toast('Plan changed'); return; }
-    const p = { id: 'p' + nextId++, date: o.date || S.day || dayDefault(), slot: o.slot || slotFor(o.place), time: o.time || '12:30', title: o.place ? placeById(o.place).name : o.slot || 'Plan', place: o.place || '', note: o.note || '', vis: o.vis || 'family', group: o.group, fam: myFam(), by: S.me };
+    const p = { id: 'p' + nextId++, date: o.date || S.day || dayDefault(), slot: o.slot || slotFor(o.place), time: o.time || SLOT_TIME[o.slot || slotFor(o.place)] || '12:30', title: o.place ? placeById(o.place).name : o.slot || 'Plan', place: o.place || '', note: o.note || '', vis: o.vis || 'family', group: o.group, fam: myFam(), by: S.me };
     if (o.whoPick) p.who = { [myFam()]: o.whoPick };
     if (p.vis === 'invited') p.invited = [];
     PLANS.push(p); S.day = p.date; toast('Plan added', () => PLANS.splice(PLANS.indexOf(p), 1));
@@ -2335,7 +2342,7 @@ root.addEventListener('input', (e) => {
   if (e.target.dataset.input === 'adminPaste') S.adminPaste = e.target.value;
   if (e.target.dataset.link) S.links[e.target.dataset.link] = e.target.value;
   if (e.target.dataset.cost) { const o = S.sheet ? S.sheet.o : S.rate; const [i, k] = e.target.dataset.cost.split(':'); if (k) o.rates[Number(i)][k] = e.target.value; else o[i + 'Cost'] = e.target.value; }
-  if (e.target.dataset.sheet && S.sheet) S.sheet.o[e.target.dataset.sheet] = e.target.value;
+  if (e.target.dataset.sheet && S.sheet) { S.sheet.o[e.target.dataset.sheet] = e.target.value; if (e.target.dataset.sheet === 'time') S.sheet.o.timeSet = true; }
   if (e.target.dataset.sheet === 'q' && S.sheet) { const pos = e.target.selectionStart; render(); const i = root.querySelector('[data-sheet="q"]'); i.value = S.sheet.o.q; i.focus(); i.setSelectionRange(pos, pos); }
 });
 render();

@@ -138,6 +138,7 @@ const REVIEWS = {
     ['jen: group plan', async (p) => { await app(p, 'jen'); await p.click('[data-tab="cal"]'); await p.click('[data-go="plan"]:has-text("Water park")'); }],
     ['jen: add plan, a place picked (form)', async (p) => { await app(p, 'jen'); await p.click('[data-tab="cal"]'); await p.click('[data-act="addPlan"]'); await p.click('[data-act="pickPlace"] >> nth=1'); }],
     ['jen: change plan (form)', async (p) => { await close(p); await app(p, 'jen'); await p.click('[data-tab="cal"]'); await p.click('[data-go="plan"]:has-text("Water park")'); await p.click('[data-act="addPlan"][data-id]'); }],
+    ['jen: add plan, church activity (form)', async (p) => { await close(p); await app(p, 'jen'); await p.click('[data-tab="cal"]'); await p.click('[data-act="addPlan"]'); await p.click('[data-act="pickSlot"][data-v="Church activity"]'); }],
     ['jen: home, earlier today folded', async (p) => { await close(p); await app(p, 'jen'); }],
     ['jen: home, earlier today (opened)', async (p) => { await p.click('[data-k="homeEarlier"]'); }],
     ['jen: home before the Feast', async (p) => { await app(p, 'jen', 'before'); }],
