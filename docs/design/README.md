@@ -33,6 +33,8 @@ The green, purple and rust versions stay here as the other directions she looked
 - **Explore**: a search box "Search places and activities"; chips **All**, **Food**, **Hotels**, **Activities**; a map with pins (fork and knife, bed, mountain) around **Feast Hall**; then cards with a photo, name, "Breakfast · 1.2 mi · 4.6★", a heart to save, and a **Clean-food tip** line in a pale green box with a leaf.
 - **Wallet ("Feast wallet")**: "🔒 Only you can see this"; **Available $1,240** with **Feast budget $2,000** beside it, a progress bar, "62% used · $760 remaining"; **Spending by category** rows with an amount and ›; **Recent activity** with **View all ›** (Hotel deposit −$500, Family dinner −$48, Added from paycheck +$200); **+ Log expense**.
 
+- **Shared forms come filled in (decision 85).** A button that opens a shared form fills in what the page already showed: **Add to plan** on a place picks that place (listed first under Where) and its kind (a breakfast place picks Breakfast, a thing to do or a hotel picks Other); **Change** opens with the saved day, kind, place, time, who's going and note; **Log expense** on a plan types the plan's name and picks its category (Food, Entertainment, Lodging); **Add plan** on the calendar picks the day, the person and the group shown; **Invite to a plan** on a friend lists your plans and opens Invite with that friend ticked; **New post** picks the board's topic.
+
 ## How it lines up with the plan (to settle in the prototype, not by guessing)
 
 - **Wallet categories**: the mockups show Lodging, Food, Travel, Entertainment; the plan has those plus Gifts, Other and your own (as Lifehack). Show all that have a budget or spending.
