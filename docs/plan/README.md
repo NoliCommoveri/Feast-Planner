@@ -20,6 +20,7 @@ One file per topic. Each holds only the current plan; the history of an answer i
 | [`10-privacy.md`](10-privacy.md) | Who sees what, what the server sees, what it never does |
 | [`11-architecture.md`](11-architecture.md) | Worker, D1, R2, copied Lifehack rules, records and tables, offline, free limits |
 | [`12-lifehack-link.md`](12-lifehack-link.md) | Joining up with Mom's app |
+| [`13-serving.md`](13-serving.md) | Serving at the Feast: members' volunteer commitments, department heads' schedules |
 | [`decisions.md`](decisions.md) | Every answer Jen has given, numbered |
 
 The order of work is in [`../sessions/`](../sessions/README.md). The look is in [`../design/`](../design/README.md).

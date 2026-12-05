@@ -1,6 +1,6 @@
 # Review 04: The planner and who's going on a plan
 
-**Status:** planned. Prototype only (decision 46): nothing is built in the app.
+**Status:** done (Jen asked for the pull request, Dec 5). Prototype only (decision 46): nothing is built in the app.
 
 **The feature:** Plan each day: meals, services, activities; Just me / My family / Our group; Who's going; I'm running late and **Change** (decision 93; one row of small person cards per family, decisions 94, 99); Went, Watched online or Missed; printing a day.
 

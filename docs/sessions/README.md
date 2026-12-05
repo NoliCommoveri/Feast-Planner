@@ -16,8 +16,9 @@ A session is one pull request. Each file says what it delivers, which plan files
 | [R01](R01-families-and-groups.md) | Families and groups | a family member, an organizer, a limited-access adult | done |
 | [R02](R02-catalog-and-site-coordinators.md) | Catalog, sites and site coordinators | a family member, a site coordinator, Jen | done |
 | [R03](R03-social.md) | Friends, the directory, invitations, the site's board | a family member, another family, an organizer, Jen or a coordinator (Hide) | done |
-| [R04](R04-the-planner.md) | The planner and who's going on a plan | a family member, an organizer, a kid | planned |
+| [R04](R04-the-planner.md) | The planner and who's going on a plan | a family member, an organizer, a kid | done |
 | [R05](R05-activities.md) | Church activities and open activities | a family member, the host family, an organizer | planned |
+| [R05b](R05b-serving.md) | Serving at the Feast: volunteer commitments, department schedules | a member, a department head | planned |
 | [R06](R06-kids.md) | Kids | a kid, a parent, a limited-access adult | planned |
 | [R07](R07-wallet-and-costs.md) | Second tithe wallet and shared costs | a family member, an organizer, a kid | planned |
 | [R08](R08-sign-in-and-phones.md) | Sign up, phones, recovery, Let them in | someone new, a family member | planned |

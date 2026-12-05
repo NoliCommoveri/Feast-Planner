@@ -1,7 +1,7 @@
 // Phone-width and alignment check for the prototype (CLAUDE.md rule 3 and 4.5).
 // Opens each screen a review touched, at the widths of common Android phones and iPhones,
 // and reports anything wider than the screen, text cut off, and side-by-side fields whose
-// boxes don't line up. Claude runs it: node tools/widths.cjs R01 [shots-folder]. Jen never does.
+// boxes don't line up. Claude runs it: node tools/widths.cjs R01 [shots-folder], and again with ZOOM=1.2 for bigger text. Jen never does.
 // Add a review's screens to REVIEWS as it is done.
 const { chromium } = require('playwright');
 const path = require('path');
@@ -17,8 +17,8 @@ const WIDTHS = [
   [430, 'iPhone Pro Max / Plus'],
 ];
 // CLAUDE.md 4.7: no page or sheet longer than about 1.5 screens of Jen's Galaxy S23 Ultra (824px tall),
-// rounded down to 1100px (Jen, Dec 4). Checked at every width, since narrow phones wrap more.
-const MAX_LEN = 1100;
+// rounded down to 1100px (Jen, Dec 4), raised to 1150px (Jen, Dec 5). Checked at every width, since narrow phones wrap more.
+const MAX_LEN = 1150;
 
 // Each step: [name, async (p, h) => {...}] where h has helpers. Steps run in order on one page.
 const app = async (p, me, when = 'during') => { await p.selectOption('[data-demo="page"]', 'app'); await p.selectOption('[data-demo="me"]', me); await p.click(`[data-demo-when="${when}"]`); await p.click('[data-tab="home"]'); };
@@ -99,15 +99,15 @@ const REVIEWS = {
   ],
   R03: [
     ...['jen', 'amy', 'pop', 'tyler'].map((me) => [`${me}: social`, async (p) => { await close(p); await app(p, me); await p.click('[data-tab="social"]'); }]),
-    ['jen: all messages', async (p) => { await app(p, 'jen'); await p.click('[data-tab="social"]'); await p.click('[data-go="messages"]'); }],
-    ['jen: plan chat', async (p) => { await app(p, 'jen'); await p.click('[data-tab="social"]'); await p.click('[data-go="chat"][data-id="p:p7"]'); }],
-    ['jen: group chat', async (p) => { await app(p, 'jen'); await p.click('[data-tab="social"]'); await p.click('[data-go="chat"][data-id="g:cm"]'); }],
-    ['amy: chat over (read only)', async (p) => { await app(p, 'amy'); await p.click('[data-tab="social"]'); await p.click('[data-go="chat"][data-id="p:p3"]'); }],
+    ['jen: all messages', async (p) => { await app(p, 'jen'); await p.click('[data-tab="social"]'); await p.click('.tiles [data-go="messages"]'); }],
+    ['jen: plan chat', async (p) => { await app(p, 'jen'); await p.click('[data-tab="social"]'); await p.click('.tiles [data-go="messages"]'); await p.click('[data-go="chat"][data-id="p:p7"]'); }],
+    ['jen: group chat', async (p) => { await app(p, 'jen'); await p.click('[data-tab="social"]'); await p.click('.tiles [data-go="messages"]'); await p.click('[data-go="chat"][data-id="g:cm"]'); }],
+    ['amy: chat over (read only)', async (p) => { await app(p, 'amy'); await p.click('[data-tab="social"]'); await p.click('.tiles [data-go="messages"]'); await p.click('[data-go="chat"][data-id="p:p3"]'); }],
     ['jen: invitations', async (p) => { await app(p, 'jen'); await p.click('[data-tab="social"]'); await p.click('[data-go="invites"]'); }],
     ['jen: friends (from social)', async (p) => { await app(p, 'jen'); await p.click('[data-tab="social"]'); await p.click('.tiles [data-go="friends"]'); }],
     ['jen: directory', async (p) => { await app(p, 'jen'); await p.click('[data-tab="social"]'); await p.click('.tiles [data-go="directory"]'); }],
     ['jen: board', async (p) => { await app(p, 'jen'); await p.click('[data-tab="social"]'); await p.click('.tiles [data-go="board"]'); }],
-    ['jen: message menu (Report)', async (p) => { await close(p); await app(p, 'jen'); await p.click('[data-tab="social"]'); await p.click('[data-go="chat"][data-id="o:o2"]'); await p.click('.msgmore'); }],
+    ['jen: message menu (Report)', async (p) => { await close(p); await app(p, 'jen'); await p.click('[data-tab="social"]'); await p.click('.tiles [data-go="messages"]'); await p.click('[data-go="chat"][data-id="o:o2"]'); await p.click('.msgmore'); }],
     ['admin (Jen): reports', async (p) => { await close(p); await p.selectOption('[data-demo="page"]', 'admin'); await p.click('[data-act="adminTab"][data-t="reports"]'); }],
     ['jen: settings alerts (messages)', async (p) => { await close(p); await app(p, 'jen'); await settings(p, 'alerts'); }],
     ...['home', 'cal', 'social', 'tmoney'].map((t) => [`lily (teen): ${t}`, async (p) => { await close(p); await app(p, 'lily'); await p.click(`[data-tab="${t}"]`); }]),
@@ -130,6 +130,30 @@ const REVIEWS = {
     ['jen: invite to a plan (from a friend)', async (p) => { await p.click('[data-act="invitePick"]'); }],
     ['jen: remove friend', async (p) => { await close(p); await p.click('[data-act="unfriendAsk"]'); }],
   ],
+  R04: [
+    ['jen: calendar today with Now bar', async (p) => { await close(p); await app(p, 'jen'); await p.click('[data-tab="cal"]'); }],
+    ['jen: calendar another day', async (p) => { await p.click('[data-act="day"][data-d="2027-10-19"]'); }],
+    ['jen: calendar before the Feast', async (p) => { await app(p, 'jen', 'before'); await p.click('[data-tab="cal"]'); }],
+    ['emma: whole Feast (calendar) today', async (p) => { await kidApp(p, 'emma'); }],
+    ['jen: group plan', async (p) => { await app(p, 'jen'); await p.click('[data-tab="cal"]'); await p.click('[data-go="plan"]:has-text("Water park")'); }],
+    ['jen: add plan, a place picked (form)', async (p) => { await app(p, 'jen'); await p.click('[data-tab="cal"]'); await p.click('[data-act="addPlan"]'); await p.click('[data-act="pickPlace"] >> nth=1'); }],
+    ['jen: change plan (form)', async (p) => { await close(p); await app(p, 'jen'); await p.click('[data-tab="cal"]'); await p.click('[data-go="plan"]:has-text("Water park")'); await p.click('[data-act="addPlan"][data-id]'); }],
+    ['jen: add plan, church activity (form)', async (p) => { await close(p); await app(p, 'jen'); await p.click('[data-tab="cal"]'); await p.click('[data-act="addPlan"]'); await p.click('[data-act="pickSlot"][data-v="Church activity"]'); }],
+    ['jen: a plan the day after', async (p) => { await close(p); await app(p, 'jen'); await p.click('[data-tab="cal"]'); await p.click('[data-act="day"][data-d="2027-10-17"]'); await p.click('.cal-list [data-go="plan"] >> nth=0'); }],
+    ['jen: this Feast so far (past feasts)', async (p) => { await app(p, 'jen'); await p.click('[data-tab="cal"]'); await p.click('[data-go="past"]'); await p.click('[data-go="pastYear"] >> nth=0'); }],
+    ['jen: print day (printout)', async (p) => { await close(p); await app(p, 'jen'); await p.click('[data-tab="cal"]'); await p.click('[data-go="printout"]:not([data-id="trip"])'); }],
+    ['jen: print trip (printout)', async (p) => { await app(p, 'jen'); await p.click('[data-tab="cal"]'); await p.click('[data-go="printout"][data-id="trip"]'); }],
+    ['jen: answer a kid ask, Add it (form)', async (p) => { await close(p); await app(p, 'jen'); await p.click('[data-go="notifs"]'); await p.click('[data-act="answerAsk"][data-v="added"] >> nth=0'); }],
+    ['jen: change our stay (form)', async (p) => { await close(p); await app(p, 'jen'); await p.click('[data-tab="explore"]'); await p.click('[data-go="exCat"][data-id="stay"]'); await p.click('[data-flip="inn"] .front .name'); await p.click('[data-flip="inn"] .back [data-go="place"]'); await p.click('[data-act="makeStay"]'); }],
+    ['jen: explore tiles', async (p) => { await close(p); await app(p, 'jen'); await p.click('[data-tab="explore"]'); }],
+    ['jen: explore planned', async (p) => { await close(p); await app(p, 'jen'); await p.click('[data-tab="explore"]'); await p.click('[data-go="exCat"][data-id="planned"]'); }],
+    ['jen: food sorted by price', async (p) => { await close(p); await app(p, 'jen'); await p.click('[data-tab="explore"]'); await p.click('[data-go="exCat"][data-id="eat"]'); await p.selectOption('[data-exsort]', 'high'); }],
+    ['jen: our stay place page', async (p) => { await close(p); await app(p, 'jen'); await p.click('[data-tab="explore"]'); await p.click('[data-go="exCat"][data-id="stay"]'); await p.click('[data-flip="lodge"] .front .name'); await p.click('[data-flip="lodge"] .back [data-go="place"]'); }],
+    ['jen: home, earlier today folded', async (p) => { await close(p); await app(p, 'jen'); }],
+    ['jen: home, earlier today (opened)', async (p) => { await p.click('[data-k="homeEarlier"]'); }],
+    ['jen: home before the Feast', async (p) => { await app(p, 'jen', 'before'); }],
+    ['emma: today (calendar) with Now bar', async (p) => { await kidApp(p, 'emma'); await p.click('[data-tab="ktoday"]'); }],
+  ],
 };
 
 // What counts as a problem.
@@ -145,6 +169,25 @@ const probe = (longOk) => {
   for (const el of document.querySelectorAll('.btn, .chip, .tab, .tag, .seg button, .code, .digits')) {
     if (el.scrollWidth > el.clientWidth + 1) bad.push(`text cut off: "${el.textContent.trim().slice(0, 30)}"`);
   }
+  // Pills, chips, buttons and text sticking out of their own card, tile, row or button (Jen, Dec 5: "Not marked" overflowed its card).
+  const boxes = '.card, .slide-card, .tile, .row, .seg, .chip, .btn, .tag, .sheet, .flip';
+  for (const el of document.querySelectorAll('.tag, .chip, .btn, .seg button, .avatar, b, .name, .sub, small, .ic')) {
+    if (!el.offsetParent) continue;
+    const box = el.parentElement && el.parentElement.closest(boxes); if (!box) continue;
+    if (scrollsSideways(el) && !scrollsSideways(box)) continue;
+    const r = el.getBoundingClientRect(), b = box.getBoundingClientRect();
+    if (r.width && (r.left < b.left - 1 || r.right > b.right + 1)) bad.push(`sticks out of its box: <${el.tagName.toLowerCase()} ${el.className}> "${(el.textContent || '').trim().slice(0, 30)}" in <${box.tagName.toLowerCase()} ${box.className}>`);
+  }
+  // A one-word pill or button label broken in the middle of the word ("Goin g").
+  for (const el of document.querySelectorAll('.tag, .chip, .btn, .tab')) {
+    if (!el.offsetParent) continue;
+    for (const w of el.textContent.trim().split(/\s+/)) {
+      if (w.length < 3) continue;
+      const rng = document.createRange(); const tn = [...el.childNodes].find((n) => n.nodeType === 3 && n.textContent.includes(w)); if (!tn) continue;
+      const i = tn.textContent.indexOf(w); rng.setStart(tn, i); rng.setEnd(tn, i + w.length);
+      if (rng.getClientRects().length > 1) bad.push(`word broken in two: "${w}" in <${el.tagName.toLowerCase()} ${el.className}>`);
+    }
+  }
   // Side-by-side fields (4.5): any two .field boxes on one line must have their inputs at the same top.
   const fields = [...document.querySelectorAll('.field')].filter((f) => f.offsetParent);
   for (let i = 0; i < fields.length; i++) for (let j = i + 1; j < fields.length; j++) {
@@ -154,11 +197,11 @@ const probe = (longOk) => {
     if (ia && ib && Math.abs(ia.getBoundingClientRect().top - ib.getBoundingClientRect().top) > 1) bad.push(`fields not lined up: "${fields[i].textContent.trim().slice(0, 25)}" / "${fields[j].textContent.trim().slice(0, 25)}"`);
   }
   // Length (4.7): the page (header to the end of its content, not the prototype's bar) and any open sheet.
-  const max = 1100; // MAX_LEN
+  const max = 1150; // MAX_LEN
   const head = document.querySelector('header.bar'), main = document.querySelector('main');
   if (!longOk && head && main && !document.querySelector('.sheet')) { const len = Math.round(main.getBoundingClientRect().bottom - head.getBoundingClientRect().top); if (len > max) bad.push(`too long: ${len}px (limit ${max})`); }
   // Pop-ups (sheets) and forms are exempt (Jen, Dec 4): the limit is for screens opened daily.
-  return [...new Set(bad)].slice(0, 6);
+  return [...new Set(bad)].slice(0, 12);
 };
 
 (async () => {
@@ -172,11 +215,13 @@ const probe = (longOk) => {
   for (const [w, label] of WIDTHS) {
     const p = await b.newPage({ viewport: { width: w, height: 824 } });
     p.setDefaultTimeout(4000);
+    // ZOOM=1.2 adds the bigger text many phones use (Android font size, an in-app browser's text zoom): Jen's phone shows text larger than default (Dec 5).
+    if (process.env.ZOOM) await p.addInitScript((z) => { document.addEventListener('DOMContentLoaded', () => { document.documentElement.style.fontSize = `${106.25 * z}%`; }); }, Number(process.env.ZOOM));
     p.on('pageerror', (e) => errors.push(`${w}px: ${e.message}`));
     await p.goto('file://' + path.join(__dirname, '..', 'public', 'prototype', 'index.html'));
     for (const [name, run] of steps) {
       try { await run(p); } catch (e) { failed.push(`${w}px ${name}: ${e.message.split('\n')[0]}`); continue; }
-      const bad = await p.evaluate(probe, /show more|\(form\)/i.test(name)); // after Show more the reader asked for the rest; forms are exempt (4.7)
+      const bad = await p.evaluate(probe, !!process.env.ZOOM || /show more|\(form\)|calendar|: cal$|\(opened\)|\(printout\)/i.test(name)); // the Calendar's day holds a whole day (decision 102); a collapse the reader opened may run long; // length is judged at the default text size // after Show more the reader asked for the rest; forms are exempt (4.7)
       bad.forEach((x) => problems.push(`${w}px (${label}) · ${name}: ${x}`));
       if (shots && (w === 320 || w === 430)) await p.screenshot({ path: path.join(shots, `${w}-${name.replace(/[^a-z0-9]+/gi, '-')}.png`), fullPage: true });
     }
