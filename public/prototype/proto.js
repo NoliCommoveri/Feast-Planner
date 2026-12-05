@@ -505,11 +505,11 @@ const whoGoing = (aid, date) => {
   if (minor()) {
     const on = GOING[aid].has(S.me);
     const may = aid.startsWith('o') ? me().canJoin : me().canEdit;
-    return `${sec('You')}<div class="card"><div>${on ? `${ic('check')} You're going` : 'Not marked'}</div>${may ? `<button class="btn main" data-act="goSelf" data-id="${aid}">${on ? "I can't go" : "I'm going"}</button>` : `<button class="btn main" data-act="askGo" data-id="${aid}">I want to go</button>`}</div>`;
+    return `${sec('You')}<div class="card"><div>${on ? `${ic('check')} You're going` : 'RSVP'}</div>${may ? `<button class="btn main" data-act="goSelf" data-id="${aid}">${on ? "I can't go" : "I'm going"}</button>` : `<button class="btn main" data-act="askGo" data-id="${aid}">I want to go</button>`}</div>`;
   }
   const all = fam.every((m) => GOING[aid].has(m.id));
   return `${sec(`Who's going from ${esc(famName(myFam()))}`)}<div class="card flush">${tick(all, 'Everyone', '', `data-act="goAll" data-id="${aid}"`)}</div>
-  ${slider(`go-${aid}`, fam.map((m) => { const st = GOING[aid].has(m.id) ? 'Going' : NOT_GOING[aid].has(m.id) ? 'Not going' : 'Not marked'; return whoCard(m, st, `data-act="go1" data-id="${aid}" data-m="${m.id}" data-v="${st === 'Going' ? 0 : 1}" aria-pressed="${st === 'Going'}"`); }), 'people')}`;
+  ${slider(`go-${aid}`, fam.map((m) => { const st = GOING[aid].has(m.id) ? 'Going' : NOT_GOING[aid].has(m.id) ? 'Not going' : 'RSVP'; return whoCard(m, st, `data-act="go1" data-id="${aid}" data-m="${m.id}" data-v="${st === 'Going' ? 0 : 1}" aria-pressed="${st === 'Going'}"`); }), 'people')}`;
 };
 
 SCREENS.activity = (id) => {

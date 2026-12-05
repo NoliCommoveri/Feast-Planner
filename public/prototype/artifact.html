@@ -324,6 +324,8 @@ button.slide-card { cursor: pointer; }
 .slide-photo .ic { width: 3rem; height: 3rem; }
 .slide-photo .cap { position: absolute; left: 0; right: 0; bottom: 0; background: var(--navy); color: #fff; font-weight: 700; font-size: var(--text-sm); padding: 0.35rem 0.7rem; }
 @media (prefers-reduced-motion: reduce) { .slider .track { scroll-behavior: auto; } }
+/* A pill in a narrow card wraps inside it, never past its edge (Jen, Dec 5). */
+.slide-card .tag, .tile .tag { max-width: 100%; white-space: normal; text-align: center; justify-content: center; line-height: 1.15; overflow-wrap: anywhere; }
 
 /* Prototype only: the demo bar at the top. Everything else comes from ../theme.css. */
 .demo { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; padding: 0.45rem 0.6rem; background: #17213A; color: #fff; font-size: var(--text-xs); }
@@ -1352,11 +1354,11 @@ const whoGoing = (aid, date) => {
   if (minor()) {
     const on = GOING[aid].has(S.me);
     const may = aid.startsWith('o') ? me().canJoin : me().canEdit;
-    return `${sec('You')}<div class="card"><div>${on ? `${ic('check')} You're going` : 'Not marked'}</div>${may ? `<button class="btn main" data-act="goSelf" data-id="${aid}">${on ? "I can't go" : "I'm going"}</button>` : `<button class="btn main" data-act="askGo" data-id="${aid}">I want to go</button>`}</div>`;
+    return `${sec('You')}<div class="card"><div>${on ? `${ic('check')} You're going` : 'RSVP'}</div>${may ? `<button class="btn main" data-act="goSelf" data-id="${aid}">${on ? "I can't go" : "I'm going"}</button>` : `<button class="btn main" data-act="askGo" data-id="${aid}">I want to go</button>`}</div>`;
   }
   const all = fam.every((m) => GOING[aid].has(m.id));
   return `${sec(`Who's going from ${esc(famName(myFam()))}`)}<div class="card flush">${tick(all, 'Everyone', '', `data-act="goAll" data-id="${aid}"`)}</div>
-  ${slider(`go-${aid}`, fam.map((m) => { const st = GOING[aid].has(m.id) ? 'Going' : NOT_GOING[aid].has(m.id) ? 'Not going' : 'Not marked'; return whoCard(m, st, `data-act="go1" data-id="${aid}" data-m="${m.id}" data-v="${st === 'Going' ? 0 : 1}" aria-pressed="${st === 'Going'}"`); }), 'people')}`;
+  ${slider(`go-${aid}`, fam.map((m) => { const st = GOING[aid].has(m.id) ? 'Going' : NOT_GOING[aid].has(m.id) ? 'Not going' : 'RSVP'; return whoCard(m, st, `data-act="go1" data-id="${aid}" data-m="${m.id}" data-v="${st === 'Going' ? 0 : 1}" aria-pressed="${st === 'Going'}"`); }), 'people')}`;
 };
 
 SCREENS.activity = (id) => {

@@ -1,7 +1,7 @@
 // Phone-width and alignment check for the prototype (CLAUDE.md rule 3 and 4.5).
 // Opens each screen a review touched, at the widths of common Android phones and iPhones,
 // and reports anything wider than the screen, text cut off, and side-by-side fields whose
-// boxes don't line up. Claude runs it: node tools/widths.cjs R01 [shots-folder]. Jen never does.
+// boxes don't line up. Claude runs it: node tools/widths.cjs R01 [shots-folder], and again with ZOOM=1.2 for bigger text. Jen never does.
 // Add a review's screens to REVIEWS as it is done.
 const { chromium } = require('playwright');
 const path = require('path');
@@ -145,6 +145,15 @@ const probe = (longOk) => {
   for (const el of document.querySelectorAll('.btn, .chip, .tab, .tag, .seg button, .code, .digits')) {
     if (el.scrollWidth > el.clientWidth + 1) bad.push(`text cut off: "${el.textContent.trim().slice(0, 30)}"`);
   }
+  // Pills, chips, buttons and text sticking out of their own card, tile, row or button (Jen, Dec 5: "Not marked" overflowed its card).
+  const boxes = '.card, .slide-card, .tile, .row, .seg, .chip, .btn, .tag, .sheet, .flip';
+  for (const el of document.querySelectorAll('.tag, .chip, .btn, .seg button, .avatar, b, .name, .sub, small, .ic')) {
+    if (!el.offsetParent) continue;
+    const box = el.parentElement && el.parentElement.closest(boxes); if (!box) continue;
+    if (scrollsSideways(el) && !scrollsSideways(box)) continue;
+    const r = el.getBoundingClientRect(), b = box.getBoundingClientRect();
+    if (r.width && (r.left < b.left - 1 || r.right > b.right + 1)) bad.push(`sticks out of its box: <${el.tagName.toLowerCase()} ${el.className}> "${(el.textContent || '').trim().slice(0, 30)}" in <${box.tagName.toLowerCase()} ${box.className}>`);
+  }
   // Side-by-side fields (4.5): any two .field boxes on one line must have their inputs at the same top.
   const fields = [...document.querySelectorAll('.field')].filter((f) => f.offsetParent);
   for (let i = 0; i < fields.length; i++) for (let j = i + 1; j < fields.length; j++) {
@@ -158,7 +167,7 @@ const probe = (longOk) => {
   const head = document.querySelector('header.bar'), main = document.querySelector('main');
   if (!longOk && head && main && !document.querySelector('.sheet')) { const len = Math.round(main.getBoundingClientRect().bottom - head.getBoundingClientRect().top); if (len > max) bad.push(`too long: ${len}px (limit ${max})`); }
   // Pop-ups (sheets) and forms are exempt (Jen, Dec 4): the limit is for screens opened daily.
-  return [...new Set(bad)].slice(0, 6);
+  return [...new Set(bad)].slice(0, 12);
 };
 
 (async () => {
@@ -172,6 +181,8 @@ const probe = (longOk) => {
   for (const [w, label] of WIDTHS) {
     const p = await b.newPage({ viewport: { width: w, height: 824 } });
     p.setDefaultTimeout(4000);
+    // ZOOM=1.2 adds the bigger text many phones use (Android font size, an in-app browser's text zoom): Jen's phone shows text larger than default (Dec 5).
+    if (process.env.ZOOM) await p.addInitScript((z) => { document.addEventListener('DOMContentLoaded', () => { document.documentElement.style.fontSize = `${106.25 * z}%`; }); }, Number(process.env.ZOOM));
     p.on('pageerror', (e) => errors.push(`${w}px: ${e.message}`));
     await p.goto('file://' + path.join(__dirname, '..', 'public', 'prototype', 'index.html'));
     for (const [name, run] of steps) {

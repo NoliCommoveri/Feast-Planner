@@ -316,3 +316,5 @@ button.slide-card { cursor: pointer; }
 .slide-photo .ic { width: 3rem; height: 3rem; }
 .slide-photo .cap { position: absolute; left: 0; right: 0; bottom: 0; background: var(--navy); color: #fff; font-weight: 700; font-size: var(--text-sm); padding: 0.35rem 0.7rem; }
 @media (prefers-reduced-motion: reduce) { .slider .track { scroll-behavior: auto; } }
+/* A pill in a narrow card wraps inside it, never past its edge (Jen, Dec 5). */
+.slide-card .tag, .tile .tag { max-width: 100%; white-space: normal; text-align: center; justify-content: center; line-height: 1.15; overflow-wrap: anywhere; }
