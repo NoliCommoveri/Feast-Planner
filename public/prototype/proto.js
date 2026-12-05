@@ -255,6 +255,7 @@ const INFO = {
   directory: ['Directory', 'Only what you turn on is listed, and only signed-in adults can see it. Listing is not consent to receive email from the app.'],
   teen: ['Kid or teen', 'A teen gets the regular app with My money, messages and open activities. A kid gets the simpler version. Parents still see their Feast money either way, and invitations to other families still need a parent’s OK. Turns adult at 18.'],
   notice: ['Change of plans', 'A new time or place on a shared plan tells everyone on it, with this note: a notice on the plan, a line on the calendar, and an alert. Other changes are saved without telling anyone.'],
+  unfriend: ['Remove friend', 'They come off future invitations and Friends going. Plans they already joined stay. Either family can add the other again.'],
   canEdit: ['Calendar access', 'Off: the kid sees the plans and sends requests. On: the kid adds and changes family plans. Either way the kid keeps their own plans.'],
   rate: ['About this page', 'No account, name, email or location is kept. Ratings show once three or more are in.'],
   admin: ['Admin', 'Nothing is published to the catalog without your OK or a site coordinator’s. Typed notes from the public page wait here.'],
@@ -714,7 +715,7 @@ SCREENS.friends = () => {
   return bar('Friends', 'users', { back: true }) + `<main class="screen">
   ${FRIEND_ASKS[f].length && !minor() ? `${sec('Requests')}<div class="card flush">${FRIEND_ASKS[f].map((x) => `<div class="row" style="cursor:default"><span class="avatar">${initials(x)}</span><span class="txt"><span class="name">${esc(x)}</span><span class="sub">Want to be friends</span></span><button class="btn" style="min-height:2.4rem;padding:.2rem .8rem" data-act="acceptFriend" data-f="${esc(x)}">Accept</button><button class="btn quiet" style="min-height:2.4rem;padding:.2rem .8rem" data-act="notNow" data-f="${esc(x)}">Not now</button></div>`).join('')}</div>` : ''}
   ${sec('Friends')}
-  <div class="card flush">${FRIENDS[f].map((x) => row({ avatar: initials(x), name: esc(x), sub: `Going to ${esc(GOING_HERE[x] || SITE.short)}`, attrs: minor() ? '' : `data-act="friendMenu" data-f="${esc(x)}"`, chev: !minor() })).join('') || '<div class="empty">No friends yet</div>'}</div>
+  <div class="card flush">${FRIENDS[f].map((x) => row({ avatar: initials(x), name: esc(x), sub: `Going to ${esc(GOING_HERE[x] || SITE.short)}`, attrs: minor() ? '' : `data-go="friendFam" data-id="${esc(x)}"`, chev: !minor() })).join('') || '<div class="empty">No friends yet</div>'}</div>
   ${minor() ? '' : `<div class="btns"><button class="btn" data-act="addFriend">${ic('userPlus')} Add friend</button><button class="btn" data-go="directory">${ic('book')} Directory</button></div>`}
 </main>`;
 };
@@ -732,6 +733,14 @@ SCREENS.dir = (i) => {
   <div class="card flush">${[['hall', d.from], ['pin', `Feast: ${d.site}`], ['link', d.link]].filter(([, v]) => v).map(([i2, v]) => row({ icon: i2, name: esc(v) })).join('')}${d.phone ? contactRow('phone', d.phone, [['Call', 'Calls'], ['Text', 'Opens your messages to']]) : ''}${d.email ? contactRow('mail', d.email, [['Email', 'Opens your email to']]) : ''}</div>
   ${friend ? '<span class="tag green" style="align-self:center">Friends</span>' : `<button class="btn main" data-act="askFriend" data-f="${esc(d.fam)}">${ic('userPlus')} Add friend</button>`}</main>`;
 };
+// A friend family's page (decision 96): who they are, what they listed, Message, Invite to a plan, Remove friend.
+SCREENS.friendFam = (name) => { const d = DIRECTORY.find((x) => x.fam === name) || { fam: name };
+  return bar(name, '', { back: true }) + `<main class="screen"><div class="card" style="align-items:center;text-align:center"><span class="avatar" style="width:4rem;height:4rem;font-size:1.4rem">${initials(name)}</span><b style="font-size:var(--text-lg)">${esc(name)}</b>${d.adults ? `<div>${esc(d.adults)}</div>` : ''}${d.kids ? `<div class="sub" style="color:var(--muted)">${esc(d.kids)}</div>` : ''}<span class="tag green">Friends</span></div>
+  <div class="card flush">${[['hall', d.from], ['pin', `Going to ${GOING_HERE[name] || d.site || SITE.short}`], ['link', d.link]].filter(([, v]) => v).map(([i2, v]) => row({ icon: i2, name: esc(v) })).join('')}${d.phone ? contactRow('phone', d.phone, [['Call', 'Calls'], ['Text', 'Opens your messages to']]) : ''}${d.email ? contactRow('mail', d.email, [['Email', 'Opens your email to']]) : ''}</div>
+  <div class="btns"><button class="btn" data-act="invitePick" data-f="${esc(name)}">${ic('userPlus')} Invite to a plan</button></div>
+  <button class="btn main" data-go="chat" data-id="${esc(famChatId(name))}">${ic('chat')} Message</button>
+  <button class="btn quiet" data-act="unfriendAsk" data-f="${esc(name)}">${ic('trash')} Remove friend</button>
+</main>`; };
 SCREENS.listing = () => {
   const L = MY_LISTING[myFam()] || { on: false };
   const full = isFull();
@@ -1040,6 +1049,7 @@ SHEETS.report = (o) => { const r = REPORTS.find((x) => x.id === o.id); return sh
   <div class="note">${ic('flag')} ${esc(r.by)}</div>
   <div class="btns two"><button class="btn danger" data-act="hideReport" data-id="${r.id}">Hide</button><button class="btn quiet" data-act="keepReport" data-id="${r.id}">Keep</button></div>`; };
 SHEETS.msgMenu = (o) => { const m = CHATS[o.id][o.i]; return sheetHead(esc(msgName(m))) + `<div class="card"><div>${esc(m.words)}</div></div><div class="card flush">${row({ icon: 'flag', name: 'Report', attrs: `data-act="reportMsg" data-id="${esc(o.id)}" data-i="${o.i}"` })}</div>`; };
+SHEETS.unfriend = (o) => sheetHead(`Remove ${esc(o.f)}?`) + `<div class="card" style="flex-direction:row;align-items:center;justify-content:space-between;gap:.5rem"><span>They aren't told.</span>${info('unfriend')}</div><div class="btns"><button class="btn danger" data-act="unfriendGo" data-f="${esc(o.f)}">Remove friend</button><button class="btn quiet" data-act="close">Cancel</button></div>`;
 SHEETS.friendMenu = (o) => sheetHead(o.f) + `<div class="card flush">${row({ icon: 'chat', name: 'Message', attrs: `data-go="chat" data-id="${esc(famChatId(o.f))}"`, chev: true })}${row({ icon: 'userPlus', name: 'Invite to a plan', attrs: `data-act="invitePick" data-f="${esc(o.f)}"`, chev: true })}${row({ icon: 'trash', name: 'Remove friend', attrs: `data-act="removeFriend" data-f="${esc(o.f)}"` })}</div>`;
 SHEETS.suggest = () => sheetHead('Suggest a place') + `<label class="field"><span>Name</span><input class="input"></label><label class="field"><span>Town</span><input class="input" value="${SITE.short}"></label><div class="field"><span>Kind</span><div class="seg"><button class="on">Food</button><button>Hotel</button><button>Activity</button></div></div><button class="btn main" data-act="toastClose" data-msg="Sent for review">Send</button>`;
 
@@ -1309,6 +1319,8 @@ const ACT = {
   addFriend: () => open('addFriend'), sendFriend: () => { close(); toast('Request sent'); },
   askFriend: (d) => toast(`Request sent to ${d.f}`),
   friendMenu: (d) => open('friendMenu', { f: d.f }),
+  unfriendAsk: (d) => open('unfriend', { f: d.f }),
+  unfriendGo: (d) => { const l = FRIENDS[myFam()]; const i = l.indexOf(d.f); l.splice(i, 1); close(); S.stack.pop(); toast(`Removed ${d.f}`, () => l.splice(i, 0, d.f)); },
   removeFriend: (d) => { const l = FRIENDS[myFam()]; l.splice(l.indexOf(d.f), 1); close(); toast(`Removed ${d.f}`); },
   listing: (d) => { const L = MY_LISTING[myFam()] || (MY_LISTING[myFam()] = { on: false }); L[d.k] = !L[d.k]; },
   topic: (d) => { S.boardTopic = d.t; },
@@ -1373,6 +1385,17 @@ root.addEventListener('scroll', (e) => { const tr = e.target; if (!tr.classList 
 addEventListener('resize', () => root.querySelectorAll('[data-slider]').forEach(slideUpdate));
 const turnCard = (f) => { const on = f.classList.toggle('flipped'); if (on) S.flipped.add(f.dataset.flip); else S.flipped.delete(f.dataset.flip); f.querySelector('.front').setAttribute('aria-hidden', on); f.querySelector('.back').setAttribute('aria-hidden', !on); };
 root.addEventListener('keydown', (e) => { const f = e.target.closest?.('.flip'); if (f && e.target === f && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); turnCard(f); } });
+// Press and drag a sliding row with a finger or a mouse; on release it settles on the nearest card (Jen, Dec 5).
+// A drag never counts as a tap on the card under it. The arrows still work.
+let drag = null;
+root.addEventListener('pointerdown', (e) => { const track = e.target.closest?.('.slider .track'); if (!track || e.button > 0) return; drag = { track, x: e.clientX, y: e.clientY, left: track.scrollLeft, moved: false, id: e.pointerId }; });
+root.addEventListener('pointermove', (e) => { if (!drag || e.pointerId !== drag.id) return; const dx = e.clientX - drag.x; const dy = e.clientY - drag.y;
+  if (!drag.moved) { if (Math.abs(dx) < 6 || Math.abs(dx) < Math.abs(dy)) { if (Math.abs(dy) > 10) drag = null; return; } drag.moved = true; drag.track.classList.add('dragging'); try { drag.track.setPointerCapture(e.pointerId); } catch (err) { /* not capturable */ } }
+  drag.track.scrollLeft = drag.left - dx; e.preventDefault(); });
+const dragEnd = () => { if (!drag) return; const d = drag; drag = null; if (!d.moved) return; const w = slideStep(d.track); const target = Math.round(d.track.scrollLeft / w) * w;
+  d.track.classList.remove('dragging'); d.track.scrollTo({ left: target, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); d.track.dataset.dragged = '1'; setTimeout(() => { delete d.track.dataset.dragged; }, 50); };
+root.addEventListener('pointerup', dragEnd); root.addEventListener('pointercancel', dragEnd);
+root.addEventListener('click', (e) => { const t = e.target.closest?.('.slider .track'); if (t && t.dataset.dragged) { e.stopPropagation(); e.preventDefault(); } }, true);
 root.addEventListener('click', (e) => {
   const t = e.target;
   const arrow = t.closest('[data-slide]'); if (arrow) { const track = arrow.closest('[data-slider]').querySelector('.track'); track.scrollBy({ left: Number(arrow.dataset.slide) * slideStep(track), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); return; }

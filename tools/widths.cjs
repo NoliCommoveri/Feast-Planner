@@ -126,7 +126,9 @@ const REVIEWS = {
     ['jen: group plan, who is going by family', async (p) => { await close(p); await app(p, 'jen'); await p.click('[data-tab="cal"]'); await p.click('[data-act="day"][data-d="2027-10-18"]'); await p.click('[data-go="plan"]:has-text("Water park")'); }],
     ['jen: church activity, friends going and who is going', async (p) => { await app(p, 'jen'); await p.click('[data-go="activities"][data-id="church"]'); await p.click('[data-go="activity"][data-id="a1"]'); }],
     ['jen: open activity, friends going', async (p) => { await app(p, 'jen'); await p.click('[data-go="activities"][data-id="open"]'); await p.click('[data-go="open"][data-id="o1"]'); }],
-    ['jen: invite to a plan (from a friend)', async (p) => { await app(p, 'jen'); await p.click('[data-tab="social"]'); await p.click('.tiles [data-go="friends"]'); await p.click('[data-act="friendMenu"]'); await p.click('[data-act="invitePick"]'); }],
+    ['jen: a friend family', async (p) => { await close(p); await app(p, 'jen'); await p.click('[data-tab="social"]'); await p.click('.tiles [data-go="friends"]'); await p.click('[data-go="friendFam"][data-id="The Lees"]'); }],
+    ['jen: invite to a plan (from a friend)', async (p) => { await p.click('[data-act="invitePick"]'); }],
+    ['jen: remove friend', async (p) => { await close(p); await p.click('[data-act="unfriendAsk"]'); }],
   ],
 };
 

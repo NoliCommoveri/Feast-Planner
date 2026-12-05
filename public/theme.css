@@ -281,6 +281,9 @@ textarea.input { min-height: 5rem; resize: vertical; }
 .slider.wide .track { grid-auto-columns: 72%; }
 .slider.photos .track { grid-auto-columns: 86%; }
 .slider .track::-webkit-scrollbar { display: none; }
+.slider .track { touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none; }
+.slider .track.dragging { scroll-snap-type: none; cursor: grabbing; }
+.slider .track img, .slider .track * { -webkit-user-drag: none; }
 .slider .track > * { scroll-snap-align: start; min-width: 0; }
 .slider-ctl { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-top: 0.3rem; }
 .slider .arrows { display: flex; gap: 0.5rem; }
