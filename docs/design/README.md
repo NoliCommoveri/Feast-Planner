@@ -34,6 +34,7 @@ The green, purple and rust versions stay here as the other directions she looked
 - **Wallet ("Feast wallet")**: "🔒 Only you can see this"; **Available $1,240** with **Feast budget $2,000** beside it, a progress bar, "62% used · $760 remaining"; **Spending by category** rows with an amount and ›; **Recent activity** with **View all ›** (Hotel deposit −$500, Family dinner −$48, Added from paycheck +$200); **+ Log expense**.
 
 - **Shared forms come filled in (decision 85).** A button that opens a shared form fills in what the page already showed: **Add to plan** on a place picks that place (listed first under Where) and its kind (a breakfast place picks Breakfast, a thing to do or a hotel picks Other); **Change** opens with the saved day, kind, place, time, who's going and note; **Log expense** on a plan types the plan's name and picks its category (Food, Entertainment, Lodging); **Add plan** on the calendar picks the day, the person and the group shown; **Invite to something** on a friend lists your plans and opens Invite with that friend ticked; **New post** picks the board's topic.
+- **"Plan" only on your own calendar (decision 100).** Your own calendar says **Add plan**, **Change plan**, **Cancel plan**. Anything another family sees or does names the thing instead: **Invite to something**, **Invite**, **Join**.
 
 ## How it lines up with the plan (to settle in the prototype, not by guessing)
 
