@@ -318,3 +318,11 @@ button.slide-card { cursor: pointer; }
 @media (prefers-reduced-motion: reduce) { .slider .track { scroll-behavior: auto; } }
 /* A pill in a narrow card wraps inside it, never past its edge (Jen, Dec 5). */
 .slide-card .tag, .tile .tag { max-width: 100%; white-space: normal; text-align: center; justify-content: center; line-height: 1.15; overflow-wrap: anywhere; }
+/* Bigger phone text (Jen, Dec 5): labels wrap inside their own box instead of running past it. */
+.tabs { grid-auto-columns: minmax(0, 1fr); }
+.tab { min-width: 0; text-align: center; line-height: 1.1; overflow-wrap: anywhere; }
+.btn { max-width: 100%; text-align: center; }
+.btns.two > .btn { overflow-wrap: anywhere; line-height: 1.15; }
+.flip .btns.two { flex-wrap: wrap; } .flip .btns.two > .btn { flex: 1 1 8.5rem; }
+.wrap-any { overflow-wrap: anywhere; }
+.row.ask { flex-wrap: wrap; } .row.ask .txt { flex: 1 1 9rem; }
