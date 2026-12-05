@@ -562,8 +562,8 @@ SCREENS.explore = () => {
   const found = q ? PLACES.filter((p) => `${p.name} ${p.cat}`.toLowerCase().includes(q)).sort((a, b) => a.mi - b.mi) : PLACES;
   return bar('Explore', 'compass') + `<main class="screen">
   <label class="search">${ic('search')}<input data-input="exploreQ" value="${esc(S.exploreQ)}" placeholder="Search places and activities"></label>
-  ${q ? '' : `<div class="map"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0 80 C30 70 40 90 70 75 S100 70 100 70 L100 100 L0 100Z" fill="#BFD7EA"/><path d="M0 40 L100 55" stroke="#fff" stroke-width="3"/><path d="M35 0 L55 100" stroke="#fff" stroke-width="2.5"/><path d="M70 0 C60 40 80 60 75 100" stroke="#fff" stroke-width="2"/>
-    ${found.map((p) => `<g data-go="place" data-id="${p.id}" style="cursor:pointer"><circle cx="${p.x}" cy="${p.y}" r="4.2" fill="${p.kind === 'eat' ? '#C2501F' : p.kind === 'stay' ? '#1B3A6B' : '#2E7A3A'}"/></g>`).join('')}
+  ${q ? '' : `<div class="map"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0 80 C30 70 40 90 70 75 S100 70 100 70 L100 100 L0 100Z" fill="#D3DDEC"/><path d="M0 40 L100 55" stroke="#fff" stroke-width="3"/><path d="M35 0 L55 100" stroke="#fff" stroke-width="2.5"/><path d="M70 0 C60 40 80 60 75 100" stroke="#fff" stroke-width="2"/>
+    ${found.map((p) => `<g data-go="place" data-id="${p.id}" style="cursor:pointer"><circle cx="${p.x}" cy="${p.y}" r="4.2" fill="${p.kind === 'eat' ? '#C99A12' : p.kind === 'stay' ? '#1B3A6B' : '#5E6E8C'}"/></g>`).join('')}
     <rect x="44" y="44" width="16" height="8" rx="2" fill="#fff"/><text x="52" y="49.8" font-size="4" text-anchor="middle" fill="#17213A" font-weight="700">Feast Hall</text></svg></div>`}
   ${q ? `${sec(`${found.length === 1 ? '1 place' : `${found.length} places`}`)}${exRows(found, 'q')}`
     : `<div class="tiles">${EX_KINDS.map(([k, n, i, t]) => { const c = exList(k).length; return `<button class="tile" data-go="exCat" data-id="${k}"><span class="sq ${t}">${ic(i)}</span><span>${n}<br><small>${c === 1 ? '1 place' : `${c} places`}</small></span></button>`; }).join('')}</div>`}

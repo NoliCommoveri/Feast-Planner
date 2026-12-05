@@ -12,7 +12,7 @@ Jen's mockups of the four main screens, in four color directions. They show **th
 - **Navy** header bar, bottom bar and page frame (around `#1B3A6B`), with white text and icons on it.
 - **Gold** (around `#F2C230`) for the open tab's block, the picked day chip, the **All** chip, the big buttons (**Add plan**, **Log expense**) with navy text, and the wallet's progress bar.
 - **Cream** page (around `#FBF6EA`) with white cards.
-- Warm accent icons in the tinted squares: gold, orange-red and green, as drawn.
+- **Scheme colors only (Jen, Dec 5; decision 101).** Navy, gold, cream and white, with slate grays for quiet things. No green, orange, tan or bronze anywhere: icon squares are navy on pale blue or navy on pale gold; pills are pale blue (a kind or label), solid navy with white words (done: Going, Paid back), solid gold with navy words (needs you: Answer), or pale slate with an outline (not set, Not going, past). Red only for delete and errors. Map pins: gold for food, navy for lodging, slate for activities.
 - The exact colors are picked in session 0's prototype from the mockup, and checked for contrast (text readable in sunlight, at least 4.5 to 1).
 
 The green, purple and rust versions stay here as the other directions she looked at.
