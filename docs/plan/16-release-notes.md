@@ -11,6 +11,7 @@ Jen, Dec 14 (decision 126). Once real families are in, every update or improveme
 ## How entries are written
 
 - Claude writes the entry in the same pull request as the change, in the CLAUDE.md 4.4 style: direct and specific, the screen first, no "Yay" and no technical words. Only things a family would notice, including fixes they would notice ("Wallet: Totals no longer double-count a split cost."). Behind-the-scenes work isn't listed.
+- **One date heading per day (Jen, Dec 14).** A session adds lines, never its own heading. Everything that goes live on the same day shows under that day's one heading, with the later session's lines added to it; there are never two headings for one date. Because the date is recorded when each change goes live and the page groups by that date, this holds even when two sessions merge on the same day.
 - **The date fills itself in.** An entry is added without a date; the first request after the deploy records the date it went live (the same way migrations apply themselves). Jen does nothing but merge.
 - It matches rule 2's recap: what the recap lists as new for families is what the entry says.
 

@@ -45,7 +45,7 @@ The last message of each session has two short parts, in plain words, no code or
 - **New in the prototype.** During the review phase: what Jen can now click through in the prototype that she couldn't before, by screen and view.
 - **Next session.** What the next planned session should deliver, from `docs/sessions/README.md`, again as things people will be able to do, plus anything Jen has to do first (a merge, a dashboard step).
 
-Check the recap against the code on `main`, not against memory or the plan. After sign-up opens to everyone, a change families would notice also gets a **Release notes** entry in the same pull request, saying the same as the recap (`docs/plan/16-release-notes.md`). Keep `README.md` in step with it: it lists only what families can do today, nothing planned and no history. Write `docs/log/SNN.md` for the session and mark its status in `docs/sessions/`.
+Check the recap against the code on `main`, not against memory or the plan. After sign-up opens to everyone, a change families would notice also gets a **Release notes** entry in the same pull request, saying the same as the recap (`docs/plan/16-release-notes.md`). An entry is lines, never a new date heading: at most one dated heading per day, so anything else that goes live the same day is added under that day's existing heading. Keep `README.md` in step with it: it lists only what families can do today, nothing planned and no history. Write `docs/log/SNN.md` for the session and mark its status in `docs/sessions/`.
 
 ## 3. The prototype is the plan. Check it every session.
 
