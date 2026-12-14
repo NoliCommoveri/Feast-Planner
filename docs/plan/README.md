@@ -23,7 +23,7 @@ One file per topic. Each holds only the current plan; the history of an answer i
 | [`13-serving.md`](13-serving.md) | Serving at the Feast: members' volunteer commitments, department heads' schedules |
 | [`14-check-in.md`](14-check-in.md) | Share where I am, Ask for check-in, the Find My and Family Link links |
 | [`15-app-stores.md`](15-app-stores.md) | Google Play (the wrapper, what Google requires, who does what); the App Store question |
-| [`16-whats-new.md`](16-whats-new.md) | What's new: the dated list of changes in Settings and on a public page |
+| [`16-release-notes.md`](16-release-notes.md) | Release notes: the dated list of changes in Settings and on a public page |
 | [`decisions.md`](decisions.md) | Every answer Jen has given, numbered |
 
 The order of work is in [`../sessions/`](../sessions/README.md). The look is in [`../design/`](../design/README.md).
