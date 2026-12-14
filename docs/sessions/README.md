@@ -23,7 +23,7 @@ A session is one pull request. Each file says what it delivers, which plan files
 | [R07](R07-wallet-and-costs.md) | Second tithe wallet and shared costs | a family member, an organizer, a kid | planned |
 | [R08](R08-sign-in-and-phones.md) | Sign up, phones, recovery, Let them in | someone new, a family member | planned |
 | [R09](R09-rating-page.md) | The public rating page | anyone with the link, Jen or a coordinator | planned |
-| [R10](R10-phone-alerts-history.md) | On your phone: no signal, alerts, printing, Past Feasts | a family member | planned |
+| [R10](R10-phone-alerts-history.md) | On your phone: no signal, alerts, printing, Past Feasts, What's new | a family member | planned |
 | [R11](R11-lifehack-link.md) | The Lifehack link (the Feast Planner side) | a family member | planned |
 | [R12](R12-check-in.md) | Share where I am and Ask for check-in | a kid, a teen, a parent | planned |
 | [R13](R13-google-play.md) | What Google Play requires: delete your account, block, privacy page | a family member, a parent, someone not signed in | planned |
@@ -53,6 +53,7 @@ Starts when R01 to R13 are done. Same order as before; each session matches its 
 | [S12](S12-the-sites-board.md) | The site's board | planned | Read and post on your Feast site's board by topic, reply, report a post. |
 | [S13](S13-check-in.md) | Check-in | planned | Share where you are with your family in one tap; ask someone in your family to check in; open Find My or Family Link from a kid's page. |
 | [S14](S14-google-play.md) | Google Play | planned | Install Feast Planner from the Google Play Store; delete your account; block a person or family; read the privacy policy. |
+| [S15](S15-whats-new.md) | What's new | planned | See what has changed in Feast Planner and when, in Settings → What's new or on its public page. |
 
 
 S09 and S10 change Lifehack, so they follow Lifehack's CLAUDE.md (prototype and app together, side-by-side check when Jen asks), in a Lifehack session.
