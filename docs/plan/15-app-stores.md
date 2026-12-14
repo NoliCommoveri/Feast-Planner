@@ -17,9 +17,9 @@ Feast Planner goes on the Google Play Store as a thin Android wrapper (a Trusted
 - Jen, in a browser: open a Google Play Developer account ($25 once, ID check), send Claude the SHA-256 fingerprint from Play Console → **Setup** → **App integrity**, upload the package, fill in the listing from Claude's text, and run the **closed test** (at least 12 testers for 14 days, required for new personal accounts) before going public. Steps go in `docs/setup.md` when session S14 runs.
 - Timing: the closed test needs two weeks, so S14 runs at least three weeks before sign-up opens for the 2027 Feast (Oct 16).
 
-## The App Store (iPhone): open
+## The App Store (iPhone): not for 2027 (Jen, Dec 14, decision 125)
 
-Jen asked on Dec 14 whether iPhones can get the same. Not decided; until she answers, iPhones use **Add to Home Screen** (Safari: passkeys, offline, and lock-screen alerts once on the home screen). What it would take:
+iPhones use **Add to Home Screen** from Safari (passkeys, offline, and lock-screen alerts once on the home screen). Look at the App Store again after the 2027 Feast if families ask. What it would take then:
 - An Apple Developer account ($99 a year) and App Store Connect, all in a browser; Claude builds and signs the app on a GitHub Actions Mac, with an App Store Connect API key Jen adds as a GitHub secret.
 - Apple turns down apps that are only a website in a frame (App Review guideline 4.2), so the iPhone app needs real native parts: native lock-screen alerts (Apple's push in place of web push), and likely native share and location.
 - Passkey unlock inside the wrapper needs an "associated domain" set up between the app and feast.immotus.app; to be tested before committing.
