@@ -2,7 +2,7 @@
 
 **Prototype first, then the app (Jen, Dec 4, decision 46).** The work runs in two phases:
 
-1. **Prototype reviews (R01 to R11).** One feature at a time: Claude walks Jen through that feature's plan file, asks her questions one at a time, and builds or changes the feature **in the prototype only**, seen from every view it touches (a family member, an organizer, a kid, a site coordinator, Jen). Each review ends with the prototype rebuilt and republished on claude.ai and Jen's OK. Nothing is built in the app during this phase.
+1. **Prototype reviews (R01 to R13).** One feature at a time: Claude walks Jen through that feature's plan file, asks her questions one at a time, and builds or changes the feature **in the prototype only**, seen from every view it touches (a family member, an organizer, a kid, a site coordinator, Jen). Each review ends with the prototype rebuilt and republished on claude.ai and Jen's OK. Nothing is built in the app during this phase.
 2. **The app (S01 to S12).** Starts only when every review is done. Each build session makes its screens match the prototype exactly, in wording and styling (CLAUDE.md rule 3), and uses the prototype as the finished design, not as a draft.
 
 **One release (decision 47).** Families get everything at once: sign-up stays closed to everyone but Jen until every build session is done and she turns on **Open sign-up to everyone** on `/ops`, before the 2027 Feast (Oct 16). No feature waits for "after the Feast".
@@ -25,10 +25,12 @@ A session is one pull request. Each file says what it delivers, which plan files
 | [R09](R09-rating-page.md) | The public rating page | anyone with the link, Jen or a coordinator | planned |
 | [R10](R10-phone-alerts-history.md) | On your phone: no signal, alerts, printing, Past Feasts | a family member | planned |
 | [R11](R11-lifehack-link.md) | The Lifehack link (the Feast Planner side) | a family member | planned |
+| [R12](R12-check-in.md) | Share where I am and Ask for check-in | a kid, a teen, a parent | planned |
+| [R13](R13-google-play.md) | What Google Play requires: delete your account, block, privacy page | a family member, a parent, someone not signed in | planned |
 
 ## Phase 2: the app
 
-Starts when R01 to R11 are done. Same order as before; each session matches its prototype screens exactly.
+Starts when R01 to R13 are done. Same order as before; each session matches its prototype screens exactly.
 
 | Session | Name | Status | What people can do after it |
 |---|---|---|---|
@@ -49,6 +51,8 @@ Starts when R01 to R11 are done. Same order as before; each session matches its 
 | [S11](S11-the-app-on-your-phone.md) | The app on your phone | planned | Add Feast Planner to the home screen, open it and use it with no signal, print the whole trip, the journal, Past Feasts. |
 | [S11b](S11b-alerts-on-your-lock-screen.md) | Alerts on your lock screen | planned | Get I'm running late, Change of plans and new messages on your lock screen, even with the app closed; mute a chat. |
 | [S12](S12-the-sites-board.md) | The site's board | planned | Read and post on your Feast site's board by topic, reply, report a post. |
+| [S13](S13-check-in.md) | Check-in | planned | Share where you are with your family in one tap; ask someone in your family to check in; open Find My or Family Link from a kid's page. |
+| [S14](S14-google-play.md) | Google Play | planned | Install Feast Planner from the Google Play Store; delete your account; block a person or family; read the privacy policy. |
 
 
 S09 and S10 change Lifehack, so they follow Lifehack's CLAUDE.md (prototype and app together, side-by-side check when Jen asks), in a Lifehack session.
