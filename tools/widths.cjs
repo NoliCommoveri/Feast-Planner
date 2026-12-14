@@ -48,7 +48,7 @@ const REVIEWS = {
     ['amy: add plan', async (p) => { await close(p); await app(p, 'amy'); await p.click('[data-tab="cal"]'); await p.click('[data-act="addPlan"]'); }],
     ['open activity sheet (estimated cost)', async (p) => { await close(p); await app(p, 'jen'); await p.click('[data-go="activities"] >> nth=1'); await p.click('[data-act="newOpen"]'); }],
     ['rating sheet (estimated cost)', async (p) => { await close(p); await app(p, 'jen'); await p.click('[data-tab="explore"]'); await p.click('[data-go="place"]'); await p.click('[data-act="ratePlace"]'); }],
-    ['rating sheet: age box', async (p) => { await p.click('[data-act="rateSet"][data-v="Over"]'); }],
+    ['rating sheet: age box', async (p) => { await p.click('[data-act="rateSet"][data-v="Between"]'); }],
     ['rating sheet: two new rates', async (p) => { await p.click('[data-act="addRate"]'); await p.click('[data-act="addRate"]'); }],
     ['rating sheet: adults only', async (p) => { await p.click('[data-act="rateSet"][data-v="Adults"]'); }],
     ['water park (kid rate by age)', async (p) => { await close(p); await app(p, 'jen'); await p.click('[data-tab="explore"]'); await p.click('[data-go="place"][data-id="water"]'); }],
