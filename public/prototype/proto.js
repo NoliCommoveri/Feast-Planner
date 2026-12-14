@@ -622,7 +622,7 @@ SCREENS.open = (id) => {
   ${countCard(openTotal(o))}
   ${friendsCard(o)}
   ${mineHost && !isKid() && o.status?.kind !== 'cancel' ? `<div class="btns"><button class="btn" data-act="late" data-id="${o.id}" data-open="1">${ic('clock')} I'm running late</button></div>` : ''}
-  ${mineHost ? `${sec(`Families joined ${info('host')}`)}<div class="card flush">${o.joined.map((j) => row({ avatar: initials(j.fam), name: esc(j.fam), sub: familyLine(j.c) })).join('')}${row({ avatar: initials(famName(myFam())), name: `${esc(famName(myFam()))} (you)`, sub: familyLine(countOf([...GOING[o.id]].map((m) => PEOPLE[m]), o.date)) })}</div>
+  ${mineHost ? `${sec(`Families joined ${info('host')}`)}<div class="card flush">${o.joined.map((j) => isKid() || o.status?.kind === 'cancel' ? row({ avatar: initials(j.fam), name: esc(j.fam), sub: familyLine(j.c) }) : `<div class="row" style="cursor:default"><span class="avatar">${esc(initials(j.fam))}</span><span class="txt"><span class="name">${esc(j.fam)}</span><span class="sub">${familyLine(j.c)}</span></span><button class="btn quiet" style="flex:none;min-height:2.6rem;width:2.6rem;padding:0;margin-left:auto" data-act="joinedMenu" data-id="${o.id}" data-f="${esc(j.fam)}" aria-label="More for ${esc(j.fam)}">⋯</button></div>`).join('')}${row({ avatar: initials(famName(myFam())), name: `${esc(famName(myFam()))} (you)`, sub: familyLine(countOf([...GOING[o.id]].map((m) => PEOPLE[m]), o.date)) })}</div>
     ${o.status?.kind === 'cancel' ? '' : `<div class="btns"><button class="btn quiet" data-act="newOpen" data-id="${o.id}">${ic('edit')} Change</button><button class="btn danger" data-act="cancelOpen" data-id="${o.id}">Cancel activity</button></div>`}`
     : minor() ? (GOING[o.id].has(S.me) ? whoGoing(o.id, o.date) : openFull(o) ? fullBtn() : me().canJoin ? `<button class="btn main" data-act="goSelf" data-id="${o.id}">${ic('check')} Join</button>` : `<button class="btn main" data-act="askGo" data-id="${o.id}">Ask to join</button>`)
       : `${joined ? whoGoing(o.id, o.date) : ''}<div style="display:flex;gap:.4rem;align-items:center">${joined ? `<button class="btn wide" data-act="leaveOpen" data-id="${o.id}">Can't go anymore</button>` : openFull(o) ? fullBtn(false) : `<button class="btn main" data-act="joinOpen" data-id="${o.id}">${ic('check')} Join</button>`}${openFull(o) && !joined ? info('full') : info('join')}</div>`}
@@ -1108,6 +1108,8 @@ const REPORT_WHY = ['Not appropriate for the Feast', 'Unsafe', 'Spam or selling'
 SHEETS.reportWhy = (o) => sheetHead(`Report ${o.what}`) + `<div class="field"><span>Reason ${info('report')}</span><div class="card flush">${REPORT_WHY.map((w) => tick(o.why === w, w, '', `data-act="sheetSet" data-k="why" data-v="${w}"`, true)).join('')}</div></div>
   <label class="field"><span>Note</span><input class="input" maxlength="200" placeholder="Optional" data-sheet="note" value="${esc(o.note || '')}"></label>
   <button class="btn main" data-act="reportSend" ${o.why ? '' : 'disabled'}>Send</button>`;
+// The host can remove a family that joined (decision 128); no note goes to them.
+SHEETS.joinedMenu = (o) => sheetHead(esc(o.f)) + `<div class="card flush">${row({ icon: 'trash', name: '<span style="color:var(--danger)">Remove</span>', attrs: `data-act="removeJoined" data-id="${o.id}" data-f="${esc(o.f)}"` })}</div>`;
 SHEETS.newPost = (o) => sheetHead(o.id ? 'Change post' : 'New post') + `
   <div class="field"><span>Topic</span><div class="chips" style="flex-wrap:wrap">${TOPICS.map(([id, n]) => `<button class="chip ${o.topic === id ? 'on' : ''}" data-act="sheetSet" data-k="topic" data-v="${id}">${n}</button>`).join('')}</div></div>
   <label class="field"><span>Title</span><input class="input" maxlength="80" data-sheet="title" value="${esc(o.title || '')}"></label>
@@ -1426,6 +1428,8 @@ const ACT = {
   muteChat: (d) => { if (S.muted.has(d.id)) { S.muted.delete(d.id); toast('Alerts on for this chat'); } else { S.muted.add(d.id); toast('Chat muted. New messages still show in Social.'); } },
   alertSw: (d) => { S.alerts[d.k] = !S.alerts[d.k]; },
   msgMenu: (d) => open('msgMenu', { id: d.id, i: Number(d.i) }),
+  joinedMenu: (d) => open('joinedMenu', { id: d.id, f: d.f }),
+  removeJoined: (d) => { close(); const o = OPEN.find((x) => x.id === d.id); const i = o.joined.findIndex((j) => j.fam === d.f); if (i < 0) return; const [j] = o.joined.splice(i, 1); toast(`Removed ${d.f}`, () => o.joined.splice(i, 0, j)); },
   churchSetup: () => open('churchSetup', {}),
   churchDismiss: () => { const f = myFam(); S.churchSet.add(f); toast('Dismissed', () => S.churchSet.delete(f)); },
   csTick: (d) => { const o = S.sheet.o; o.picked = o.picked.includes(d.id) ? o.picked.filter((x) => x !== d.id) : [...o.picked, d.id]; },

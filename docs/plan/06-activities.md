@@ -14,6 +14,7 @@
 - It shows on that site's **Open activities** list (on Home and Explore) for every signed-in family at the site, friends or not (decision 120) with its **host** ("The Carsons") and the same count as church activities.
 - **Join** is one tap: it picks everyone in the family, with a tick list to change who. It goes on the family's calendar by itself. **Can't go anymore** takes it off.
 - The host sees which families joined and how many of each ("The Lees: 2 adults, 3 kids"), since joining shows your family's name to the host; the **ⓘ** on **Join** says so. Other families see only the count.
+- The host family's adults can remove a family that joined (**⋯**, **Remove**); no note is sent, and the activity leaves that family's calendar (decision 128).
 - The host can change or cancel it; families who joined see "Cancelled by The Carsons" on their calendar.
 - **Friends going** (decision 95): an activity shows which friend families are going, by family name only ("The Lees, The Parkers"), to families they're friends with; the lists say "2 friend families".
 - On the day, the host family's adults have **I'm running late**, **Change** (a new time or place tells everyone who joined) and **Cancel activity**, as on a group plan (file 05, decision 93). They go to the families who joined: a notice on the activity, the line on their calendar, an entry in **Notifications**, and the lock screen once the app is installed (session 11b).

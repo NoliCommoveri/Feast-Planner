@@ -167,6 +167,8 @@ const REVIEWS = {
     ['jen: open activity, reported', async (p) => { await p.click('[data-act="reportSend"]'); }],
     ['jen: open activity, joined', async (p) => { await app(p, 'jen'); await p.click('[data-go="activities"][data-id="open"]'); await p.click('[data-go="open"][data-id="o1"]'); await p.click('[data-act="joinOpen"]'); }],
     ['jen: open activity as host', async (p) => { await app(p, 'jen'); await p.click('[data-go="activities"][data-id="open"]'); await p.click('[data-go="open"][data-id="o2"]'); }],
+    ['jen: remove a family (form)', async (p) => { await p.click('[data-act="joinedMenu"] >> nth=0'); }],
+    ['jen: open activity as host, after removing', async (p) => { await p.click('[data-act="removeJoined"]'); }],
     ['jen: change open activity (form)', async (p) => { await p.click('[data-act="newOpen"][data-id="o2"]'); }],
     ['jen: post an open activity, Between (form)', async (p) => { await close(p); await p.click('[data-back]'); await p.click('[data-act="newOpen"]'); await p.click('[data-k="ages"][data-v="Between"]'); await p.click('[data-act="pickPlace"] >> nth=1'); }],
     ['jen: post an open activity, Adults (form)', async (p) => { await p.click('[data-k="ages"][data-v="Adults"]'); }],
