@@ -943,6 +943,8 @@ SCREENS.post = (id) => {
 </main>`;
 };
 
+// Joins and leaves on your open activity go to the host family's Notifications list only, never the lock screen (decision 130).
+const HOST_NEWS = [{ o: 'o2', fam: 'The Ortizes', c: { adults: 2, kids: 2 }, kind: 'join' }, { o: 'o2', fam: 'The Kims', kind: 'leave' }, { o: 'o2', fam: 'The Lees', c: { adults: 2, kids: 3 }, kind: 'join' }];
 const notifications = () => {
   const out = [];
   if (isFull()) ASKS.filter((a) => a.fam === myFam() && a.answer === 'waiting').forEach((a) => out.push({ kind: 'ask', a }));
@@ -950,18 +952,23 @@ const notifications = () => {
   if (!minor()) INVITES_IN.filter((i) => i.fam === myFam() && !i.ans).forEach((i) => out.push({ kind: 'invite', i }));
   PLANS.filter((p) => p.status && (p.vis === 'group' || (p.vis === 'family' && p.fam === myFam())) && p.status.by !== S.me).forEach((p) => out.push({ kind: 'status', p, go: 'plan' }));
   OPEN.filter((o) => o.status && o.host !== myFam() && [...GOING[o.id]].some((m) => PEOPLE[m].fam === myFam())).forEach((o) => out.push({ kind: 'status', p: o, go: 'open' }));
+  if (!minor()) OPEN.filter((o) => o.host === myFam() && HOST_NEWS.some((n) => n.o === o.id)).forEach((o) => out.push({ kind: 'host', o, news: HOST_NEWS.filter((n) => n.o === o.id) }));
   if (STAY.changed && STAY.changed.by !== S.me && cur().housing === 'together' && !minor()) out.push({ kind: 'stay' });
   if (S.me === 'jen' || S.me === 'amy') out.push({ kind: 'letin', who: S.me === 'jen' ? 'Mike' : 'Dan' });
   return out;
 };
-SCREENS.notifs = () => bar('Notifications', '', { back: true }) + `<main class="screen">
-  ${notifications().map((n) => n.kind === 'ask' ? `<div class="card"><b>${esc(PEOPLE[n.a.kid].name)} asks</b><div>${esc(n.a.words)}</div><div class="sub" style="color:var(--muted)">${[dayShort(n.a.date), time12(n.a.time), n.a.place ? placeById(n.a.place).name : n.a.where].filter(Boolean).map(esc).join(' · ')}</div><div class="btns"><button class="btn main" style="font-size:var(--text)" data-act="answerAsk" data-id="${n.a.id}" data-v="added">Add it</button><button class="btn quiet" data-act="answerAsk" data-id="${n.a.id}" data-v="no">Not this time</button></div></div>`
+// The first 6, then Show more, so the page stays under 1150px (CLAUDE.md 4.7).
+const NOTIF_SHOW = 6;
+SCREENS.notifs = () => { const all = notifications(); const list = S.notifMore ? all : all.slice(0, NOTIF_SHOW); return bar('Notifications', '', { back: true }) + `<main class="screen">
+  ${list.map((n) => n.kind === 'ask' ? `<div class="card"><b>${esc(PEOPLE[n.a.kid].name)} asks</b><div>${esc(n.a.words)}</div><div class="sub" style="color:var(--muted)">${[dayShort(n.a.date), time12(n.a.time), n.a.place ? placeById(n.a.place).name : n.a.where].filter(Boolean).map(esc).join(' · ')}</div><div class="btns"><button class="btn main" style="font-size:var(--text)" data-act="answerAsk" data-id="${n.a.id}" data-v="added">Add it</button><button class="btn quiet" data-act="answerAsk" data-id="${n.a.id}" data-v="no">Not this time</button></div></div>`
     : n.kind === 'friend' ? `<div class="card"><b>${esc(n.f)} want to be friends</b><div class="btns"><button class="btn" data-act="acceptFriend" data-f="${esc(n.f)}">Accept</button><button class="btn quiet" data-act="notNow" data-f="${esc(n.f)}">Not now</button></div></div>`
       : n.kind === 'invite' ? `<div class="card flush">${row({ avatar: initials(n.i.from), name: `${esc(n.i.from)} invited you`, sub: `${esc(n.i.title)} · ${dayShort(n.i.date)} · ${time12(n.i.time)}`, attrs: `data-go="invitation" data-id="${n.i.id}"`, chev: true })}</div>`
         : n.kind === 'stay' ? `<div class="card flush">${row({ icon: 'bed', tint: 't-gold', name: `${esc(PEOPLE[STAY.changed.by].name)} changed the stay to ${esc(placeById(STAY.place).name)}`, sub: `Was ${esc(STAY.changed.from)}`, attrs: 'data-go="stay"', chev: true })}</div>`
+        : n.kind === 'host' ? (() => { const j = n.news.filter((x) => x.kind === 'join').map((x) => x.fam); const l = n.news.filter((x) => x.kind === 'leave').map((x) => x.fam); const and = (a) => (a.length > 1 ? `${a.slice(0, -1).join(', ')} and ${a[a.length - 1]}` : a[0]); return `<div class="card flush">${row({ icon: 'ticket', tint: 't-gold', name: esc(n.o.title), sub: [j.length ? `${and(j)} joined` : '', l.length ? `${and(l)} can't go anymore` : ''].filter(Boolean).map(esc).join(' · '), attrs: `data-go="open" data-id="${n.o.id}"`, chev: true })}</div>`; })()
         : n.kind === 'status' ? `<div class="card flush">${row({ icon: n.p.status.kind === 'late' ? 'clock' : 'bell', tint: 't-gold', name: esc(statusText(n.p.status)), sub: `${esc(n.p.title)} · ${dayShort(n.p.date)} · ${time12(n.p.time)}${n.go === 'open' ? ` · ${esc(hostName(n.p))}` : ''}`, attrs: `data-go="${n.go}" data-id="${n.p.id}"`, chev: true })}</div>`
         : `<div class="card"><b>${esc(n.who)}'s new phone wants back in</b><button class="btn main" data-act="letIn" data-who="${esc(n.who)}">Review</button></div>`).join('') || '<div class="empty">Nothing new</div>'}
-</main>`;
+  ${all.length > list.length ? `<button class="btn quiet" data-act="notifMore">Show ${all.length - list.length} more</button>` : ''}
+</main>`; };
 
 SCREENS.settings = () => {
   const tiles = isTeen() ? [['profile', 'user', 'My profile', esc(myName())], ['phones', 'key', 'My PIN', 'Change PIN'], ['family', 'family', 'My family', esc(famName(myFam()))], ['group', 'users', 'Our group', `${GROUP.fams.length} families`], ['site', 'hall', 'Feast site', SITE.short], ['past', 'book', 'Past Feasts', `${PAST.length} Feasts`], ['friends', 'userPlus', 'Friends', FRIENDS[myFam()].length === 1 ? '1 family' : `${FRIENDS[myFam()].length} families`], ['alerts', 'bell', 'Alerts', 'On'], ['signout', 'door', 'Sign out', '']]
@@ -1428,6 +1435,7 @@ const ACT = {
   muteChat: (d) => { if (S.muted.has(d.id)) { S.muted.delete(d.id); toast('Alerts on for this chat'); } else { S.muted.add(d.id); toast('Chat muted. New messages still show in Social.'); } },
   alertSw: (d) => { S.alerts[d.k] = !S.alerts[d.k]; },
   msgMenu: (d) => open('msgMenu', { id: d.id, i: Number(d.i) }),
+  notifMore: () => { S.notifMore = true; },
   joinedMenu: (d) => open('joinedMenu', { id: d.id, f: d.f }),
   removeJoined: (d) => { close(); const o = OPEN.find((x) => x.id === d.id); const i = o.joined.findIndex((j) => j.fam === d.f); if (i < 0) return; const [j] = o.joined.splice(i, 1); toast(`Removed ${d.f}`, () => o.joined.splice(i, 0, j)); },
   churchSetup: () => open('churchSetup', {}),
@@ -1520,8 +1528,8 @@ const ACT = {
   cancelOpen: (d) => open('cancelPlan', { id: d.id, open: 1 }),
   cancelPlan: (d) => open('cancelPlan', { id: d.id }),
   cancelPlanGo: () => { const o = S.sheet.o; const x = o.open ? OPEN.find((y) => y.id === o.id) : PLANS.find((y) => y.id === o.id); const was = x.status; close(); x.status = { kind: 'cancel', by: S.me, note: o.notice || '' }; toast(o.open ? 'Activity cancelled. Everyone who joined was told.' : 'Plan cancelled. Everyone on it was told.', () => { x.status = was; }); },
-  joinOpen: (d) => { const o = OPEN.find((x) => x.id === d.id); const fam = famMembers(myFam()); const add = fam.slice(0, spotsLeft(o)); add.forEach((m) => setGoing(o.id, m.id, true)); toast(add.length < fam.length ? `Joined · ${add.length} of ${fam.length}, no more spots` : `Joined ${o.title}`, () => add.forEach((m) => GOING[o.id].delete(m.id))); },
-  leaveOpen: (d) => { famMembers(myFam()).forEach((m) => { GOING[d.id].delete(m.id); NOT_GOING[d.id].delete(m.id); }); toast("Marked can't go"); },
+  joinOpen: (d) => { const o = OPEN.find((x) => x.id === d.id); const fam = famMembers(myFam()); const add = fam.slice(0, spotsLeft(o)); add.forEach((m) => setGoing(o.id, m.id, true)); if (FAMS[o.host]) HOST_NEWS.push({ o: o.id, fam: famName(myFam()), c: countOf(add, o.date), kind: 'join' }); toast(add.length < fam.length ? `Joined · ${add.length} of ${fam.length}, no more spots` : `Joined ${o.title}`, () => add.forEach((m) => GOING[o.id].delete(m.id))); },
+  leaveOpen: (d) => { famMembers(myFam()).forEach((m) => { GOING[d.id].delete(m.id); NOT_GOING[d.id].delete(m.id); }); const o = OPEN.find((x) => x.id === d.id); if (FAMS[o.host]) HOST_NEWS.push({ o: o.id, fam: famName(myFam()), kind: 'leave' }); toast("Marked can't go"); },
   goAll: (d) => { const fam = famMembers(myFam()); const all = fam.every((m) => GOING[d.id].has(m.id)); const o = OPEN.find((x) => x.id === d.id); if (!all && o && fam.filter((m) => !GOING[d.id].has(m.id)).length > spotsLeft(o)) { toast('No more spots'); return; } fam.forEach((m) => setGoing(d.id, m.id, !all)); },
   go1: (d) => { const o = OPEN.find((x) => x.id === d.id); if (d.v === '1' && o && !spotsLeft(o)) { toast('No more spots'); return; } setGoing(d.id, d.m, d.v === '1'); },
   goSelf: (d) => { const o = OPEN.find((x) => x.id === d.id); if (!GOING[d.id].has(S.me) && o && !spotsLeft(o)) { toast('No more spots'); return; } setGoing(d.id, S.me, !GOING[d.id].has(S.me)); },
