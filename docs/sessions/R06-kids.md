@@ -1,6 +1,6 @@
 # Review 06: Kids
 
-**Status:** planned. Prototype only (decision 46): nothing is built in the app.
+**Status:** done. Prototype only (decision 46): nothing is built in the app.
 
 **The feature:** A kid's phone; Ask to add; the calendar lock; the kid wallet and giving Feast money; a kid's invitations to other families and the parent's OK.
 
