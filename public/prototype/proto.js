@@ -168,7 +168,7 @@ const NOT_GOING = { a6: new Set(), a1: new Set(['pop']), a2: new Set(), a5: new 
 
 // ---------- money ----------
 const WALLETS = {
-  jen: { budget: 2000, moves: [{ date: '2027-09-03', amount: 200, note: 'Added from paycheck' }, { date: '2027-08-20', amount: 1800, note: 'Saved for the Feast' }], spent: [{ date: addDays(FEAST.start, 1), cat: 'Food', amount: 48, note: 'Family dinner' }, { date: '2027-02-20', cat: 'Lodging', amount: 500, note: 'Cabin deposit' }, { date: addDays(FEAST.start, -1), cat: 'Travel', amount: 75, note: 'Gas' }, { date: addDays(FEAST.start, 1), cat: 'Food', amount: 112, note: 'Groceries' }, { date: addDays(FEAST.start, 1), cat: 'Entertainment', amount: 25, note: 'Museum' }] },
+  jen: { budget: 2000, moves: [{ date: '2027-09-03', amount: 200, note: 'Added from paycheck' }, { date: '2027-08-20', amount: 1800, note: 'Saved for the Feast' }], spent: [{ date: addDays(FEAST.start, 1), cat: 'Food', amount: 48, note: 'Family dinner', where: 'The Mountain Grill' }, { date: '2027-02-20', cat: 'Lodging', amount: 500, note: 'Cabin deposit' }, { date: addDays(FEAST.start, -1), cat: 'Travel', amount: 75, note: 'Gas' }, { date: addDays(FEAST.start, 1), cat: 'Food', amount: 112, note: 'Groceries', where: 'Food City' }, { date: addDays(FEAST.start, 1), cat: 'Food', amount: 36, note: 'Lunch', where: 'Riverside Café', plan: 'p4' }, { date: addDays(FEAST.start, 1), cat: 'Entertainment', amount: 25, note: 'Museum' }] },
   amy: { budget: 1500, moves: [{ date: '2027-09-01', amount: 1500, note: 'Saved for the Feast' }], spent: [{ date: addDays(FEAST.start, 0), cat: 'Food', amount: 96, note: 'Dinner' }, { date: '2027-03-01', cat: 'Lodging', amount: 540, note: 'Cabin share' }] },
   tyler: { budget: 600, moves: [{ date: '2027-09-05', amount: 600, note: 'Saved for the Feast' }], spent: [{ date: addDays(FEAST.start, 0), cat: 'Lodging', amount: 270, note: 'Room deposit' }] },
   pop: { budget: 400, moves: [{ date: '2027-09-10', amount: 400, note: 'Saved for the Feast' }], spent: [{ date: addDays(FEAST.start, 1), cat: 'Food', amount: 18, note: 'Lunch' }] },
@@ -180,6 +180,14 @@ const catOf = (name) => CATS.find((c) => c[0] === name) || CATS.find((c) => c[0]
 const HOLY = [['first', 'First holy day'], ['lgd', 'Last Great Day']];
 const holyOf = (d) => (d === FEAST.start ? 'first' : d === FEAST.end ? 'lgd' : '');
 const holyPick = (o) => (o.cat === 'Offering' ? `<div class="field"><span>Offering for</span><div class="seg">${HOLY.map(([v, l]) => `<button class="${o.hd === v ? 'on' : ''}" data-act="sheetSet" data-k="hd" data-v="${v}">${l}</button>`).join('')}</div></div>` : '');
+// Optional What, Where and Plan on any expense, an adult's or a kid's (Jen, Dec 15; decisions 145 and 146). None on an Offering.
+// A picked plan is the Where: its place fills in and the Where box goes away (Jen, Dec 15).
+const whatWhere = (o) => { if (o.cat === 'Offering') return ''; const what = (cls) => `<label class="field ${cls}"><span>What (optional)</span><input class="input" maxlength="60" placeholder="Chicken sandwich" data-sheet="what" value="${esc(o.what || '')}"></label>`;
+  return `<label class="field"><span>Plan (optional)</span><select class="input" data-sheet="plan"><option value="">None</option>${TRIP.flatMap((d) => plansOn(d).filter((p) => !p.svc)).map((p) => `<option value="${p.id}" ${o.plan === p.id ? 'selected' : ''}>${esc(`${dayShort(p.date)} · ${p.during ? 'During services' : time12(p.time)} · ${p.title}`)}</option>`).join('')}</select></label>
+  ${o.plan ? what('') : `<div class="cols">${what('sub')}<label class="field sub"><span>Where (optional)</span><input class="input" maxlength="60" placeholder="McDonald's" data-sheet="where" value="${esc(o.where || '')}"></label></div>`}`; };
+const planDate = (id) => (PLANS.find((x) => x.id === id) || CHURCH.find((x) => x.id === id) || OPEN.find((x) => x.id === id) || {}).date;
+const planWhere = (id) => { const p = PLANS.find((x) => x.id === id) || CHURCH.find((x) => x.id === id) || OPEN.find((x) => x.id === id); if (!p) return ''; const pl = p.place && placeById(p.place); return pl ? pl.name : p.words || p.where || ''; };
+const planTitle = (id) => { if (!id) return ''; const p = PLANS.find((x) => x.id === id) || CHURCH.find((x) => x.id === id) || OPEN.find((x) => x.id === id); return p ? p.title : ''; };
 const holyNote = (o) => `Offering · ${HOLY.find((h) => h[0] === o.hd)[1]}`;
 const KIDMONEY = {
   emma: [{ date: addDays(FEAST.start, 0), kind: 'in', src: 'me', from: 'Mom', amount: 40 }, { date: '2027-10-01', kind: 'in', src: 'gift', from: 'Grandma', amount: 20 }, { date: '2027-09-12', kind: 'in', src: 'own', amount: 15 }, { date: addDays(FEAST.start, 1), kind: 'spent', cat: 'Fun', amount: 12, note: 'Arcade', where: 'Fun Zone Arcade' }, { date: addDays(FEAST.start, 1), kind: 'spent', cat: 'Souvenirs', amount: 8, note: 'Keychain', where: 'Smoky Mountain Gifts' }],
@@ -552,10 +560,13 @@ SCREENS.plan = (id) => {
   ${shared && !(past && wentMk === 'no') ? `${sec(wentYes ? 'Who went' : past ? 'Who was going' : "Who's going")}${(p.vis === 'group' ? G(p.group).fams : [p.fam]).map((f) => { const ids = whoOf(p, f); const mineF = f === myFam() && canChange; return famWhoRow(`who-${p.id}-${f}`, f, famMembers(f).map((m) => whoCard(m, ids.includes(m.id) ? gw : ng, mineF ? `data-act="planWho" data-id="${p.id}" data-m="${m.id}" aria-pressed="${ids.includes(m.id)}"` : '')), ids.length ? (ids.length === famMembers(f).length ? 'Everyone' : `${ids.length} of ${famMembers(f).length}`) : ng); }).join('')}` : ''}
   ${p.invited ? `${sec("Who's coming")}<div class="card flush">${row({ avatar: initials(famName(p.fam)), name: esc(famName(p.fam)), sub: familyLine(famHeads(p.fam, p.date)), end: 'Host' })}${p.invited.map((i) => row({ avatar: initials(i.fam), name: esc(i.fam), sub: familyLine(i.c), end: i.ans || 'Waiting' })).join('')}</div>
     <div class="card"><b>${p.invited.filter((i) => i.ans !== "Can't").length + 1} families · ${familyLine(heads)}</b></div>${ownCost(pl, whoOf(p, myFam()), p.date)}` : ''}
+  ${(() => { // Your own expenses on this plan, from your wallet or your Feast money; nobody else sees them (decision 146).
+    const xs = (minor() ? (KIDMONEY[S.me] || []).filter((m) => m.kind === 'spent') : wallet() ? wallet().spent : []).filter((x) => x.plan === p.id);
+    return xs.length ? `<div class="card flush">${row({ icon: 'wallet', tint: 't-gold', name: 'Your expenses', sub: xs.map((x) => esc(x.note)).join(' · '), end: money(xs.reduce((t, x) => t + x.amount, 0)), attrs: `data-tab="${isKid() ? 'kmoney' : isTeen() ? 'tmoney' : 'wallet'}"`, chev: true })}</div>` : ''; })()}
   ${minor() ? KID_INV.filter((q) => q.plan === p.id && q.kid === S.me && q.answer !== 'sent').map((q) => `<div class="card flush">${row({ icon: 'userPlus', tint: 't-gold', name: `Invite ${esc(q.fams.join(', '))}`, sub: askState(q.answer) })}</div>`).join('') : ''}
   ${p.fromInvite ? (() => { const i = INVITES_IN.find((x) => x.id === p.fromInvite); return `<div class="card flush">${row({ avatar: initials(i.from), name: `Your answer: ${esc(i.ans)}`, sub: `Host: ${esc(i.from)}`, attrs: `data-go="invitation" data-id="${i.id}"`, chev: true })}</div>${ownCost(i.place && placeById(i.place), whoOf(p, myFam()), p.date)}`; })() : ''}
   ${(() => { const late = (p.vis === 'group' || p.vis === 'family') && !p.fromInvite && p.status?.kind !== 'cancel' && p.date >= today() ? `<button class="btn" data-act="late" data-id="${p.id}" data-fam="${p.vis === 'family' ? 1 : ''}">${ic('clock')} I'm running late</button>` : ''; const msg = canMessage() && canChatPlan(p) ? `<button class="btn" data-go="chat" data-id="p:${p.id}">${ic('chat')} Message</button>` : ''; return late || msg ? `<div class="btns">${late}${msg}</div>` : ''; })()}
-  ${(() => { const b = [pl || p.words ? dirBtn(pl ? `${pl.name}, ${SITE.name}` : p.words) : '', mine && !past && !p.fromInvite && (!minor() || me().canEdit) ? `<button class="btn" data-act="invite" data-id="${p.id}">${ic('userPlus')} Invite</button>` : '', isTeen() ? `<button class="btn" data-act="kidSpend">${ic('wallet')} I spent money</button>` : '', !minor() ? `<button class="btn" data-act="logExpense" data-note="${esc(p.title)}" data-cat="${expenseCat(p)}">${ic('wallet')} Log expense</button>` : ''].filter(Boolean); return `<div class="btns ${b.length === 2 ? 'two' : ''}">${b.join('')}</div>`; })()}
+  ${(() => { const b = [pl || p.words ? dirBtn(pl ? `${pl.name}, ${SITE.name}` : p.words) : '', mine && !past && !p.fromInvite && (!minor() || me().canEdit) ? `<button class="btn" data-act="invite" data-id="${p.id}">${ic('userPlus')} Invite</button>` : '', minor() ? `<button class="btn" data-act="kidSpend" data-plan="${p.id}" data-cat="${kidCat(expenseCat(p) === 'Entertainment' ? 'Fun' : expenseCat(p))[0]}">${ic('wallet')} I spent money</button>` : '', !minor() ? `<button class="btn" data-act="logExpense" data-plan="${p.id}" data-cat="${expenseCat(p)}">${ic('wallet')} Log expense</button>` : ''].filter(Boolean); return `<div class="btns ${b.length === 2 ? 'two' : ''}">${b.join('')}</div>`; })()}
   ${canChange && p.status?.kind !== 'cancel' ? `<div class="btns"><button class="btn quiet" data-act="addPlan" data-id="${p.id}">${ic('edit')} Change</button>${p.vis === 'me' ? `<button class="btn danger" data-act="deletePlan" data-id="${p.id}">${ic('trash')} Delete</button>` : past ? '' : `<button class="btn danger" data-act="cancelPlan" data-id="${p.id}">${ic('x')} Cancel plan</button>`}</div>` : ''}
 </main>`;
 };
@@ -1108,7 +1119,7 @@ SHEETS.logExpense = (o) => sheetHead('Log expense') + `
   <div class="numpad">${['1', '2', '3', '4', '5', '6', '7', '8', '9', '.', '0', '⌫'].map((k) => `<button data-act="pad" data-k="${k}">${k}</button>`).join('')}</div>
   <div class="field"><span>Category</span><div class="chips" style="flex-wrap:wrap">${CATS.map(([c, i]) => `<button class="chip ${o.cat === c ? 'on' : ''}" data-act="sheetSet" data-k="cat" data-v="${c}">${ic(i)}${c}</button>`).join('')}</div></div>
   ${holyPick(o)}
-  <label class="field"><span>Note</span><input class="input" data-sheet="note" value="${esc(o.note || '')}" maxlength="100"></label>
+  ${whatWhere(o)}
   <button class="btn quiet">${ic('print')} Add receipt photo</button>
   <button class="btn main" data-act="saveExpense">Save</button>`;
 SHEETS.kidSpend = (o) => sheetHead('I spent money') + `
@@ -1116,7 +1127,7 @@ SHEETS.kidSpend = (o) => sheetHead('I spent money') + `
   <div class="numpad">${['1', '2', '3', '4', '5', '6', '7', '8', '9', '.', '0', '⌫'].map((k) => `<button data-act="pad" data-k="${k}">${k}</button>`).join('')}</div>
   <div class="kidcats-box"><div class="tiles kidcats">${KID_CATS.map(([c, i, t]) => `<button class="tile ${o.cat === c ? 'on' : ''}" data-act="sheetSet" data-k="cat" data-v="${c}"><span class="sq ${t}">${ic(i)}</span>${c}</button>`).join('')}</div></div>
   ${holyPick(o)}
-  ${o.cat === 'Offering' ? '' : `<div class="cols"><label class="field sub"><span>What (optional)</span><input class="input" maxlength="60" placeholder="Chicken sandwich" data-sheet="what" value="${esc(o.what || '')}"></label><label class="field sub"><span>Where (optional)</span><input class="input" maxlength="60" placeholder="McDonald's" data-sheet="where" value="${esc(o.where || '')}"></label></div>`}
+  ${whatWhere(o)}
   <button class="btn main" data-act="saveKidSpend">Save</button>`;
 // The kid logs a gift or their own money (Jen, Dec 15; decision 140). Money from a parent is the parent's to add.
 SHEETS.kidGot = (o) => sheetHead('I got money') + `
@@ -1461,17 +1472,17 @@ const ACT = {
     PLANS.push(p); S.day = p.date; toast('Plan added', () => PLANS.splice(PLANS.indexOf(p), 1));
   },
   deletePlan: (d) => { const i = PLANS.findIndex((p) => p.id === d.id); const [p] = PLANS.splice(i, 1); S.stack.pop(); toast('Plan deleted', () => PLANS.splice(i, 0, p)); },
-  logExpense: (d) => open('logExpense', { amt: '', cat: d.cat || 'Food', note: d.note || '', hd: d.hd || '' }),
+  logExpense: (d) => open('logExpense', { amt: '', cat: d.cat || 'Food', hd: d.hd || '', plan: d.plan || '' }),
   pad: (d) => { const o = S.sheet.o; let a = String(o.amt || ''); if (d.k === '⌫') a = a.slice(0, -1); else if (!(d.k === '.' && a.includes('.')) && !(a.includes('.') && a.split('.')[1].length >= 2)) a += d.k; o.amt = a; },
   saveExpense: () => {
     const o = S.sheet.o; const w = wallet(); if (!w) return; if (o.cat === 'Offering' && !o.hd) { toast('Pick First holy day or Last Great Day'); return; } close();
-    const x = { date: today() < FEAST.start ? today() : today(), cat: o.cat || 'Food', hd: o.hd, amount: Number(o.amt || 0), note: o.note || (o.cat === 'Offering' ? holyNote(o) : o.cat) || 'Expense' };
+    const x = { date: (o.cat !== 'Offering' && o.plan && planDate(o.plan)) || today(), cat: o.cat || 'Food', hd: o.hd, amount: Number(o.amt || 0), note: o.cat === 'Offering' ? holyNote(o) : (o.what || '').trim() || o.cat || 'Expense', where: o.cat === 'Offering' ? '' : o.plan ? planWhere(o.plan) : (o.where || '').trim(), plan: o.cat === 'Offering' ? '' : o.plan || '' };
     w.spent.unshift(x);
     const left = w.moves.reduce((t, m) => t + m.amount, 0) - w.spent.reduce((t, m) => t + m.amount, 0);
     toast(left < 0 ? `Saved. ${money(-left)} more than you have.` : 'Expense saved', () => w.spent.splice(w.spent.indexOf(x), 1));
   },
-  kidSpend: (d = {}) => open('kidSpend', { amt: '', cat: d.cat || 'Fun', hd: d.hd || '' }),
-  saveKidSpend: () => { const o = S.sheet.o; if (!Number(o.amt || 0)) { toast('Enter an amount'); return; } if (o.cat === 'Offering' && !o.hd) { toast('Pick First holy day or Last Great Day'); return; } close(); const x = { date: today(), kind: 'spent', cat: o.cat, hd: o.hd, amount: Number(o.amt || 0), note: o.cat === 'Offering' ? holyNote(o) : (o.what || '').trim() || o.cat, where: o.cat === 'Offering' ? '' : (o.where || '').trim() }; KIDMONEY[S.me].unshift(x); toast(kidLeft(S.me) < 0 ? "Saved. That's more than you have. Ask a parent." : 'Saved', () => KIDMONEY[S.me].splice(KIDMONEY[S.me].indexOf(x), 1)); },
+  kidSpend: (d = {}) => open('kidSpend', { amt: '', cat: d.cat || 'Fun', hd: d.hd || '', plan: d.plan || '' }),
+  saveKidSpend: () => { const o = S.sheet.o; if (!Number(o.amt || 0)) { toast('Enter an amount'); return; } if (o.cat === 'Offering' && !o.hd) { toast('Pick First holy day or Last Great Day'); return; } close(); const x = { date: (o.cat !== 'Offering' && o.plan && planDate(o.plan)) || today(), kind: 'spent', cat: o.cat, hd: o.hd, amount: Number(o.amt || 0), note: o.cat === 'Offering' ? holyNote(o) : (o.what || '').trim() || o.cat, where: o.cat === 'Offering' ? '' : o.plan ? planWhere(o.plan) : (o.where || '').trim(), plan: o.cat === 'Offering' ? '' : o.plan || '' }; KIDMONEY[S.me].unshift(x); toast(kidLeft(S.me) < 0 ? "Saved. That's more than you have. Ask a parent." : 'Saved', () => KIDMONEY[S.me].splice(KIDMONEY[S.me].indexOf(x), 1)); },
   kidGot: () => open('kidGot', { amt: '', src: 'gift' }),
   saveKidGot: () => { const o = S.sheet.o; const amt = Number(o.amt || 0); if (!amt) { toast('Enter an amount'); return; } if (o.src === 'gift' && !(o.from || '').trim()) { toast('Enter who the gift is from'); return; } close(); const x = { date: today(), kind: 'in', src: o.src, from: (o.from || '').trim(), amount: amt }; KIDMONEY[S.me].unshift(x); toast('Saved', () => KIDMONEY[S.me].splice(KIDMONEY[S.me].indexOf(x), 1)); },
   giveKid: (d) => open('giveKid', { id: d.id, amt: '' }),
@@ -1661,6 +1672,7 @@ root.addEventListener('input', (e) => {
   if (e.target.dataset.cost) { const o = S.sheet ? S.sheet.o : S.rate; const [i, k] = e.target.dataset.cost.split(':'); if (k) o.rates[Number(i)][k] = e.target.value; else o[i + 'Cost'] = e.target.value; }
   if (e.target.dataset.age) { (S.sheet ? S.sheet.o : S.rate)[e.target.dataset.age] = e.target.value; }
   if (e.target.dataset.sheet && S.sheet) { S.sheet.o[e.target.dataset.sheet] = e.target.value; if (e.target.dataset.sheet === 'time') S.sheet.o.timeSet = true; }
+  if (e.target.dataset.sheet === 'plan' && S.sheet) render();
   if (e.target.dataset.sheet === 'q' && S.sheet) { const pos = e.target.selectionStart; render(); const i = root.querySelector('[data-sheet="q"]'); i.value = S.sheet.o.q; i.focus(); i.setSelectionRange(pos, pos); }
 });
 render();
