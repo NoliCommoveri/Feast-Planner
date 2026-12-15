@@ -43,6 +43,7 @@ const page = `<!DOCTYPE html>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#1B3A6B">
 <title>Feast Planner Prototype</title>
+<meta name="claude:search" content="A clickable phone prototype of a family trip planner for an eight-day church festival: home, calendar, explore, social and wallet tabs with sample data. Switch whose phone it is and before or during the trip, then tap through plans, activities, places and settings. Navy, gold and cream mobile app mock-up.">
 <style>
 ${css}
 </style>
