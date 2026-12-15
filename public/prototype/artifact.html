@@ -1042,6 +1042,8 @@ const CHURCH = [
 CHURCH.forEach((a) => { if (!a.during) return; const sv = SERVICES.find((x) => x.date === a.date && x.id.endsWith(`-${a.during}`)) || SERVICES.find((x) => x.date === a.date); a.time = sv ? sv.time : '10:00'; a.until = ''; });
 // Each church activity carries the ages it's for (decision 123): [from, to], null for everyone. A person with no birth date fits only everyone.
 const fitsAct = (m, a) => { if (!a.ages) return true; if (!m.born) return false; const n = ageOn(m.born, a.date); return n >= a.ages[0] && (a.ages[1] == null || n <= a.ages[1]); };
+// Church activities show their ages the same way as open activities and places (decision 127).
+CHURCH.forEach((a) => { a.forWho = !a.ages ? 'All ages' : a.ages[1] == null ? `Ages ${a.ages[0]} and up` : `Ages ${a.ages[0]} to ${a.ages[1]}`; });
 const duringText = (a) => `During the ${a.during === 'pm' ? 'afternoon' : 'morning'} service`;
 const actTime = (a) => (a.during ? duringText(a) : `${time12(a.time)}${a.until ? ` – ${time12(a.until)}` : ''}`);
 const OPEN = [
@@ -1226,7 +1228,7 @@ const INFO = {
 const S = {
   when: 'during', me: 'jen', page: 'app', tab: 'home', stack: [], day: '', sheet: null, pop: null, toast: null,
   alerts: { status: true, msgs: true }, muted: new Set(), drafts: {}, agreed: new Set(),
-  folds: new Set(), flipped: new Set(), slides: {}, exploreQ: '', exSub: '', exSort: 'near', exMore: {}, svcDay: '', saved: new Set(['cafe', 'golf']), boardTopic: '', signup: 'email', suHist: [], suAlone: false, rate: { tab: 'eat', step: 'list', place: '', stars: 0, tips: new Set(), kids: '', again: '' }, admin: 'queue', kmTab: 'all', churchSet: new Set(), reported: new Set(), links: {}, adminPaste: '',
+  folds: new Set(), flipped: new Set(), slides: {}, exploreQ: '', exSub: '', exSort: 'near', exMore: {}, svcDay: '', saved: new Set(['cafe', 'golf']), boardTopic: '', signup: 'email', suHist: [], suAlone: false, rate: { tab: 'eat', step: 'list', place: '', stars: 0, tips: new Set(), kids: '', again: '' }, admin: 'queue', kmTab: 'all', churchSet: new Set(), hideFriends: new Set(), reported: new Set(), links: {}, adminPaste: '',
 };
 const me = () => PEOPLE[S.me];
 const myFam = () => me().fam;
@@ -1533,7 +1535,7 @@ const whoGoing = (aid, date) => {
     return `${sec('You')}<div class="card"><div>${on ? `${ic('check')} You're going` : 'RSVP'}</div>${may ? `<button class="btn main" data-act="goSelf" data-id="${aid}">${on ? "I can't go" : "I'm going"}</button>` : `<button class="btn main" data-act="askGo" data-id="${aid}">I want to go</button>`}</div>`;
   }
   const all = fam.every((m) => GOING[aid].has(m.id));
-  return `${sec(`Who's going from ${esc(famName(myFam()))}`)}<div class="card flush">${tick(all, 'Everyone', '', `data-act="goAll" data-id="${aid}"`)}</div>
+  return `${FRIENDS[myFam()].length ? sec("Who's going", S.hideFriends.has(myFam()) ? 'Hidden from friends' : 'Shown to friends', 'data-go="friends"') : sec("Who's going")}<div class="card flush">${tick(all, 'Everyone', '', `data-act="goAll" data-id="${aid}"`)}</div>
   ${slider(`go-${aid}`, fam.map((m) => { const st = GOING[aid].has(m.id) ? 'Going' : NOT_GOING[aid].has(m.id) ? 'Not going' : 'RSVP'; return whoCard(m, st, `data-act="go1" data-id="${aid}" data-m="${m.id}" data-v="${st === 'Going' ? 0 : 1}" aria-pressed="${st === 'Going'}"`); }), 'people')}`;
 };
 
@@ -1754,7 +1756,7 @@ SCREENS.friends = () => {
   return bar('Friends', 'users', { back: true }) + `<main class="screen">
   ${FRIEND_ASKS[f].length && !minor() ? `${sec('Requests')}<div class="card flush">${FRIEND_ASKS[f].map((x) => `<div class="row ask" style="cursor:default"><span class="avatar">${initials(x)}</span><span class="txt"><span class="name">${esc(x)}</span><span class="sub">Want to be friends</span></span><button class="btn" style="min-height:2.4rem;padding:.2rem .8rem" data-act="acceptFriend" data-f="${esc(x)}">Accept</button><button class="btn quiet" style="min-height:2.4rem;padding:.2rem .8rem" data-act="notNow" data-f="${esc(x)}">Not now</button></div>`).join('')}</div>` : ''}
   ${sec('Friends')}
-  <div class="card flush">${FRIENDS[f].map((x) => row({ avatar: initials(x), name: esc(x), sub: `Going to ${esc(GOING_HERE[x] || SITE.short)}`, attrs: minor() ? '' : `data-go="friendFam" data-id="${esc(x)}"`, chev: !minor() })).join('') || '<div class="empty">No friends yet</div>'}</div>
+  <div class="card flush">${minor() ? '' : sw(!S.hideFriends.has(f), 'Show friends our activities', '', `data-act="friendsShare" ${isFull() ? '' : 'disabled'} aria-pressed="${!S.hideFriends.has(f)}"`)}${FRIENDS[f].map((x) => row({ avatar: initials(x), name: esc(x), sub: `Going to ${esc(GOING_HERE[x] || SITE.short)}`, attrs: minor() ? '' : `data-go="friendFam" data-id="${esc(x)}"`, chev: !minor() })).join('') || '<div class="empty">No friends yet</div>'}</div>
   ${minor() ? '' : `<div class="btns"><button class="btn" data-act="addFriend">${ic('userPlus')} Add friend</button><button class="btn" data-go="directory">${ic('book')} Directory</button></div>`}
 </main>`;
 };
@@ -2379,6 +2381,7 @@ const ACT = {
   muteChat: (d) => { if (S.muted.has(d.id)) { S.muted.delete(d.id); toast('Alerts on for this chat'); } else { S.muted.add(d.id); toast('Chat muted. New messages still show in Social.'); } },
   alertSw: (d) => { S.alerts[d.k] = !S.alerts[d.k]; },
   msgMenu: (d) => open('msgMenu', { id: d.id, i: Number(d.i) }),
+  friendsShare: () => { const f = myFam(); if (S.hideFriends.has(f)) S.hideFriends.delete(f); else S.hideFriends.add(f); toast(S.hideFriends.has(f) ? 'Hidden from friends' : 'Shown to friends'); },
   notifMore: () => { S.notifMore = true; },
   joinedMenu: (d) => open('joinedMenu', { id: d.id, f: d.f }),
   removeJoined: (d) => { close(); const o = OPEN.find((x) => x.id === d.id); const i = o.joined.findIndex((j) => j.fam === d.f); if (i < 0) return; const [j] = o.joined.splice(i, 1); toast(`Removed ${d.f}`, () => o.joined.splice(i, 0, j)); },
