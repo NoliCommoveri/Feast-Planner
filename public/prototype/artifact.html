@@ -1071,7 +1071,13 @@ const PLANS = [
   { id: 'p12', date: addDays(FEAST.start, 2), slot: 'Lunch', time: '12:00', title: 'Lunch', place: 'shack', vis: 'family', fam: 'millers', by: 'amy' },
   { id: 'p13', date: addDays(FEAST.start, 1), slot: 'Other', time: '15:30', title: 'Meet Ava at the playground', vis: 'me', fam: 'carsons', by: 'emma' },
 ];
-const ASKS = [{ id: 'k1', kid: 'emma', fam: 'carsons', date: addDays(FEAST.start, 3), time: '15:00', slot: 'Other', place: 'golf', words: 'Can we go to Dino Mini Golf on Tuesday?', answer: 'waiting' }];
+const ASKS = [{ id: 'k1', kid: 'emma', fam: 'carsons', date: addDays(FEAST.start, 3), time: '15:00', slot: 'Other', place: 'golf', words: 'Can we go to Dino Mini Golf on Tuesday?', answer: 'waiting' },
+  { id: 'k2', kid: 'emma', fam: 'carsons', date: FEAST.start, time: '15:00', slot: 'Other', place: 'water', words: 'Can we go to Wild Bear Falls?', answer: 'added', on: FEAST.start },
+  { id: 'k3', kid: 'emma', fam: 'carsons', date: FEAST.start, time: '20:00', slot: 'Other', place: '', where: 'Ice cream shop', words: 'Can we get ice cream tonight?', answer: 'no', on: FEAST.start }];
+// A kid's or teen's invitation goes to a parent first: Send it or Not this time (Jen, Dec 15; decision 138).
+const KID_INV = [{ id: 'q1', kid: 'emma', fam: 'carsons', plan: 'p9', fams: ['The Lees'], answer: 'waiting' }];
+const kidInvText = (q) => { const p = PLANS.find((x) => x.id === q.plan); return `Invite ${q.fams.join(', ')} to ${p.title}`; };
+const askState = (a) => (a === 'waiting' ? 'Waiting for a parent' : a === 'added' ? 'Added to the calendar' : a === 'sent' ? 'Sent' : 'Not this time');
 const INVITES_IN = [
   { id: 'i1', fam: 'carsons', from: 'The Parkers', title: 'Picnic at the park', date: addDays(FEAST.start, 5), time: '12:00', words: 'Big pavilion, Mynatt Park', note: 'We bring the grill; bring a side dish.', ans: '' },
   { id: 'i2', fam: 'carsons', from: 'The Lees', title: 'Pancake breakfast', date: addDays(FEAST.start, 4), time: '08:00', place: 'pancake', note: 'Table for 12 under Lee.', ans: '' },
@@ -1114,11 +1120,14 @@ const WALLETS = {
 const CATS = [['Lodging', 'bed', 't-blue'], ['Food', 'fork', 't-orange'], ['Travel', 'car', 't-green'], ['Entertainment', 'mountain', 't-green'], ['Gifts', 'gift', 't-gold'], ['Other', 'dots', 't-blue']];
 const catOf = (name) => CATS.find((c) => c[0] === name) || CATS[5];
 const KIDMONEY = {
-  emma: [{ date: addDays(FEAST.start, 0), kind: 'in', from: 'Mom', amount: 40 }, { date: '2027-10-01', kind: 'in', from: 'Grandma (gift)', amount: 20 }, { date: '2027-09-12', kind: 'in', from: 'Saved up', amount: 15 }, { date: addDays(FEAST.start, 1), kind: 'spent', cat: 'Fun', amount: 12, note: 'Arcade' }, { date: addDays(FEAST.start, 1), kind: 'spent', cat: 'Souvenirs', amount: 8, note: 'Keychain' }],
-  noah: [{ date: addDays(FEAST.start, 0), kind: 'in', from: 'Dad', amount: 20 }, { date: addDays(FEAST.start, 1), kind: 'spent', cat: 'Food', amount: 5, note: 'Ice cream' }],
-  lily: [{ date: addDays(FEAST.start, 0), kind: 'in', from: 'Mom', amount: 60 }, { date: addDays(FEAST.start, 1), kind: 'spent', cat: 'Souvenirs', amount: 22, note: 'Hoodie' }],
+  emma: [{ date: addDays(FEAST.start, 0), kind: 'in', src: 'me', from: 'Mom', amount: 40 }, { date: '2027-10-01', kind: 'in', src: 'gift', from: 'Grandma', amount: 20 }, { date: '2027-09-12', kind: 'in', src: 'own', amount: 15 }, { date: addDays(FEAST.start, 1), kind: 'spent', cat: 'Fun', amount: 12, note: 'Arcade' }, { date: addDays(FEAST.start, 1), kind: 'spent', cat: 'Souvenirs', amount: 8, note: 'Keychain' }],
+  noah: [{ date: addDays(FEAST.start, 0), kind: 'in', src: 'me', from: 'Dad', amount: 20 }, { date: addDays(FEAST.start, 1), kind: 'spent', cat: 'Food', amount: 5, note: 'Ice cream' }],
+  sam: [],
+  lily: [{ date: addDays(FEAST.start, 0), kind: 'in', src: 'me', from: 'Mom', amount: 60 }, { date: addDays(FEAST.start, 1), kind: 'spent', cat: 'Souvenirs', amount: 22, note: 'Hoodie' }],
 };
 const KID_CATS = [['Food', 'fork', 't-orange'], ['Fun', 'smile', 't-green'], ['Gifts', 'gift', 't-gold'], ['Souvenirs', 'bag', 't-blue'], ['Other', 'dots', 't-blue']];
+// Money in reads by where it came from: a parent ("From Mom"), a gift ("Gift from Grandma") or their own ("Saved up").
+const inName = (m) => (m.src === 'own' ? 'Saved up' : m.src === 'gift' ? `Gift from ${esc(m.from)}` : `From ${esc(m.from)}`);
 const kidLeft = (k) => KIDMONEY[k].reduce((t, m) => t + (m.kind === 'in' ? m.amount : -m.amount), 0);
 const kidIn = (k) => KIDMONEY[k].filter((m) => m.kind === 'in').reduce((t, m) => t + m.amount, 0);
 const STAY = {
@@ -1190,6 +1199,8 @@ const contacts = () => [
 // ---------- help behind the ⓘ (business style; CLAUDE.md section 4) ----------
 const INFO = {
   wallet: ['Private wallet', 'Your wallet is encrypted on your phones. Nobody else can see it, including your family and the server.'],
+  kidPhone: ['Setting up a kid\'s phone', "On the kid's phone, open feast.immotus.app and tap I'm a kid. Type the code it shows here. When both phones show the same 6 digits, tap Yes."],
+  born: ['Birth date', 'Optional. With a birth date, kid or adult for costs works itself out, and a kid becomes an adult at 18. Without one, a parent picks.'],
   kidwallet: ['Kid wallets', "A kid's Feast money is visible to that kid and the family's full-access adults only."],
   going: ['Counts only', "Other families see the number going, by adults and kids' age bands. Names stay within your family."],
   join: ['Joining', 'Joining shows your family name and head count to the host. Other families see the count only.'],
@@ -1477,6 +1488,7 @@ SCREENS.plan = (id) => {
   ${shared && !(past && wentMk === 'no') ? `${sec(wentYes ? 'Who went' : past ? 'Who was going' : "Who's going")}${(p.vis === 'group' ? G(p.group).fams : [p.fam]).map((f) => { const ids = whoOf(p, f); const mineF = f === myFam() && canChange; return famWhoRow(`who-${p.id}-${f}`, f, famMembers(f).map((m) => whoCard(m, ids.includes(m.id) ? gw : ng, mineF ? `data-act="planWho" data-id="${p.id}" data-m="${m.id}" aria-pressed="${ids.includes(m.id)}"` : '')), ids.length ? (ids.length === famMembers(f).length ? 'Everyone' : `${ids.length} of ${famMembers(f).length}`) : ng); }).join('')}` : ''}
   ${p.invited ? `${sec("Who's coming")}<div class="card flush">${row({ avatar: initials(famName(p.fam)), name: esc(famName(p.fam)), sub: familyLine(famHeads(p.fam, p.date)), end: 'Host' })}${p.invited.map((i) => row({ avatar: initials(i.fam), name: esc(i.fam), sub: familyLine(i.c), end: i.ans || 'Waiting' })).join('')}</div>
     <div class="card"><b>${p.invited.filter((i) => i.ans !== "Can't").length + 1} families · ${familyLine(heads)}</b></div>${ownCost(pl, whoOf(p, myFam()), p.date)}` : ''}
+  ${minor() ? KID_INV.filter((q) => q.plan === p.id && q.kid === S.me && q.answer !== 'sent').map((q) => `<div class="card flush">${row({ icon: 'userPlus', tint: 't-gold', name: `Invite ${esc(q.fams.join(', '))}`, sub: askState(q.answer) })}</div>`).join('') : ''}
   ${p.fromInvite ? (() => { const i = INVITES_IN.find((x) => x.id === p.fromInvite); return `<div class="card flush">${row({ avatar: initials(i.from), name: `Your answer: ${esc(i.ans)}`, sub: `Host: ${esc(i.from)}`, attrs: `data-go="invitation" data-id="${i.id}"`, chev: true })}</div>${ownCost(i.place && placeById(i.place), whoOf(p, myFam()), p.date)}`; })() : ''}
   ${(() => { const late = (p.vis === 'group' || p.vis === 'family') && !p.fromInvite && p.status?.kind !== 'cancel' && p.date >= today() ? `<button class="btn" data-act="late" data-id="${p.id}" data-fam="${p.vis === 'family' ? 1 : ''}">${ic('clock')} I'm running late</button>` : ''; const msg = canMessage() && canChatPlan(p) ? `<button class="btn" data-go="chat" data-id="p:${p.id}">${ic('chat')} Message</button>` : ''; return late || msg ? `<div class="btns">${late}${msg}</div>` : ''; })()}
   ${(() => { const b = [pl || p.words ? dirBtn(pl ? `${pl.name}, ${SITE.name}` : p.words) : '', mine && !past && !p.fromInvite && (!minor() || me().canEdit) ? `<button class="btn" data-act="invite" data-id="${p.id}">${ic('userPlus')} Invite</button>` : '', isTeen() ? `<button class="btn" data-act="kidSpend">${ic('wallet')} I spent money</button>` : '', !minor() ? `<button class="btn" data-act="logExpense" data-note="${esc(p.title)}" data-cat="${expenseCat(p)}">${ic('wallet')} Log expense</button>` : ''].filter(Boolean); return `<div class="btns ${b.length === 2 ? 'two' : ''}">${b.join('')}</div>`; })()}
@@ -1639,7 +1651,7 @@ SCREENS.wallet = () => {
   const spent = w.spent.reduce((t, x) => t + x.amount, 0), put = w.moves.reduce((t, x) => t + x.amount, 0);
   const pct = Math.round((spent / w.budget) * 100);
   const kids = isFull() ? famMembers(myFam()).filter((m) => isMinor(m)) : [];
-  const recent = [...w.spent.map((x) => ({ ...x, amt: -x.amount })), ...w.moves.map((x) => ({ ...x, amt: x.amount, cat: 'In' }))].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 4);
+  const recent = [...w.spent.map((x) => ({ ...x, amt: -x.amount })), ...w.moves.map((x) => ({ ...x, amt: x.amount, cat: 'In' }))].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 3);
   return bar('Feast wallet', 'wallet', { actions: act('walletSettings', 'gear', 'Wallet settings') }) + `<main class="screen">
   <div style="text-align:center;font-weight:700;color:var(--muted);font-size:var(--text-sm)">${ic('lock')} Private ${info('wallet')}</div>
   <div class="card"><div class="split"><div><div class="label">Available</div><div class="big">${money(put - spent)}</div></div><i></i><div><div class="label">Feast budget</div><div class="big" style="font-size:var(--text-xl)">${money(w.budget)}</div></div></div>
@@ -1648,9 +1660,9 @@ SCREENS.wallet = () => {
   <div class="card flush">${CATS.filter(([c]) => w.spent.some((x) => x.cat === c)).map(([c, i, t]) => row({ icon: i, tint: t, name: c, end: money(w.spent.filter((x) => x.cat === c).reduce((s, x) => s + x.amount, 0)), chev: true, attrs: `data-act="toast" data-msg="${c}: every expense in this category"` })).join('')}</div>
   ${sec('Recent activity', 'View all', 'data-act="toast" data-msg="All activity, newest first"')}
   <div class="card flush">${recent.map((x) => { const c = x.cat === 'In' ? ['cash', 't-green'] : catOf(x.cat).slice(1); return row({ icon: c[0], tint: c[1], name: esc(x.note), sub: dayShort(x.date), end: money(x.amt, true) }); }).join('')}</div>
-  ${sec('Shared costs', 'Open', 'data-go="costs"')}
-  <div class="card flush">${row({ icon: 'split', tint: 't-gold', name: 'Owed and paid back', sub: costSummary(), attrs: 'data-go="costs"', chev: true })}</div>
-  ${kids.length ? `${sec(`Kids' Feast money ${info('kidwallet')}`)}<div class="card flush">${kids.map((k) => row({ avatar: initials(k.name), name: esc(k.name), sub: `${money(kidLeft(k.id))} left of ${money(kidIn(k.id))}`, attrs: `data-go="kidmoney" data-id="${k.id}"`, chev: true })).join('')}</div>` : ''}
+  ${(() => { // Shared costs and Kids' Feast money as tiles, so the wallet stays under 1150px (CLAUDE.md 4.7; review R06).
+    const t = (attrs, icon, tint, name, sub) => `<button class="tile" ${attrs}><span class="sq ${tint}">${ic(icon)}</span><span>${name}<br><small>${sub}</small></span></button>`;
+    return `<div class="tiles" ${kids.length ? '' : 'style="grid-template-columns:1fr"'}>${t('data-go="costs"', 'split', 't-gold', 'Shared costs', costSummary())}${kids.length ? t(kids.length === 1 ? `data-go="kidmoney" data-id="${kids[0].id}"` : 'data-go="kidsmoney"', 'wallet', 't-gold', "Kids' Feast money", kids.map((k) => `${esc(k.name)} ${money(kidLeft(k.id))}`).join(' · ')) : ''}</div>`; })()}
   <button class="btn main" data-act="logExpense">${ic('plus')} Log expense</button>
 </main>`;
 };
@@ -1695,13 +1707,14 @@ SCREENS.stay = () => {
 </main>`;
 };
 
+SCREENS.kidsmoney = () => { const kids = famMembers(myFam()).filter((m) => isMinor(m)); return bar("Kids' Feast money", '', { back: true, actions: info('kidwallet') }) + `<main class="screen"><div class="card flush">${kids.map((k) => row({ avatar: initials(k.name), name: esc(k.name), sub: `${money(kidLeft(k.id))} left of ${money(kidIn(k.id))}`, attrs: `data-go="kidmoney" data-id="${k.id}"`, chev: true })).join('')}</div></main>`; };
 SCREENS.kidmoney = (id) => {
   const k = PEOPLE[id];
   return bar(`${k.name}'s Feast money`, '', { back: true }) + `<main class="screen">
   <div style="text-align:center;font-weight:700;color:var(--muted);font-size:var(--text-sm)">${ic('lock')} ${esc(k.name)} and full-access adults ${info('kidwallet')}</div>
   <div class="card" style="align-items:center">${jar(kidLeft(id), kidIn(id))}<div class="big">${money(kidLeft(id))}</div><div class="sub" style="color:var(--muted)">left of ${money(kidIn(id))}</div></div>
-  <div class="card flush">${KIDMONEY[id].map((m, i) => row({ icon: m.kind === 'in' ? 'cash' : (KID_CATS.find((c) => c[0] === m.cat) || KID_CATS[4])[1], tint: m.kind === 'in' ? 't-green' : (KID_CATS.find((c) => c[0] === m.cat) || KID_CATS[4])[2], name: m.kind === 'in' ? `From ${esc(m.from)}` : esc(m.note || m.cat), sub: dayShort(m.date), end: money(m.kind === 'in' ? m.amount : -m.amount, true), attrs: `data-act="fixKid" data-id="${id}" data-i="${i}"` })).join('')}</div>
-  <button class="btn main" data-act="giveKid" data-id="${id}">${ic('plus')} Give Feast money</button>
+  <div class="card flush">${KIDMONEY[id].map((m, i) => [m, i]).sort((a, b) => b[0].date.localeCompare(a[0].date)).map(([m, i]) => row({ icon: m.kind === 'in' ? 'cash' : (KID_CATS.find((c) => c[0] === m.cat) || KID_CATS[4])[1], tint: m.kind === 'in' ? 't-green' : (KID_CATS.find((c) => c[0] === m.cat) || KID_CATS[4])[2], name: m.kind === 'in' ? inName(m) : esc(m.note || m.cat), sub: dayShort(m.date), end: money(m.kind === 'in' ? m.amount : -m.amount, true), attrs: `data-act="fixKid" data-id="${id}" data-i="${i}"` })).join('')}</div>
+  <button class="btn main" data-act="giveKid" data-id="${id}">${ic('plus')} Add Feast money</button>
 </main>`;
 };
 const jar = (left, total) => { const f = total ? Math.max(0, Math.min(1, left / total)) : 0; const h = 70 * f; return `<svg class="jar" viewBox="0 0 70 90"><rect x="18" y="2" width="34" height="8" rx="2" fill="#C99A12"/><path d="M14 12 h42 a6 6 0 0 1 6 6 v62 a8 8 0 0 1 -8 8 h-38 a8 8 0 0 1 -8 -8 v-62 a6 6 0 0 1 6 -6z" fill="#FCF1CF" stroke="#1B3A6B" stroke-width="2.5"/><clipPath id="jc"><path d="M14 12 h42 a6 6 0 0 1 6 6 v62 a8 8 0 0 1 -8 8 h-38 a8 8 0 0 1 -8 -8 v-62 a6 6 0 0 1 6 -6z"/></clipPath><rect clip-path="url(#jc)" x="8" y="${88 - h}" width="54" height="${h}" fill="#F2C230"/></svg>`; };
@@ -1894,6 +1907,7 @@ const HOST_NEWS = [{ o: 'o2', fam: 'The Ortizes', c: { adults: 2, kids: 2 }, kin
 const notifications = () => {
   const out = [];
   if (isFull()) ASKS.filter((a) => a.fam === myFam() && a.answer === 'waiting').forEach((a) => out.push({ kind: 'ask', a }));
+  if (isFull()) KID_INV.filter((q) => q.fam === myFam() && q.answer === 'waiting').forEach((q) => out.push({ kind: 'kidInv', q }));
   if (isFull()) FRIEND_ASKS[myFam()].forEach((f) => out.push({ kind: 'friend', f }));
   if (!minor()) INVITES_IN.filter((i) => i.fam === myFam() && !i.ans).forEach((i) => out.push({ kind: 'invite', i }));
   PLANS.filter((p) => p.status && (p.vis === 'group' || (p.vis === 'family' && p.fam === myFam())) && p.status.by !== S.me).forEach((p) => out.push({ kind: 'status', p, go: 'plan' }));
@@ -1907,6 +1921,7 @@ const notifications = () => {
 const NOTIF_SHOW = 6;
 SCREENS.notifs = () => { const all = notifications(); const list = S.notifMore ? all : all.slice(0, NOTIF_SHOW); return bar('Notifications', '', { back: true }) + `<main class="screen">
   ${list.map((n) => n.kind === 'ask' ? `<div class="card"><b>${esc(PEOPLE[n.a.kid].name)} asks</b><div>${esc(n.a.words)}</div><div class="sub" style="color:var(--muted)">${[dayShort(n.a.date), time12(n.a.time), n.a.place ? placeById(n.a.place).name : n.a.where].filter(Boolean).map(esc).join(' · ')}</div><div class="btns"><button class="btn main" style="font-size:var(--text)" data-act="answerAsk" data-id="${n.a.id}" data-v="added">Add it</button><button class="btn quiet" data-act="answerAsk" data-id="${n.a.id}" data-v="no">Not this time</button></div></div>`
+    : n.kind === 'kidInv' ? (() => { const p = PLANS.find((x) => x.id === n.q.plan); return `<div class="card"><b>${esc(PEOPLE[n.q.kid].name)} wants to invite ${esc(n.q.fams.join(', '))}</b><div>${esc(p.title)}</div><div class="sub" style="color:var(--muted)">${[dayShort(p.date), time12(p.time), p.place ? placeById(p.place).name : p.words].filter(Boolean).map(esc).join(' · ')}</div><div class="btns"><button class="btn main" style="font-size:var(--text)" data-act="answerKidInv" data-id="${n.q.id}" data-v="sent">Send it</button><button class="btn quiet" data-act="answerKidInv" data-id="${n.q.id}" data-v="no">Not this time</button></div></div>`; })()
     : n.kind === 'friend' ? `<div class="card"><b>${esc(n.f)} want to be friends</b><div class="btns"><button class="btn" data-act="acceptFriend" data-f="${esc(n.f)}">Accept</button><button class="btn quiet" data-act="notNow" data-f="${esc(n.f)}">Not now</button></div></div>`
       : n.kind === 'invite' ? `<div class="card flush">${row({ avatar: initials(n.i.from), name: `${esc(n.i.from)} invited you`, sub: `${esc(n.i.title)} · ${dayShort(n.i.date)} · ${time12(n.i.time)}`, attrs: `data-go="invitation" data-id="${n.i.id}"`, chev: true })}</div>`
         : n.kind === 'stay' ? `<div class="card flush">${row({ icon: 'bed', tint: 't-gold', name: `${esc(PEOPLE[STAY.changed.by].name)} changed the stay to ${esc(placeById(STAY.place).name)}`, sub: `Was ${esc(STAY.changed.from)}`, attrs: 'data-go="stay"', chev: true })}</div>`
@@ -1928,12 +1943,16 @@ const KSCREENS = {};
 KSCREENS.ktoday = () => {
   const d = S.when === 'before' ? FEAST.start : today();
   const st = feastStatus(today(), FEAST);
-  const answered = ASKS.filter((a) => a.kid === S.me && a.answer !== 'waiting');
   return bar('Today', 'sun', { actions: go('settings', 'gear', 'Settings') }) + `<main class="screen">
   <div class="card" style="text-align:center"><div class="big">${st.big}</div><div class="sub" style="color:var(--muted)">${st.small}</div><div><b>${dayLong(d)}</b></div></div>
   <div class="card flush cal-list" data-day="${d}">${plansOn(d).map(planRow).join('') || '<div class="empty">No plans</div>'}</div>
-  ${ASKS.filter((a) => a.kid === S.me).map((a) => `<div class="card">${row({ icon: 'hand', tint: 't-gold', name: esc(a.words), sub: a.answer === 'waiting' ? 'Waiting for a parent' : a.answer === 'added' ? 'Added to the calendar' : 'Not this time' })}</div>`).join('')}
-  <button class="btn main" data-act="addPlan">${ic('hand')} Ask to add</button>
+  ${(() => { // Waiting and answered since yesterday on Today; older answers fold into My asks (Jen, Dec 15; decision 141).
+    const all = [...ASKS.filter((a) => a.kid === S.me).map((a) => row({ icon: 'hand', tint: 't-gold', name: esc(a.words), sub: askState(a.answer) })), ...KID_INV.filter((q) => q.kid === S.me).map((q) => row({ icon: 'userPlus', tint: 't-gold', name: esc(kidInvText(q)), sub: askState(q.answer), attrs: `data-go="plan" data-id="${q.plan}"`, chev: true }))];
+    const items = [...ASKS.filter((a) => a.kid === S.me), ...KID_INV.filter((q) => q.kid === S.me)];
+    const recent = (x) => x.answer === 'waiting' || !x.on || x.on >= addDays(today(), -1);
+    const now = all.filter((_, i) => recent(items[i])); const old = all.filter((_, i) => !recent(items[i]));
+    return `${now.length ? `<div class="card flush">${now.join('')}</div>` : ''}${old.length ? `<div class="card flush">${fold('kasks', 'My asks', old.length, old.join(''))}</div>` : ''}`; })()}
+  <button class="btn main" data-act="addPlan">${me().canEdit ? `${ic('plus')} Add plan` : `${ic('hand')} Ask to add`}</button>
 </main>`;
 };
 KSCREENS.kmoney = () => {
@@ -1941,8 +1960,8 @@ KSCREENS.kmoney = () => {
   return bar('My Feast money', 'wallet') + `<main class="screen">
   <div style="text-align:center;font-weight:700;color:var(--muted);font-size:var(--text-sm)">${ic('lock')} Private ${info('kidwallet')}</div>
   <div class="card" style="align-items:center">${jar(kidLeft(k), kidIn(k))}<div class="big">${money(kidLeft(k))}</div><div class="sub" style="color:var(--muted)">left of ${money(kidIn(k))}</div></div>
-  <div class="card flush">${KIDMONEY[k].map((m) => row({ icon: m.kind === 'in' ? 'cash' : (KID_CATS.find((c) => c[0] === m.cat) || KID_CATS[4])[1], tint: m.kind === 'in' ? 't-green' : (KID_CATS.find((c) => c[0] === m.cat) || KID_CATS[4])[2], name: m.kind === 'in' ? `From ${esc(m.from)}` : esc(m.note || m.cat), sub: dayShort(m.date), end: money(m.kind === 'in' ? m.amount : -m.amount, true) })).join('')}</div>
-  <button class="btn main" data-act="kidSpend">${ic('plus')} I spent money</button>
+  <div class="card flush">${[...KIDMONEY[k]].sort((a, b) => b.date.localeCompare(a.date)).map((m) => row({ icon: m.kind === 'in' ? 'cash' : (KID_CATS.find((c) => c[0] === m.cat) || KID_CATS[4])[1], tint: m.kind === 'in' ? 't-green' : (KID_CATS.find((c) => c[0] === m.cat) || KID_CATS[4])[2], name: m.kind === 'in' ? inName(m) : esc(m.note || m.cat), sub: dayShort(m.date), end: money(m.kind === 'in' ? m.amount : -m.amount, true) })).join('')}</div>
+  <div class="cols"><button class="btn main" data-act="kidSpend">${ic('bag')} I spent money</button><button class="btn" data-act="kidGot">${ic('cash')} I got money</button></div>
 </main>`;
 };
 KSCREENS.kmsg = () => bar('Messages', 'chat', { actions: info('chat') }) + `<main class="screen"><div class="card flush">${myChats().map(chatRow).join('') || '<div class="empty">No messages</div>'}</div></main>`;
@@ -1957,9 +1976,10 @@ const slotFor = (id) => { const pl = id && placeById(id); return !pl ? 'Other' :
 const whereList = (id, slot, picked) => { const pl = id && placeById(id); const pool = PLACES.filter((p) => (slot === 'Other' ? p.kind === 'do' : p.kind === 'eat') && p.id !== id); const list = (pl ? [pl, ...pool] : pool).slice(0, 4); const pk = picked && placeById(picked); return pk && !list.includes(pk) ? [...list.slice(0, 3), pk] : list; };
 const expenseCat = (p) => { const pl = p.place && placeById(p.place); return ['Breakfast', 'Lunch', 'Dinner'].includes(p.slot) || pl?.kind === 'eat' ? 'Food' : pl?.kind === 'stay' ? 'Lodging' : pl?.kind === 'do' ? 'Entertainment' : p.title.startsWith('Drive') ? 'Travel' : 'Other'; };
 SHEETS.addPlan = (o) => {
-  const ask = minor() && !me().canEdit;
+  // Editing off: a family plan goes to a parent as an ask; Just me saves straight away (the kid always keeps their own plans).
   const slot = o.slot || slotFor(o.place);
-  const vis = o.vis || (ask ? 'family' : 'family');
+  const vis = o.vis || 'family';
+  const ask = minor() && !me().canEdit && vis !== 'me';
   const visOpts = minor() ? [['me', 'Just me'], ['family', 'My family']] : [['me', 'Just me'], ['family', 'My family'], ...(myGroups().length > 1 ? myGroups().map((g) => [`group:${g.id}`, g.short]) : [['group', 'Our group']]), ['invited', 'Invited']];
   const visOn = (v) => v === vis || (vis === 'group' && v === `group:${o.group || 'cm'}`) || (v === 'group' && vis.startsWith('group:'));
   return sheetHead(ask ? 'Ask to add' : o.id ? 'Change plan' : 'Add plan') + `
@@ -1968,7 +1988,7 @@ SHEETS.addPlan = (o) => {
   ${slot === 'Church activity' && !o.id ? churchPick(o) : `<div class="cols"><label class="field sub"><span>Start</span><input class="input" type="time" data-sheet="time" ${o.timeSet ? '' : 'data-fresh'} value="${esc(o.time || SLOT_TIME[slot] || '12:30')}"></label><label class="field sub"><span>End (optional)</span><input class="input" type="time" data-sheet="until" value="${esc(o.until || '')}"></label></div>
   <div class="card flush">${tick(!!o.approx, 'Start time is approximate', '', 'data-act="approx"')}</div>
   <div class="field"><span>Where</span><div class="card flush">${whereList((o.placeFirst === undefined ? (o.placeFirst = o.place || '') : o.placeFirst), slot, o.place).map((p) => tick(o.place === p.id, esc(p.name), placeLine(p), `data-act="pickPlace" data-v="${p.id}"`, true)).join('')}</div><input class="input" placeholder="Or type a place" data-sheet="words" value="${esc(o.words || '')}"></div>`}
-  ${ask || slot === 'Church activity' ? '' : `<div class="field"><span>Who sees it ${info('vis')}</span>${visOpts.length > 4 ? `<div class="chips" style="flex-wrap:wrap">${visOpts.map(([v, l]) => `<button class="chip ${visOn(v) ? 'on' : ''}" data-act="sheetSet" data-k="vis" data-v="${v}">${esc(l)}</button>`).join('')}</div>` : `<div class="seg">${visOpts.map(([v, l]) => `<button class="${visOn(v) ? 'on' : ''}" data-act="sheetSet" data-k="vis" data-v="${v}">${l}</button>`).join('')}</div>`}</div>`}
+  ${slot === 'Church activity' ? '' : `<div class="field"><span>Who sees it ${info('vis')}</span>${visOpts.length > 4 ? `<div class="chips" style="flex-wrap:wrap">${visOpts.map(([v, l]) => `<button class="chip ${visOn(v) ? 'on' : ''}" data-act="sheetSet" data-k="vis" data-v="${v}">${esc(l)}</button>`).join('')}</div>` : `<div class="seg">${visOpts.map(([v, l]) => `<button class="${visOn(v) ? 'on' : ''}" data-act="sheetSet" data-k="vis" data-v="${v}">${l}</button>`).join('')}</div>`}</div>`}
   ${vis === 'me' ? '' : `<div class="field"><span>Who's going</span><div class="chips" style="flex-wrap:wrap">${whoChips(o)}</div></div>`}
   ${slot === 'Church activity' && !o.id ? '' : `<label class="field"><span>Note</span><input class="input" maxlength="200" placeholder="Optional" data-sheet="note" value="${esc(o.note || '')}"></label>`}
   ${o.id && o.vis !== 'me' && !ask ? `<label class="field"><span>Note to everyone ${info('notice')}</span><input class="input" maxlength="100" placeholder="Optional" data-sheet="notice" value="${esc(o.notice || '')}"></label>` : ''}
@@ -2029,15 +2049,23 @@ SHEETS.kidSpend = (o) => sheetHead('I spent money') + `
   <div class="numpad">${['1', '2', '3', '4', '5', '6', '7', '8', '9', '.', '0', '⌫'].map((k) => `<button data-act="pad" data-k="${k}">${k}</button>`).join('')}</div>
   <div class="tiles" style="grid-template-columns:repeat(3,1fr)">${KID_CATS.map(([c, i, t]) => `<button class="tile ${o.cat === c ? 'on' : ''}" style="min-height:4.6rem;align-items:center" data-act="sheetSet" data-k="cat" data-v="${c}"><span class="sq ${t}">${ic(i)}</span>${c}</button>`).join('')}</div>
   <button class="btn main" data-act="saveKidSpend">Save</button>`;
-SHEETS.giveKid = (o) => sheetHead(`Give ${PEOPLE[o.id].name} Feast money`) + `
+// The kid logs a gift or their own money (Jen, Dec 15; decision 140). Money from a parent is the parent's to add.
+SHEETS.kidGot = (o) => sheetHead('I got money') + `
   <div class="amount">${money(Number(o.amt || 0))}</div>
   <div class="numpad">${['1', '2', '3', '4', '5', '6', '7', '8', '9', '.', '0', '⌫'].map((k) => `<button data-act="pad" data-k="${k}">${k}</button>`).join('')}</div>
-  <div class="field"><span>From</span><div class="seg"><button class="on">Me</button><button>A gift</button><button>Their own</button></div></div>
-  <button class="btn main" data-act="saveGive" data-id="${o.id}">Give</button>`;
+  <div class="field"><span>From</span><div class="seg">${[['gift', 'A gift'], ['own', 'My own']].map(([v, l]) => `<button class="${(o.src || 'gift') === v ? 'on' : ''}" data-act="sheetSet" data-k="src" data-v="${v}">${l}</button>`).join('')}</div></div>
+  ${(o.src || 'gift') === 'gift' ? `<label class="field"><span>Gift from</span><input class="input" maxlength="40" placeholder="Name" data-sheet="from" value="${esc(o.from || '')}"></label>` : ''}
+  <button class="btn main" data-act="saveKidGot">Save</button>`;
+SHEETS.giveKid = (o) => sheetHead(`Add to ${PEOPLE[o.id].name}'s Feast money`) + `
+  <div class="amount">${money(Number(o.amt || 0))}</div>
+  <div class="numpad">${['1', '2', '3', '4', '5', '6', '7', '8', '9', '.', '0', '⌫'].map((k) => `<button data-act="pad" data-k="${k}">${k}</button>`).join('')}</div>
+  <div class="field"><span>From</span><div class="seg">${[['me', 'Me'], ['gift', 'A gift'], ['own', 'Their own']].map(([v, l]) => `<button class="${(o.src || 'me') === v ? 'on' : ''}" data-act="sheetSet" data-k="src" data-v="${v}">${l}</button>`).join('')}</div></div>
+  ${o.src === 'gift' ? `<label class="field"><span>Gift from</span><input class="input" maxlength="40" placeholder="Name" data-sheet="from" value="${esc(o.from || '')}"></label>` : ''}
+  <button class="btn main" data-act="saveGive" data-id="${o.id}">Save</button>`;
 SHEETS.invite = (o) => sheetHead('Invite') + `
   <div class="card flush">${FRIENDS[myFam()].map((f) => tick((o.picked || []).includes(f), esc(f), `Going to ${esc(GOING_HERE[f])}`, `data-act="pickFriend" data-f="${esc(f)}"`)).join('')}</div>
-  <div class="btns"><button class="btn" data-act="toast" data-msg="Link copied">${ic('link')} Copy link</button><button class="btn" data-act="toast" data-msg="Code: R2QM-7HVK">${ic('qr')} Show code</button></div>
-  <button class="btn" data-act="sendTo" data-what="the invitation link">${ic('share')} Send to someone outside the app</button>
+  ${minor() ? '' : `<div class="btns"><button class="btn" data-act="toast" data-msg="Link copied">${ic('link')} Copy link</button><button class="btn" data-act="toast" data-msg="Code: R2QM-7HVK">${ic('qr')} Show code</button></div>
+  <button class="btn" data-act="sendTo" data-what="the invitation link">${ic('share')} Send to someone outside the app</button>`}
   <button class="btn main" data-act="sendInvite">${minor() ? 'Send to a parent' : 'Send'}</button>`;
 SHEETS.newOpen = (o) => sheetHead(o.id ? 'Change open activity' : 'Post an open activity') + `
   <label class="field"><span>What</span><input class="input" placeholder="Beach volleyball" data-sheet="title" value="${esc(o.title || '')}"></label>
@@ -2079,7 +2107,8 @@ SHEETS.addFriend = () => sheetHead('Add friend') + `
   <button class="btn main" data-act="sendFriend">Send request</button>`;
 SHEETS.member = (o) => {
   const m = PEOPLE[o.id];
-  return sheetHead(m.name) + `<div class="sub" style="color:var(--muted)">${accessText(m)}</div><div class="card flush">
+  return sheetHead(m.name) + `<div class="sub" style="color:var(--muted)">${accessText(m)}</div>
+  <div class="field"><span>Birth date (optional) ${info('born')}</span><input class="input" type="date" data-sheet="born" value="${esc(o.born ?? m.born ?? '')}"></div><div class="card flush">
   ${isMinor(m) ? `<div class="row" style="cursor:default"><span class="txt"><span class="name">Kid or teen ${info('teen')}</span></span><span class="seg" style="width:10rem;margin-left:auto"><button class="${m.access === 'kid' ? 'on' : ''}" data-act="setTeen" data-id="${o.id}" data-v="kid">Kid</button><button class="${m.access === 'teen' ? 'on' : ''}" data-act="setTeen" data-id="${o.id}" data-v="teen">Teen</button></span></div>
     ${sw(m.canEdit, "Can change the family's plans", '', `data-act="canEdit" data-id="${o.id}"`)}<div style="padding:0 .85rem">${info('canEdit')}</div>
     ${sw(m.canMsg, 'Can message', '', `data-act="kidSw" data-k="canMsg" data-id="${o.id}"`)}${sw(m.canJoin, 'Can join open activities', '', `data-act="kidSw" data-k="canJoin" data-id="${o.id}"`)}
@@ -2112,7 +2141,7 @@ SHEETS.addCost = () => sheetHead('Add shared cost') + `<label class="field"><spa
   <div class="card flush">${cur().fams.map((f) => tick(true, esc(famName(f)), familyLine(famHeads(f, today())), '')).join('')}</div>
   <button class="btn main" data-act="saveCost">Save</button>`;
 SHEETS.addMember = () => sheetHead('Add someone without an account') + `<label class="field"><span>Name</span><input class="input"></label><div class="field"><span>Kid or adult</span><div class="seg"><button class="on">Kid</button><button>Adult</button></div></div><label class="field"><span>Birth date (optional)</span><input class="input" type="date"></label><button class="btn main" data-act="saveMember">Add</button>`;
-SHEETS.kidPhone = (o) => sheetHead(`Set up ${PEOPLE[o.id].name}'s phone`) + `<div class="card"><div>On ${esc(PEOPLE[o.id].name)}'s phone, open feast.immotus.app and tap <b>I'm a kid</b>. Type the code it shows.</div><input class="input" placeholder="XXXX-XXXX" style="text-transform:uppercase"></div><div class="card"><div>Both phones show:</div><div class="digits">605 271</div></div><button class="btn main" data-act="kidPhoneDone" data-id="${o.id}">Yes, set it up</button>`;
+SHEETS.kidPhone = (o) => sheetHead(`Set up ${PEOPLE[o.id].name}'s phone`) + `<div class="field"><span>Code on ${esc(PEOPLE[o.id].name)}'s phone ${info('kidPhone')}</span><input class="input" placeholder="XXXX-XXXX" style="text-transform:uppercase" data-sheet="code" value="${esc(o.code || '')}"></div><div class="field"><span>Both phones show</span><div class="card"><div class="digits">605 271</div></div></div><button class="btn main" data-act="kidPhoneDone" data-id="${o.id}">Yes, set it up</button>`;
 SHEETS.confirm = (o) => sheetHead(o.msg) + `${o.sub ? `<div class="card" style="flex-direction:row;align-items:center;justify-content:space-between;gap:.5rem"><span>${esc(o.sub)}</span>${info(o.i || 'leaveGroup')}</div>` : ''}<div class="btns"><button class="btn danger" data-act="confirmed" data-ok="${esc(o.ok)}">Yes</button><button class="btn quiet" data-act="close">Cancel</button></div>`;
 SHEETS.split = (o) => { const p = placeById(o.id); return sheetHead(`${p.stars.toFixed(1)}★ from ${p.app + p.pub} people`) + `<div class="card flush">${row({ icon: 'users', name: `${p.app} Feast Planner families` })}${row({ icon: 'star', name: `${p.pub} others` })}</div><div>${info('rating')}</div>`; };
 // Invite to something from a friend: your upcoming plans; picking one opens Invite with that friend ticked (decision 85).
@@ -2349,14 +2378,14 @@ const ACT = {
   },
   savePlan: () => {
     const o = S.sheet.o; close();
-    if (minor() && !me().canEdit) { const slot = o.slot || slotFor(o.place); const at = o.place ? placeById(o.place).name : o.words || ''; ASKS.push({ id: 'k' + nextId++, kid: S.me, fam: myFam(), date: o.date || S.day || dayDefault(), time: o.time || SLOT_TIME[slot] || '12:30', slot, place: o.place || '', where: o.words || '', words: at ? `Can we go to ${at}?` : `Can we add ${slot.toLowerCase()}?`, answer: 'waiting' }); toast('Sent to a parent'); return; }
+    if (minor() && !me().canEdit && o.vis !== 'me') { const slot = o.slot || slotFor(o.place); const at = o.place ? placeById(o.place).name : o.words || ''; ASKS.push({ id: 'k' + nextId++, kid: S.me, fam: myFam(), date: o.date || S.day || dayDefault(), time: o.time || SLOT_TIME[slot] || '12:30', slot, place: o.place || '', where: o.words || '', words: at ? `Can we go to ${at}?` : `Can we add ${slot.toLowerCase()}?`, answer: 'waiting' }); toast('Sent to a parent'); return; }
     if (o.vis && o.vis.startsWith('group:')) { o.group = o.vis.slice(6); o.vis = 'group'; }
     if ((o.slot || slotFor(o.place)) === 'Church activity' && !o.id) { const a = CHURCH.find((x) => x.id === o.church); if (!a) { toast('Pick a church activity'); open('addPlan', o); return; } const who = o.whoPick || famMembers(myFam()).map((m) => m.id); who.forEach((m) => { GOING[a.id].add(m); NOT_GOING[a.id].delete(m); }); S.day = a.date; toast(`Going: ${a.title}`); return; }
     if (o.id) { const p = PLANS.find((x) => x.id === o.id); const PLAN_WAS = { time: p.time, place: p.place }; const moved = (o.time && o.time !== p.time) || (o.place || '') !== (p.place || '');
       Object.assign(p, { date: o.date, slot: o.slot, place: o.place, vis: o.vis, group: o.group, time: o.time || p.time, until: o.until || '', approx: !!o.approx, note: o.note ?? p.note }); if (o.whoPick) p.who = { ...(p.who || {}), [myFam()]: o.whoPick };
       if (moved && p.vis !== 'me') { p.status = { kind: 'change', text: [o.time && o.time !== PLAN_WAS.time ? `now ${time12(p.time)}` : '', (o.place || '') !== (PLAN_WAS.place || '') ? `now at ${p.place ? placeById(p.place).name : 'a new place'}` : ''].filter(Boolean).join(', ').replace(/^n/, 'N'), by: S.me, note: o.notice || '' }; toast('Plan changed. Everyone on it was told.'); return; }
       toast('Plan changed'); return; }
-    if (o.fromAsk) { const a = ASKS.find((x) => x.id === o.fromAsk); if (a) a.answer = 'added'; }
+    if (o.fromAsk) { const a = ASKS.find((x) => x.id === o.fromAsk); if (a) { a.answer = 'added'; a.on = today(); } }
     const p = { id: 'p' + nextId++, date: o.date || S.day || dayDefault(), slot: o.slot || slotFor(o.place), time: o.time || SLOT_TIME[o.slot || slotFor(o.place)] || '12:30', title: o.place ? placeById(o.place).name : o.words || o.slot || 'Plan', until: o.until || '', approx: !!o.approx, place: o.place || '', words: o.place ? '' : o.words || '', note: o.note || '', vis: o.vis || 'family', group: o.group, fam: myFam(), by: S.me };
     if (o.whoPick) p.who = { [myFam()]: o.whoPick };
     if (p.vis === 'invited') p.invited = [];
@@ -2373,9 +2402,11 @@ const ACT = {
     toast(left < 0 ? `Saved. ${money(-left)} more than you have.` : 'Expense saved', () => w.spent.splice(w.spent.indexOf(x), 1));
   },
   kidSpend: () => open('kidSpend', { amt: '', cat: 'Fun' }),
-  saveKidSpend: () => { const o = S.sheet.o; close(); const x = { date: today(), kind: 'spent', cat: o.cat, amount: Number(o.amt || 0), note: o.cat }; KIDMONEY[S.me].unshift(x); toast(kidLeft(S.me) < 0 ? "Saved. That's more than you have. Ask a parent." : 'Saved', () => KIDMONEY[S.me].splice(KIDMONEY[S.me].indexOf(x), 1)); },
+  saveKidSpend: () => { const o = S.sheet.o; if (!Number(o.amt || 0)) { toast('Enter an amount'); return; } close(); const x = { date: today(), kind: 'spent', cat: o.cat, amount: Number(o.amt || 0), note: o.cat }; KIDMONEY[S.me].unshift(x); toast(kidLeft(S.me) < 0 ? "Saved. That's more than you have. Ask a parent." : 'Saved', () => KIDMONEY[S.me].splice(KIDMONEY[S.me].indexOf(x), 1)); },
+  kidGot: () => open('kidGot', { amt: '', src: 'gift' }),
+  saveKidGot: () => { const o = S.sheet.o; const amt = Number(o.amt || 0); if (!amt) { toast('Enter an amount'); return; } if (o.src === 'gift' && !(o.from || '').trim()) { toast('Enter who the gift is from'); return; } close(); const x = { date: today(), kind: 'in', src: o.src, from: (o.from || '').trim(), amount: amt }; KIDMONEY[S.me].unshift(x); toast('Saved', () => KIDMONEY[S.me].splice(KIDMONEY[S.me].indexOf(x), 1)); },
   giveKid: (d) => open('giveKid', { id: d.id, amt: '' }),
-  saveGive: (d) => { const o = S.sheet.o; close(); const amt = Number(o.amt || 0); KIDMONEY[d.id].unshift({ date: today(), kind: 'in', from: myName(), amount: amt }); if (wallet()) wallet().spent.unshift({ date: today(), cat: 'Gifts', amount: amt, note: `Gave ${PEOPLE[d.id].name} Feast money` }); toast(`${money(amt)} given to ${PEOPLE[d.id].name}`); },
+  saveGive: (d) => { const o = S.sheet.o; const amt = Number(o.amt || 0); const src = o.src || 'me'; if (!amt) { toast('Enter an amount'); return; } if (src === 'gift' && !(o.from || '').trim()) { toast('Enter who the gift is from'); return; } close(); KIDMONEY[d.id].unshift({ date: today(), kind: 'in', src, from: src === 'me' ? myName() : (o.from || '').trim(), amount: amt }); if (src === 'me' && wallet()) wallet().spent.unshift({ date: today(), cat: 'Gifts', amount: amt, note: `Gave ${PEOPLE[d.id].name} Feast money` }); toast(`${money(amt)} added to ${PEOPLE[d.id].name}'s Feast money`); },
   fixKid: (d) => { const [x] = KIDMONEY[d.id].splice(Number(d.i), 1); toast('Entry removed', () => KIDMONEY[d.id].splice(Number(d.i), 0, x)); },
   sendMsg: (d) => { const w = (S.drafts[d.id] || '').trim(); if (!w) { toast('Type a message'); return; } (CHATS[d.id] = CHATS[d.id] || []).push({ by: S.me, words: w, when: 'Just now', t: msgT++ }); S.drafts[d.id] = ''; },
   muteChat: (d) => { if (S.muted.has(d.id)) { S.muted.delete(d.id); toast('Alerts on for this chat'); } else { S.muted.add(d.id); toast('Chat muted. New messages still show in Social.'); } },
@@ -2402,7 +2433,7 @@ const ACT = {
   toSocial: (d) => { S.tab = 'social'; S.stack = [{ r: d.r }]; window.scrollTo(0, 0); },
   invite: (d) => open('invite', { id: d.id, picked: d.f ? [d.f] : [] }), invitePick: (d) => open('invitePick', { f: d.f }),
   pickFriend: (d) => { const p = S.sheet.o.picked; const i = p.indexOf(d.f); if (i >= 0) p.splice(i, 1); else p.push(d.f); },
-  sendInvite: () => { const o = S.sheet.o; close(); const p = PLANS.find((x) => x.id === o.id); if (p && o.picked.length) { p.vis = 'invited'; p.invited = [...(p.invited || []), ...o.picked.filter((f) => !(p.invited || []).some((i) => i.fam === f)).map((f) => ({ fam: f, ans: '', c: { adults: 2, kids: 2 } }))]; } toast(o.picked.length ? `Invited ${o.picked.join(', ')}` : 'Nobody picked'); },
+  sendInvite: () => { const o = S.sheet.o; if (minor()) { if (!(o.picked || []).length) { toast('Nobody picked'); return; } close(); const q = { id: 'q' + nextId++, kid: S.me, fam: myFam(), plan: o.id, fams: [...o.picked], answer: 'waiting' }; KID_INV.push(q); toast('Sent to a parent', () => KID_INV.splice(KID_INV.indexOf(q), 1)); return; } close(); const p = PLANS.find((x) => x.id === o.id); if (p && o.picked.length) { p.vis = 'invited'; p.invited = [...(p.invited || []), ...o.picked.filter((f) => !(p.invited || []).some((i) => i.fam === f)).map((f) => ({ fam: f, ans: '', c: { adults: 2, kids: 2 } }))]; } toast(o.picked.length ? `Invited ${o.picked.join(', ')}` : 'Nobody picked'); },
   exSub: (d) => { S.exSub = d.c; }, exMore: (d) => { S.exMore[d.k] = true; },
   save: (d) => { if (S.saved.has(d.id)) S.saved.delete(d.id); else S.saved.add(d.id); toast(S.saved.has(d.id) ? 'Saved to your family list' : 'Removed from your list'); },
   split: (d) => open('split', { id: d.id }),
@@ -2482,7 +2513,8 @@ const ACT = {
   goSelf: (d) => { const o = OPEN.find((x) => x.id === d.id); if (!GOING[d.id].has(S.me) && o && !spotsLeft(o)) { toast('No more spots'); return; } setGoing(d.id, S.me, !GOING[d.id].has(S.me)); },
   askGo: (d) => { const a = CHURCH.find((x) => x.id === d.id) || OPEN.find((x) => x.id === d.id); ASKS.push({ id: 'k' + nextId++, kid: S.me, fam: myFam(), date: a.date, time: a.time, place: a.place || 'golf', words: `Can I go to ${a.title}?`, answer: 'waiting' }); toast('Sent to a parent'); },
   // Add it opens Add plan filled in from the kid's request, with the kid ticked; the parent ticks who takes them (decision 111).
-  answerAsk: (d) => { const a = ASKS.find((x) => x.id === d.id); if (d.v === 'added') { open('addPlan', { date: a.date, time: a.time, timeSet: true, slot: a.slot || slotFor(a.place), place: a.place || '', words: a.where || '', vis: 'family', whoPick: [a.kid], fromAsk: a.id }); return; } a.answer = d.v; toast('Answered: Not this time'); },
+  answerKidInv: (d) => { const q = KID_INV.find((x) => x.id === d.id); if (d.v === 'sent') { const p = PLANS.find((x) => x.id === q.plan); p.vis = 'invited'; p.invited = [...(p.invited || []), ...q.fams.filter((f) => !(p.invited || []).some((i) => i.fam === f)).map((f) => ({ fam: f, ans: '', c: { adults: 2, kids: 2 } }))]; q.answer = 'sent'; q.on = today(); toast(`Invited ${q.fams.join(', ')}`); } else { q.answer = 'no'; q.on = today(); toast(`${PEOPLE[q.kid].name} will see Not this time`); } },
+  answerAsk: (d) => { const a = ASKS.find((x) => x.id === d.id); if (d.v === 'added') { open('addPlan', { date: a.date, time: a.time, timeSet: true, slot: a.slot || slotFor(a.place), place: a.place || '', words: a.where || '', vis: 'family', whoPick: [a.kid], fromAsk: a.id }); return; } a.answer = d.v; a.on = today(); toast('Answered: Not this time'); },
   answerInvite: (d) => { const i = INVITES_IN.find((x) => x.id === d.id);
     if (d.v === "Can't") { const was = i.ans; i.ans = "Can't"; const k = PLANS.findIndex((p) => p.fromInvite === i.id); const [gone] = k >= 0 ? PLANS.splice(k, 1) : []; toast("Answered: Can't", () => { i.ans = was; if (gone) PLANS.push(gone); }); return; }
     open('inviteWho', { id: i.id, v: d.v, whoPick: [...(i.who || famMembers(myFam()).map((m) => m.id))] }); },
