@@ -407,3 +407,13 @@ button.slide-card { cursor: pointer; }
 /* Planned and Our stay tags on Explore cards wrap instead of running past the card (decision 121). */
 .flip .face .tag { white-space: normal; max-width: 100%; text-align: left; line-height: 1.15; border-radius: 0.6rem; padding-top: 0.2rem; padding-bottom: 0.2rem; }
 @media (max-width: 340px) { .flip.mini .front .tag .ic { display: none; } }
+/* A kid's spending categories: eight tiles, four across where the words fit, else two across (decision 144). */
+.kidcats-box { container-type: inline-size; }
+.tiles.kidcats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.4rem; }
+.tiles.kidcats .tile { min-width: 0; min-height: 3.2rem; flex-direction: row; align-items: center; justify-content: flex-start; gap: 0.3rem; padding: 0.3rem; font-size: 0.8rem; }
+.tiles.kidcats .tile .sq { flex: none; width: 1.8rem; height: 1.8rem; }
+@container (min-width: 18rem) {
+  .tiles.kidcats { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.35rem; }
+  .tiles.kidcats .tile { min-height: 4.6rem; flex-direction: column; justify-content: center; text-align: center; padding: 0.5rem 0.1rem; font-size: 0.8rem; letter-spacing: -0.01em; }
+  .tiles.kidcats .tile .sq { width: auto; height: auto; }
+}
