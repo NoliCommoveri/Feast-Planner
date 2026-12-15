@@ -2070,7 +2070,7 @@ SHEETS.kidSpend = (o) => sheetHead('I spent money') + `
   <div class="numpad">${['1', '2', '3', '4', '5', '6', '7', '8', '9', '.', '0', '⌫'].map((k) => `<button data-act="pad" data-k="${k}">${k}</button>`).join('')}</div>
   <div class="kidcats-box"><div class="tiles kidcats">${KID_CATS.map(([c, i, t]) => `<button class="tile ${o.cat === c ? 'on' : ''}" data-act="sheetSet" data-k="cat" data-v="${c}"><span class="sq ${t}">${ic(i)}</span>${c}</button>`).join('')}</div></div>
   ${holyPick(o)}
-  <div class="cols"><label class="field sub"><span>What (optional)</span><input class="input" maxlength="60" placeholder="Chicken sandwich" data-sheet="what" value="${esc(o.what || '')}"></label><label class="field sub"><span>Where (optional)</span><input class="input" maxlength="60" placeholder="McDonald's" data-sheet="where" value="${esc(o.where || '')}"></label></div>
+  ${o.cat === 'Offering' ? '' : `<div class="cols"><label class="field sub"><span>What (optional)</span><input class="input" maxlength="60" placeholder="Chicken sandwich" data-sheet="what" value="${esc(o.what || '')}"></label><label class="field sub"><span>Where (optional)</span><input class="input" maxlength="60" placeholder="McDonald's" data-sheet="where" value="${esc(o.where || '')}"></label></div>`}
   <button class="btn main" data-act="saveKidSpend">Save</button>`;
 // The kid logs a gift or their own money (Jen, Dec 15; decision 140). Money from a parent is the parent's to add.
 SHEETS.kidGot = (o) => sheetHead('I got money') + `
@@ -2425,7 +2425,7 @@ const ACT = {
     toast(left < 0 ? `Saved. ${money(-left)} more than you have.` : 'Expense saved', () => w.spent.splice(w.spent.indexOf(x), 1));
   },
   kidSpend: (d = {}) => open('kidSpend', { amt: '', cat: d.cat || 'Fun', hd: d.hd || '' }),
-  saveKidSpend: () => { const o = S.sheet.o; if (!Number(o.amt || 0)) { toast('Enter an amount'); return; } if (o.cat === 'Offering' && !o.hd) { toast('Pick First holy day or Last Great Day'); return; } close(); const x = { date: today(), kind: 'spent', cat: o.cat, hd: o.hd, amount: Number(o.amt || 0), note: (o.what || '').trim() || (o.cat === 'Offering' ? holyNote(o) : o.cat), where: (o.where || '').trim() }; KIDMONEY[S.me].unshift(x); toast(kidLeft(S.me) < 0 ? "Saved. That's more than you have. Ask a parent." : 'Saved', () => KIDMONEY[S.me].splice(KIDMONEY[S.me].indexOf(x), 1)); },
+  saveKidSpend: () => { const o = S.sheet.o; if (!Number(o.amt || 0)) { toast('Enter an amount'); return; } if (o.cat === 'Offering' && !o.hd) { toast('Pick First holy day or Last Great Day'); return; } close(); const x = { date: today(), kind: 'spent', cat: o.cat, hd: o.hd, amount: Number(o.amt || 0), note: o.cat === 'Offering' ? holyNote(o) : (o.what || '').trim() || o.cat, where: o.cat === 'Offering' ? '' : (o.where || '').trim() }; KIDMONEY[S.me].unshift(x); toast(kidLeft(S.me) < 0 ? "Saved. That's more than you have. Ask a parent." : 'Saved', () => KIDMONEY[S.me].splice(KIDMONEY[S.me].indexOf(x), 1)); },
   kidGot: () => open('kidGot', { amt: '', src: 'gift' }),
   saveKidGot: () => { const o = S.sheet.o; const amt = Number(o.amt || 0); if (!amt) { toast('Enter an amount'); return; } if (o.src === 'gift' && !(o.from || '').trim()) { toast('Enter who the gift is from'); return; } close(); const x = { date: today(), kind: 'in', src: o.src, from: (o.from || '').trim(), amount: amt }; KIDMONEY[S.me].unshift(x); toast('Saved', () => KIDMONEY[S.me].splice(KIDMONEY[S.me].indexOf(x), 1)); },
   giveKid: (d) => open('giveKid', { id: d.id, amt: '' }),
