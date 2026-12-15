@@ -96,9 +96,9 @@ const CHURCH = [
 // During services (Jen, Dec 5; decision 115): Sabbath School and the kids' choir take place during a service, so they have no time of their own;
 // they take the service's time and show right under it, never as a clashing time slot.
 CHURCH.forEach((a) => { if (!a.during) return; const sv = SERVICES.find((x) => x.date === a.date && x.id.endsWith(`-${a.during}`)) || SERVICES.find((x) => x.date === a.date); a.time = sv ? sv.time : '10:00'; a.until = ''; });
-// Each church activity carries the ages it's for (decision 123): [from, to], null for everyone. A person with no birth date fits only everyone.
+// Each church activity carries the ages it's for (decision 129): [from, to], null for everyone. A person with no birth date fits only everyone.
 const fitsAct = (m, a) => { if (!a.ages) return true; if (!m.born) return false; const n = ageOn(m.born, a.date); return n >= a.ages[0] && (a.ages[1] == null || n <= a.ages[1]); };
-// Church activities show their ages the same way as open activities and places (decision 127).
+// Church activities show their ages the same way as open activities and places (decision 133).
 CHURCH.forEach((a) => { a.forWho = !a.ages ? 'All ages' : a.ages[1] == null ? `Ages ${a.ages[0]} and up` : `Ages ${a.ages[0]} to ${a.ages[1]}`; });
 const duringText = (a) => `During the ${a.during === 'pm' ? 'afternoon' : 'morning'} service`;
 const actTime = (a) => (a.during ? duringText(a) : `${time12(a.time)}${a.until ? ` – ${time12(a.until)}` : ''}`);
@@ -363,7 +363,7 @@ const accessText = (p) => (isMinor(p) ? `${p.access === 'teen' ? 'Teen' : 'Kid'}
 // ---------- the app's screens ----------
 const SCREENS = {};
 
-// Church activities tick list (decisions 106, 123, 124): a gold card on Home for the family's full-access adults,
+// Church activities tick list (decisions 106, 129, 130): a gold card on Home for the family's full-access adults,
 // once the site's activities are posted, until the family saves the list or dismisses it.
 const churchCard = () => (minor() || me().access !== 'full' || S.churchSet.has(myFam()) || !CHURCH.length ? '' : `<div class="card gold-card" style="flex-direction:row;align-items:center;gap:.6rem;padding:.6rem .7rem"><div style="flex:1;min-width:0"><b style="white-space:nowrap">Church activities</b><div class="sub">${CHURCH.length} posted</div></div><button class="btn main" style="width:auto;flex:none;min-height:2.6rem;padding:.2rem .9rem;font-size:var(--text)" data-act="churchSetup">Pick</button><button class="btn quiet" style="flex:none;width:2.6rem;min-height:2.6rem;padding:0" data-act="churchDismiss" aria-label="Dismiss">${ic('x')}</button></div>`);
 SCREENS.home = () => {
@@ -412,7 +412,7 @@ const famWhoRow = (key, f, cards, sub) => { if (f === myFam()) return `<div clas
   const on = S.folds.has(key); return `<div class="famwho"><button class="fold famwho-head ${on ? 'on' : ''}" data-act="fold" data-k="${key}" aria-expanded="${on}"><b>${esc(famName(f))}</b><span class="end"><small>${esc(sub)}</small>${ic('chevR', 'chev')}</span></button>${on ? slider(key, cards, 'people') : ''}</div>`; };
 const churchRow = (a) => { const c = churchTotal(a); return row({ icon: 'hall', tint: 't-blue', name: esc(a.title), sub: `${dayShort(a.date)} · ${a.during ? 'During services' : time12(a.time)} · ${c.adults + c.kids} going${friendsLine(a)}`, attrs: `data-go="activity" data-id="${a.id}"`, chev: true }); };
 const hostName = (o) => (o.host === myFam() ? `${famName(o.host)} (you)` : FAMS[o.host] ? famName(o.host) : o.host);
-// A limit (decision 125): at it, Full · 20 of 20, and Join becomes a grey Full button; no waiting list.
+// A limit (decision 131): at it, Full · 20 of 20, and Join becomes a grey Full button; no waiting list.
 const spotsLeft = (o) => { if (!o.limit) return Infinity; const c = openTotal(o); return Math.max(0, o.limit - c.adults - c.kids); };
 const openFull = (o) => o.limit && spotsLeft(o) === 0;
 const fullText = (o) => `Full · ${o.limit} of ${o.limit}`;
@@ -945,7 +945,7 @@ SCREENS.post = (id) => {
 </main>`;
 };
 
-// Joins and leaves on your open activity go to the host family's Notifications list only, never the lock screen (decision 130).
+// Joins and leaves on your open activity go to the host family's Notifications list only, never the lock screen (decision 136).
 const HOST_NEWS = [{ o: 'o2', fam: 'The Ortizes', c: { adults: 2, kids: 2 }, kind: 'join' }, { o: 'o2', fam: 'The Kims', kind: 'leave' }, { o: 'o2', fam: 'The Lees', c: { adults: 2, kids: 3 }, kind: 'join' }];
 const notifications = () => {
   const out = [];
@@ -1106,18 +1106,18 @@ SHEETS.newOpen = (o) => sheetHead(o.id ? 'Change open activity' : 'Post an open 
   <label class="field"><span>Note</span><input class="input" maxlength="200" data-sheet="note" value="${esc(o.note || '')}"></label>
   ${o.id ? `<label class="field"><span>Note to everyone ${info('notice')}</span><input class="input" maxlength="100" placeholder="Optional" data-sheet="notice" value="${esc(o.notice || '')}"></label>` : ''}
   <button class="btn main" data-act="postOpen">${o.id ? 'Save' : 'Post'}</button>`;
-// Who an activity is for, in the family (decision 123); ticked ahead when anyone in the family fits.
+// Who an activity is for, in the family (decision 129); ticked ahead when anyone in the family fits.
 const actFor = (a) => famMembers(myFam()).filter((m) => fitsAct(m, a));
 SHEETS.churchSetup = (o) => { if (!o.picked) o.picked = CHURCH.filter((a) => actFor(a).length).map((a) => a.id); return sheetHead(`Church activities ${info('churchSetup')}`) + `<div class="card flush">${[...CHURCH].sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time)).map((a) => { const f = actFor(a); return tick(o.picked.includes(a.id), esc(a.title), `${dayShort(a.date)} · ${f.length ? esc(f.length === famMembers(myFam()).length ? 'Everyone' : f.map((m) => m.name).join(', ')) : 'No one in your family'}`, `data-act="csTick" data-id="${a.id}" ${f.length ? '' : 'disabled'}`); }).join('')}</div>
   <button class="btn main" data-act="csSave">Save</button>`; };
-// Report asks why (decision 126); the same sheet for open activities, board posts and messages.
+// Report asks why (decision 132); the same sheet for open activities, board posts and messages.
 const reportKey = (kind, id, i) => `${myFam()}|${kind}|${id}|${i ?? ''}`;
 const reportBtn = (kind, id, i) => (S.reported.has(reportKey(kind, id, i)) ? `<button class="btn quiet" disabled>${ic('flag')} Reported</button>` : `<button class="btn quiet" data-act="reportAsk" data-kind="${kind}" data-id="${esc(id)}" ${i != null ? `data-i="${i}"` : ''}>${ic('flag')} Report</button>`);
 const REPORT_WHY = ['Not appropriate for the Feast', 'Unsafe', 'Spam or selling', 'Other'];
 SHEETS.reportWhy = (o) => sheetHead(`Report ${o.what}`) + `<div class="field"><span>Reason ${info('report')}</span><div class="card flush">${REPORT_WHY.map((w) => tick(o.why === w, w, '', `data-act="sheetSet" data-k="why" data-v="${w}"`, true)).join('')}</div></div>
   <label class="field"><span>Note</span><input class="input" maxlength="200" placeholder="Optional" data-sheet="note" value="${esc(o.note || '')}"></label>
   <button class="btn main" data-act="reportSend" ${o.why ? '' : 'disabled'}>Send</button>`;
-// The host can remove a family that joined (decision 128); no note goes to them.
+// The host can remove a family that joined (decision 134); no note goes to them.
 SHEETS.joinedMenu = (o) => sheetHead(esc(o.f)) + `<div class="card flush">${row({ icon: 'trash', name: '<span style="color:var(--danger)">Remove</span>', attrs: `data-act="removeJoined" data-id="${o.id}" data-f="${esc(o.f)}"` })}</div>`;
 SHEETS.newPost = (o) => sheetHead(o.id ? 'Change post' : 'New post') + `
   <div class="field"><span>Topic</span><div class="chips" style="flex-wrap:wrap">${TOPICS.map(([id, n]) => `<button class="chip ${o.topic === id ? 'on' : ''}" data-act="sheetSet" data-k="topic" data-v="${id}">${n}</button>`).join('')}</div></div>
@@ -1184,7 +1184,7 @@ SHEETS.friendMenu = (o) => sheetHead(o.f) + `<div class="card flush">${row({ ico
 SHEETS.suggest = () => sheetHead('Suggest a place') + `<label class="field"><span>Name</span><input class="input"></label><label class="field"><span>Town</span><input class="input" value="${SITE.short}"></label><div class="field"><span>Kind</span><div class="seg"><button class="on">Food</button><button>Hotel</button><button>Activity</button></div></div><button class="btn main" data-act="toastClose" data-msg="Sent for review">Send</button>`;
 
 // Estimated cost: Per adult and Per kid, plus any kid rates by age range (Jen, Dec 4). Adults only drops the kid boxes.
-// Ages (decision 127): All ages, Between or Adults, the same on the open-activity form and the rating sheet.
+// Ages (decision 133): All ages, Between or Adults, the same on the open-activity form and the rating sheet.
 // Between has Ages from and To; leave one empty for "and up" or "and under".
 const rangeAgeText = (o) => { const a = String(o.ageFrom || '').trim(); const b = String(o.ageTo || '').trim(); return a && b ? `Ages ${a} to ${b}` : a ? `Ages ${a} and up` : b ? `Ages ${b} and under` : ''; };
 const ageField = (o, label, act) => `<div class="field"><span>${label}</span><div class="seg">${['All ages', 'Between', 'Adults'].map((v) => `<button class="${(o.ages || 'All ages') === v ? 'on' : ''}" data-act="${act}" data-k="ages" data-v="${v}">${v}</button>`).join('')}</div>${o.ages === 'Between' ? `<div class="cols"><label class="field sub"><span>Ages from</span><input class="input" inputmode="numeric" maxlength="2" placeholder="6" data-age="ageFrom" value="${esc(o.ageFrom || '')}"></label><label class="field sub"><span>To</span><input class="input" inputmode="numeric" maxlength="2" placeholder="12" data-age="ageTo" value="${esc(o.ageTo || '')}"></label></div>` : ''}</div>`;

@@ -2,13 +2,14 @@
 
 **Status:** planned. Prototype only (decision 46): nothing is built in the app.
 
-**The feature:** Add to the home screen; using it with no signal; lock-screen alerts; printing the whole trip; the journal; Past Feasts.
+**The feature:** Add to the home screen; using it with no signal; lock-screen alerts; printing the whole trip; the journal; Past Feasts; Release notes (file 16).
 
 **Views to show:** a family member, before, during and after the Feast.
 
 **Read for this review** (nothing else unless one of these points to it):
 - `docs/plan/05-planner.md` (history and printing)
 - `docs/plan/11-architecture.md` (offline only)
+- `docs/plan/16-release-notes.md`
 - `docs/plan/decisions.md`, searching for the words above, not reading it all
 - `docs/design/README.md`
 
