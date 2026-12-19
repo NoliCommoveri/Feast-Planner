@@ -225,6 +225,12 @@ const REVIEWS = {
     ['pop: my family (no feast money)', async (p) => { await app(p, 'pop'); await settings(p, 'family'); }],
     ['pop: wallet (no kids\' feast money)', async (p) => { await app(p, 'pop'); await p.click('[data-tab="wallet"]'); }],
   ],
+  R07: [
+    ['jen: wallet', async (p) => { await close(p); await app(p, 'jen'); await p.click('[data-tab="wallet"]'); }],
+    ['jen: add money (form)', async (p) => { await p.click('[data-act="addMoney"]'); for (const k of ['2', '5', '0']) await p.click(`.numpad [data-k="${k}"]`); await p.fill('[data-sheet="note"]', 'From paycheck'); }],
+    ['jen: wallet after adding money', async (p) => { await p.click('[data-act="saveMoney"]'); }],
+    ['pop: wallet', async (p) => { await app(p, 'pop'); await p.click('[data-tab="wallet"]'); }],
+  ],
 };
 
 // What counts as a problem.

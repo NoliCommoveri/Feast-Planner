@@ -743,7 +743,7 @@ SCREENS.wallet = () => {
   ${(() => { // Shared costs and Kids' Feast money as tiles, so the wallet stays under 1150px (CLAUDE.md 4.7; review R06).
     const t = (attrs, icon, tint, name, sub) => `<button class="tile" ${attrs}><span class="sq ${tint}">${ic(icon)}</span><span>${name}<br><small>${sub}</small></span></button>`;
     return `<div class="tiles" ${kids.length ? '' : 'style="grid-template-columns:1fr"'}>${t('data-go="costs"', 'split', 't-gold', 'Shared costs', costSummary())}${kids.length ? t(kids.length === 1 ? `data-go="kidmoney" data-id="${kids[0].id}"` : 'data-go="kidsmoney"', 'wallet', 't-gold', "Kids' Feast money", kids.map((k) => `${esc(k.name)} ${money(kidLeft(k.id))}`).join(' · ')) : ''}</div>`; })()}
-  <button class="btn main" data-act="logExpense">${ic('plus')} Log expense</button>
+  <div class="btns two"><button class="btn" data-act="addMoney">${ic('cash')} Add money</button><button class="btn main" data-act="logExpense">${ic('plus')} Log expense</button></div>
 </main>`;
 };
 const costSummary = () => {
@@ -1216,6 +1216,12 @@ SHEETS.letIn = (o) => sheetHead(`${o.who}'s new phone`) + (o.step === 'call' ? `
   <button class="btn main" data-act="letInDone">They match: Let them in</button><button class="btn quiet" data-act="close">They don't match</button>`
   : `<div class="card"><b>Is ${esc(o.who)} with you?</b> ${info('letin')}</div><div class="btns"><button class="btn main" style="font-size:var(--text)" data-act="letInYes">Yes</button><button class="btn quiet" data-act="letInNo">No</button></div>` + (o.step === 'yes' ? `<div class="card"><div>Check that ${esc(o.who)}'s new phone shows:</div><div class="digits">482 913</div></div><button class="btn main" data-act="letInDone">They match: Let them in</button>` : ''));
 SHEETS.ratePlace = (o) => sheetHead(`Rate ${placeById(o.id).name}`) + rateForm(o);
+// Money into your own wallet: amount, date, optional note (Jen, Dec 19; decision 149).
+SHEETS.addMoney = (o) => sheetHead('Add money') + `
+  <div class="amount">${money(Number(o.amt || 0))}</div>
+  <div class="numpad">${['1', '2', '3', '4', '5', '6', '7', '8', '9', '.', '0', '⌫'].map((k) => `<button data-act="pad" data-k="${k}">${k}</button>`).join('')}</div>
+  <div class="cols"><label class="field"><span>Date</span><input class="input" type="date" data-sheet="date" value="${esc(o.date || today())}"></label><label class="field"><span>Note (optional)</span><input class="input" maxlength="40" placeholder="From paycheck" data-sheet="note" value="${esc(o.note || '')}"></label></div>
+  <button class="btn main" data-act="saveMoney">Save</button>`;
 SHEETS.walletSettings = () => sheetHead('Wallet settings') + `<label class="field"><span>Feast budget</span><input class="input" value="${money(wallet()?.budget || 0)}"></label>
   <div class="card flush">${sw(false, 'Share my Feast budget with my family', 'Totals only', 'data-act="toast" data-msg="Shared: totals only"')}${sw(false, 'I track my tithes elsewhere', '', 'data-act="toast" data-msg="The Wallet tab is hidden. Shared costs still work."')}</div>
   <div class="field"><span>Categories</span><div class="chips" style="flex-wrap:wrap">${CATS.map(([c, i]) => `<span class="chip">${ic(i)}${c}</span>`).join('')}<button class="chip">${ic('plus')}Add</button></div></div>`;
@@ -1484,6 +1490,8 @@ const ACT = {
   deletePlan: (d) => { const i = PLANS.findIndex((p) => p.id === d.id); const [p] = PLANS.splice(i, 1); S.stack.pop(); toast('Plan deleted', () => PLANS.splice(i, 0, p)); },
   logExpense: (d) => open('logExpense', { amt: '', cat: d.cat || 'Food', hd: d.hd || '', plan: d.plan || '' }),
   pad: (d) => { const o = S.sheet.o; let a = String(o.amt || ''); if (d.k === '⌫') a = a.slice(0, -1); else if (!(d.k === '.' && a.includes('.')) && !(a.includes('.') && a.split('.')[1].length >= 2)) a += d.k; o.amt = a; },
+  addMoney: () => open('addMoney', { amt: '', date: today(), note: '' }),
+  saveMoney: () => { const o = S.sheet.o; const w = wallet(); const amt = Number(o.amt || 0); if (!w) return; if (!amt) { toast('Enter an amount'); return; } close(); const x = { date: o.date || today(), amount: amt, note: (o.note || '').trim() || 'Money in' }; w.moves.unshift(x); toast(`${money(amt)} added`, () => w.moves.splice(w.moves.indexOf(x), 1)); },
   saveExpense: () => {
     const o = S.sheet.o; const w = wallet(); if (!w) return; if (o.cat === 'Offering' && !o.hd) { toast('Pick First holy day or Last Great Day'); return; } close();
     const x = { date: (o.cat !== 'Offering' && o.plan && planDate(o.plan)) || today(), cat: o.cat || 'Food', hd: o.hd, amount: Number(o.amt || 0), note: o.cat === 'Offering' ? holyNote(o) : (o.what || '').trim() || o.cat || 'Expense', where: o.cat === 'Offering' ? '' : o.plan ? planWhere(o.plan) : (o.where || '').trim(), plan: o.cat === 'Offering' ? '' : o.plan || '' };
