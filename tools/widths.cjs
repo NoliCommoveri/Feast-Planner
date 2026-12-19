@@ -183,6 +183,12 @@ const REVIEWS = {
     ['lily: open activity (teen)', async (p) => { await app(p, 'lily'); await p.click('[data-go="activities"][data-id="open"]'); await p.click('[data-go="open"][data-id="o4"]'); }],
     ['jen: board post report (form)', async (p) => { await app(p, 'jen'); await p.click('[data-tab="social"]'); await p.click('.tiles [data-go="board"]'); await p.click('.post:has-text("Riverside")'); await p.click('[data-act="reportAsk"] >> nth=0'); }],
     ['admin (Jen): report with reason (form)', async (p) => { await close(p); await p.selectOption('[data-demo="page"]', 'admin'); await p.click('[data-act="adminTab"][data-t="reports"]'); await p.click('[data-act="viewReport"] >> nth=1'); }],
+    // Hide on an open activity for app admins and the site's app site coordinators (decision 148).
+    ['amy: open activity with Hide', async (p) => { await close(p); await app(p, 'amy'); await p.click('[data-go="activities"][data-id="open"]'); await p.click('[data-go="open"][data-id="o1"]'); }],
+    ['amy: hide this activity (confirm)', async (p) => { await p.click('[data-act="hideOpen"]'); }],
+    ['amy: open activity after hiding', async (p) => { await p.click('[data-act="hideOpenGo"]'); }],
+    ['amy: open activities list after hiding', async (p) => { await p.click('[data-back]'); }],
+    ['admin (Jen): Published with a hidden activity', async (p) => { await p.selectOption('[data-demo="page"]', 'admin'); await p.click('[data-act="adminTab"][data-t="published"]'); }],
   ],
   R06: [
     ['emma: today (asks, My asks)', async (p) => { await p.reload(); await kidApp(p, 'emma'); await p.click('[data-tab="ktoday"]'); }],
