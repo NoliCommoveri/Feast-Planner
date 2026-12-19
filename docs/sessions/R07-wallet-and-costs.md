@@ -1,6 +1,6 @@
 # Review 07: Second tithe wallet and shared costs
 
-**Status:** planned. Prototype only (decision 46): nothing is built in the app.
+**Status:** in review (Dec 19). Prototype only (decision 46): nothing is built in the app.
 
 **The feature:** Budget, money in, expenses with photos, what is left, going over; splitting a cost between families, paybacks, I'll cover it, gifts; the group's stay payments.
 
