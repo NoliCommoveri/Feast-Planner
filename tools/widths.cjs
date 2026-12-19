@@ -230,6 +230,10 @@ const REVIEWS = {
     ['jen: add money (form)', async (p) => { await p.click('[data-act="addMoney"]'); for (const k of ['2', '5', '0']) await p.click(`.numpad [data-k="${k}"]`); await p.fill('[data-sheet="note"]', 'From paycheck'); }],
     ['jen: wallet after adding money', async (p) => { await p.click('[data-act="saveMoney"]'); }],
     ['pop: wallet', async (p) => { await app(p, 'pop'); await p.click('[data-tab="wallet"]'); }],
+    ['pop: log more tithe funds?', async (p) => { await p.click('[data-act="logExpense"]'); for (const k of ['9', '0', '0']) await p.click(`.numpad [data-k="${k}"]`); await p.click('[data-act="saveExpense"]'); }],
+    ['pop: add money, filled in (form)', async (p) => { await p.click('.sheet [data-act="addMoney"]'); }],
+    ['emma: log money you got?', async (p) => { await close(p); await kidApp(p, 'emma'); await p.click('[data-tab="kmoney"]'); await p.click('[data-act="kidSpend"]'); for (const k of ['9', '0', '0']) await p.click(`.numpad [data-k="${k}"]`); await p.click('[data-act="saveKidSpend"]'); }],
+    ['emma: i got money, filled in (form)', async (p) => { await p.click('.sheet [data-act="kidGot"]'); }],
   ],
 };
 
