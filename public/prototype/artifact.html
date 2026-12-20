@@ -1683,13 +1683,13 @@ const wallet = () => WALLETS[S.me];
 SCREENS.wallet = () => {
   const w = wallet();
   const spent = w.spent.reduce((t, x) => t + x.amount, 0), put = w.moves.reduce((t, x) => t + x.amount, 0);
-  const pct = Math.round((spent / w.budget) * 100);
+  const pct = Math.round((spent / w.budget) * 100); // past the budget the line reads Over budget by $X in red (decision 152)
   const kids = isFull() ? famMembers(myFam()).filter((m) => isMinor(m)) : [];
   const recent = [...w.spent.map((x) => ({ ...x, amt: -x.amount })), ...w.moves.map((x) => ({ ...x, amt: x.amount, cat: 'In' }))].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 3);
   return bar('Feast wallet', 'wallet', { actions: act('walletSettings', 'gear', 'Wallet settings') }) + `<main class="screen">
   <div style="text-align:center;font-weight:700;color:var(--muted);font-size:var(--text-sm)">${ic('lock')} Private ${info('wallet')}</div>
   <div class="card"><div class="split"><div><div class="label">Available</div><div class="big">${money(put - spent)}</div></div><i></i><div><div class="label">Feast budget</div><div class="big" style="font-size:var(--text-xl)">${money(w.budget)}</div></div></div>
-  <div class="progress ${spent > w.budget ? 'over' : ''}"><span style="width:${Math.min(100, pct)}%"></span></div><div class="sub" style="color:var(--muted);font-size:var(--text-sm)">${pct}% used · ${money(w.budget - spent)} remaining</div></div>
+  <div class="progress ${spent > w.budget ? 'over' : ''}"><span style="width:${Math.min(100, pct)}%"></span></div>${spent > w.budget ? `<div class="sub" style="color:var(--danger);font-weight:700;font-size:var(--text-sm)">Over budget by ${money(spent - w.budget)}</div>` : `<div class="sub" style="color:var(--muted);font-size:var(--text-sm)">${pct}% used · ${money(w.budget - spent)} remaining</div>`}</div>
   ${sec('Spending by category')}
   <div class="card flush">${CATS.filter(([c]) => w.spent.some((x) => x.cat === c)).map(([c, i, t]) => row({ icon: i, tint: t, name: c, end: money(w.spent.filter((x) => x.cat === c).reduce((s, x) => s + x.amount, 0)), chev: true, attrs: `data-act="toast" data-msg="${c}: every expense in this category"` })).join('')}</div>
   ${sec('Recent activity', 'View all', 'data-act="toast" data-msg="All activity, newest first"')}
