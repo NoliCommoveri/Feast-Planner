@@ -234,6 +234,13 @@ const REVIEWS = {
     ['pop: add money, filled in (form)', async (p) => { await p.click('.sheet [data-act="addMoney"]'); }],
     ['emma: log money you got?', async (p) => { await close(p); await kidApp(p, 'emma'); await p.click('[data-tab="kmoney"]'); await p.click('[data-act="kidSpend"]'); for (const k of ['9', '0', '0']) await p.click(`.numpad [data-k="${k}"]`); await p.click('[data-act="saveKidSpend"]'); }],
     ['emma: i got money, filled in (form)', async (p) => { await p.click('.sheet [data-act="kidGot"]'); }],
+    // Add shared cost (decision 153).
+    ['jen: shared costs', async (p) => { await close(p); await app(p, 'jen'); await p.click('[data-tab="wallet"]'); await p.click('[data-go="costs"]'); }],
+    ['jen: add shared cost, by people (form)', async (p) => { await p.click('[data-act="addCost"]'); await p.fill('[data-sheet="what"]', 'Pizza night'); await p.fill('[data-sheet="amount"]', '186'); }],
+    ['jen: add shared cost, even (form)', async (p) => { await p.click('.sheet [data-k="how"][data-v="even"]'); }],
+    ['jen: add shared cost, by amounts (form)', async (p) => { await p.click('.sheet [data-k="how"][data-v="amounts"]'); await p.fill('[data-camt="carsons"] >> nth=0', '100'); }],
+    ['jen: shared costs after adding', async (p) => { await p.click('.sheet [data-k="how"][data-v="people"]'); await p.click('[data-act="saveCost"]'); }],
+    ['jen: a shared cost', async (p) => { await p.click('[data-go="cost"] >> nth=1'); }],
   ],
 };
 

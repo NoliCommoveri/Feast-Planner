@@ -212,7 +212,12 @@ const COSTS = [
   { id: 'c1', what: 'Water park tickets', date: addDays(FEAST.start, 2), amount: 480, paidBy: 'carsons', how: 'people', kidShare: 0.5, back: { millers: false, ruth: true, tyler: false } },
   { id: 'c2', what: 'Dinner together', date: FEAST.start, amount: 312, paidBy: 'millers', how: 'people', kidShare: 0.5, back: { carsons: false, ruth: false, tyler: true } },
 ];
-const costShares = (c) => (c.byShares ? splitByPeople(c.amount, GROUP.fams.map((f) => ({ key: f, adults: c.byShares[f] || 0 }))) : splitByPeople(c.amount, GROUP.fams.map((f) => ({ key: f, ...famHeads(f, c.date) })), c.kidShare));
+// Split evenly to the cent; leftover pennies go to the first family (as Lifehack's splitEven).
+const costEven = (amount, keys) => { const t = Math.round(amount * 100), n = keys.length; if (!n || !(t > 0)) return Object.fromEntries(keys.map((k) => [k, 0])); const e = Math.floor(t / n), x = t - e * n; return Object.fromEntries(keys.map((k, i) => [k, (e + (i === 0 ? x : 0)) / 100])); };
+const costNum = (v) => Number(String(v ?? '').replace(/[$,\s]/g, '')) || 0;
+// Each family's share of a cost: by people (kids Full, Half or Free), even, or typed amounts (Jen, Dec 19; decision 153).
+const costSplit = (amount, fams, how, kidShare, amts, day) => how === 'even' ? costEven(amount, fams) : how === 'amounts' ? Object.fromEntries(fams.map((f) => [f, costNum((amts || {})[f])])) : splitByPeople(amount, fams.map((f) => ({ key: f, ...famHeads(f, day) })), kidShare);
+const costShares = (c) => (c.fams ? costSplit(c.amount, c.fams, c.how, c.kidShare, c.amts, c.date) : c.byShares ? splitByPeople(c.amount, GROUP.fams.map((f) => ({ key: f, adults: c.byShares[f] || 0 }))) : splitByPeople(c.amount, GROUP.fams.map((f) => ({ key: f, ...famHeads(f, c.date) })), c.kidShare));
 
 // ---------- friends, directory, board ----------
 const FRIENDS = { carsons: ['The Lees', 'The Ortizes', 'The Parkers'], millers: ['The Lees'], ruth: [], tyler: [] };
@@ -752,13 +757,19 @@ const costSummary = () => {
   return [owed ? `Owed to you ${money(owed)}` : '', owe ? `You owe ${money(owe)}` : ''].filter(Boolean).join(' · ') || 'All settled';
 };
 
+// Each cost is a row that opens its own page, so the list stays under 1150px however many there are (CLAUDE.md 4.7; review R07).
+const splitText = (c) => (c.byShares ? 'Split like the stay' : c.how === 'even' ? 'Split even' : c.how === 'amounts' ? 'Split by amounts' : `Split by people${c.kidShare === 0.5 ? ', kids at half' : c.kidShare === 0 ? ', kids free' : ''}`);
+const costEnd = (c) => { const sh = costShares(c); const unpaid = Object.entries(c.back).filter(([, b]) => !b); if (c.paidBy === myFam()) { const o = unpaid.reduce((t, [f]) => t + (sh[f] || 0), 0); return o ? `Owed ${money(o)}` : 'Settled'; } if (c.back[myFam()] === false) return `You owe ${money(sh[myFam()] || 0)}`; return c.back[myFam()] ? 'Paid back' : money(c.amount); };
 SCREENS.costs = () => bar('Shared costs', '', { back: true }) + `<main class="screen">
   ${cur().housing === 'together' ? `${sec('Our stay')}<div class="card flush">${row({ icon: 'bed', tint: 't-blue', name: esc(STAY.name), sub: nextPaymentText(), attrs: 'data-go="stay"', chev: true })}</div>` : ''}
   ${sec('Costs')}
-  ${COSTS.filter(() => cur().id === 'cm').map((c) => { const sh = costShares(c); return `<div class="card"><div style="display:flex;justify-content:space-between;gap:.5rem"><b>${esc(c.what)}</b><b>${money(c.amount)}</b></div><div class="sub" style="color:var(--muted);font-size:var(--text-sm)">${dayShort(c.date)} · Paid by ${esc(famName(c.paidBy))} · ${c.byShares ? 'Split like the stay' : 'Split by people, kids at half'}</div>
-    <div class="card flush" style="box-shadow:none;border:1px solid var(--line)">${GROUP.fams.filter((f) => f !== c.paidBy).map((f) => `<div class="row" style="cursor:default"><span class="avatar">${initials(famName(f))}</span><span class="txt"><span class="name">${esc(famName(f))}</span><span class="sub">${familyLine(famHeads(f, c.date))}</span></span><span class="end">${money(sh[f])}</span>${c.back[f] ? '<span class="tag green">Paid back</span>' : (f === myFam() || c.paidBy === myFam()) && !isKid() ? `<button class="btn" style="min-height:2.4rem;padding:.2rem .7rem" data-act="paidBack" data-id="${c.id}" data-f="${f}">Paid back</button>` : '<span class="tag muted">Owes</span>'}</div>`).join('')}</div></div>`; }).join('') || '<div class="card"><div class="empty">No shared costs</div></div>'}
+  <div class="card flush">${COSTS.filter(() => cur().id === 'cm').map((c) => row({ icon: 'split', tint: 't-gold', name: esc(c.what), sub: `${dayShort(c.date)} · Paid by ${esc(famName(c.paidBy))}`, end: costEnd(c), attrs: `data-go="cost" data-id="${c.id}"`, chev: true })).join('') || '<div class="empty">No shared costs</div>'}</div>
   ${minor() ? '' : `<button class="btn main" data-act="addCost">${ic('plus')} Add shared cost</button>`}
 </main>`;
+SCREENS.cost = (id) => { const c = COSTS.find((x) => x.id === id); if (!c) return SCREENS.costs(); const sh = costShares(c); return bar(c.what, '', { back: true }) + `<main class="screen">
+  <div class="card"><div style="display:flex;justify-content:space-between;gap:.5rem"><b style="font-size:var(--text-lg)">${esc(c.what)}</b><b style="font-size:var(--text-lg)">${money(c.amount)}</b></div><div class="sub" style="color:var(--muted);font-size:var(--text-sm)">${dayShort(c.date)} · Paid by ${esc(famName(c.paidBy))} · ${splitText(c)}</div></div>
+  <div class="card flush">${(c.fams || GROUP.fams).filter((f) => f !== c.paidBy).map((f) => `<div class="row" style="cursor:default"><span class="avatar">${initials(famName(f))}</span><span class="txt"><span class="name">${esc(famName(f))}</span><span class="sub">${familyLine(famHeads(f, c.date))}</span></span><span class="end">${money(sh[f])}</span>${c.back[f] ? '<span class="tag green">Paid back</span>' : (f === myFam() || c.paidBy === myFam()) && !isKid() ? `<button class="btn" style="min-height:2.4rem;padding:.2rem .7rem" data-act="paidBack" data-id="${c.id}" data-f="${f}">Paid back</button>` : '<span class="tag muted">Owes</span>'}</div>`).join('')}</div>
+</main>`; };
 // The place that is already the stay shows Our stay instead of Make this our stay (Jen, Dec 5).
 // Changing a group stay that already has payments (Jen, Dec 5; decision 116).
 const stayChanging = () => cur().housing === 'together' && !!STAY.place && STAY.payments.length > 0;
@@ -1228,11 +1239,19 @@ SHEETS.moreFunds = (o) => sheetHead(o.kid ? 'Log money you got?' : 'Log more tit
 SHEETS.walletSettings = () => sheetHead('Wallet settings') + `<label class="field"><span>Feast budget</span><input class="input" value="${money(wallet()?.budget || 0)}"></label>
   <div class="card flush">${sw(false, 'Share my Feast budget with my family', 'Totals only', 'data-act="toast" data-msg="Shared: totals only"')}${sw(false, 'I track my tithes elsewhere', '', 'data-act="toast" data-msg="The Wallet tab is hidden. Shared costs still work."')}</div>
   <div class="field"><span>Categories</span><div class="chips" style="flex-wrap:wrap">${CATS.map(([c, i]) => `<span class="chip">${ic(i)}${c}</span>`).join('')}<button class="chip">${ic('plus')}Add</button></div></div>`;
-SHEETS.addCost = () => sheetHead('Add shared cost') + `<label class="field"><span>What</span><input class="input" placeholder="Water park tickets"></label><label class="field"><span>Amount</span><input class="input" inputmode="decimal" placeholder="$0"></label>
-  <div class="field"><span>Split</span><div class="seg"><button class="on">By people</button><button>Even</button><button>By amounts</button></div></div>
-  <div class="field"><span>Kids count as</span><div class="seg"><button>Full</button><button class="on">Half</button><button>Free</button></div></div>
-  <div class="card flush">${cur().fams.map((f) => tick(true, esc(famName(f)), familyLine(famHeads(f, today())), '')).join('')}</div>
-  <button class="btn main" data-act="saveCost">Save</button>`;
+SHEETS.addCost = (o) => { const fams = cur().fams; const amt = costNum(o.amount); const sh = costSplit(amt, o.fams, o.how, o.kidShare, o.amts, o.date); const left = costLeft(o);
+  return sheetHead('Add shared cost') + `<label class="field"><span>What</span><input class="input" maxlength="80" placeholder="Water park tickets" data-sheet="what" value="${esc(o.what || '')}"></label>
+  <div class="cols"><label class="field"><span>Amount</span><input class="input" inputmode="decimal" placeholder="$0" data-sheet="amount" data-costlive value="${esc(o.amount || '')}"></label><label class="field"><span>Date</span><input class="input" type="date" data-sheet="date" data-costlive value="${esc(o.date)}"></label></div>
+  <div class="field"><span>Paid by</span><div class="chips" style="flex-wrap:wrap">${fams.map((f) => `<button class="chip ${o.paidBy === f ? 'on' : ''}" data-act="sheetSet" data-k="paidBy" data-v="${f}">${esc(famName(f))}</button>`).join('')}</div></div>
+  <div class="field"><span>Split</span><div class="seg">${[['people', 'By people'], ['even', 'Even'], ['amounts', 'By amounts']].map(([v, l]) => `<button class="${o.how === v ? 'on' : ''}" data-act="sheetSet" data-k="how" data-v="${v}">${l}</button>`).join('')}</div></div>
+  ${o.how === 'people' ? `<div class="field"><span>Kids count as</span><div class="seg">${[[1, 'Full'], [0.5, 'Half'], [0, 'Free']].map(([v, l]) => `<button class="${o.kidShare === v ? 'on' : ''}" data-act="costKids" data-v="${v}">${l}</button>`).join('')}</div></div>` : ''}
+  <div class="field"><span>Families</span><div class="card flush">${fams.map((f) => { const on = o.fams.includes(f); return `<div class="row" style="cursor:default"><button class="row ${on ? 'on' : ''}" style="padding:0;flex:1;min-width:0" data-act="costFam" data-f="${f}" aria-pressed="${on}"><span class="tick">${ic('check')}</span><span class="txt"><span class="name">${esc(famName(f))}</span><span class="sub">${familyLine(famHeads(f, o.date))}</span></span></button>${!on ? '' : o.how === 'amounts' ? `<input class="input" style="width:6.5rem;flex:none" inputmode="decimal" placeholder="$0" data-camt="${f}" value="${esc((o.amts || {})[f] || '')}" aria-label="${esc(famName(f))} share">` : `<span class="end" data-share="${f}">${money(sh[f] || 0)}</span>`}</div>`; }).join('')}</div></div>
+  ${o.how === 'amounts' ? `<div class="sub" data-costleft style="font-weight:700;color:${left ? 'var(--danger)' : 'var(--muted)'}">${left || 'Adds up'}</div>` : ''}
+  <button class="btn main" data-act="saveCost" ${o.how === 'amounts' && left ? 'disabled' : ''}>Save</button>`; };
+// Typed shares against the total: '' when they add up.
+const costLeft = (o) => { const d = Math.round(costNum(o.amount) * 100) - o.fams.reduce((t, f) => t + Math.round(costNum((o.amts || {})[f]) * 100), 0); return d === 0 ? '' : d > 0 ? `${money(d / 100)} left to assign` : `${money(-d / 100)} over the total`; };
+// Shares update in place as you type: no redraw, so the box keeps its place (CLAUDE.md 4.6).
+const costLive = () => { const o = S.sheet.o; const sh = costSplit(costNum(o.amount), o.fams, o.how, o.kidShare, o.amts, o.date); root.querySelectorAll('[data-share]').forEach((el) => { el.textContent = money(sh[el.dataset.share] || 0); }); const l = root.querySelector('[data-costleft]'); const left = costLeft(o); if (l) { l.textContent = left || 'Adds up'; l.style.color = left ? 'var(--danger)' : 'var(--muted)'; } const b = root.querySelector('[data-act="saveCost"]'); if (b) b.disabled = o.how === 'amounts' && !!left; };
 SHEETS.addMember = () => sheetHead('Add someone without an account') + `<label class="field"><span>Name</span><input class="input"></label><div class="field"><span>Kid or adult</span><div class="seg"><button class="on">Kid</button><button>Adult</button></div></div><label class="field"><span>Birth date (optional)</span><input class="input" type="date"></label><button class="btn main" data-act="saveMember">Add</button>`;
 SHEETS.kidPhone = (o) => sheetHead(`Set up ${PEOPLE[o.id].name}'s phone`) + `<div class="field"><span>Code on ${esc(PEOPLE[o.id].name)}'s phone ${info('kidPhone')}</span><input class="input" placeholder="XXXX-XXXX" style="text-transform:uppercase" data-sheet="code" value="${esc(o.code || '')}"></div><div class="field"><span>Both phones show</span><div class="card"><div class="digits">605 271</div></div></div><button class="btn main" data-act="kidPhoneDone" data-id="${o.id}">Yes, set it up</button>`;
 SHEETS.confirm = (o) => sheetHead(o.msg) + `${o.sub ? `<div class="card" style="flex-direction:row;align-items:center;justify-content:space-between;gap:.5rem"><span>${esc(o.sub)}</span>${info(o.i || 'leaveGroup')}</div>` : ''}<div class="btns"><button class="btn danger" data-act="confirmed" data-ok="${esc(o.ok)}">Yes</button><button class="btn quiet" data-act="close">Cancel</button></div>`;
@@ -1560,7 +1579,11 @@ const ACT = {
     close(); S.stack.push({ r: 'stay' }); toast('Stay saved'); },
   suggest: () => open('suggest'),
   walletSettings: () => open('walletSettings'),
-  addCost: () => open('addCost'), saveCost: () => { close(); toast('Shared cost added'); },
+  addCost: (d = {}) => { const p = d.plan && PLANS.find((x) => x.id === d.plan); const going = p && GOING[p.id] ? cur().fams.filter((f) => [...GOING[p.id]].some((m) => PEOPLE[m].fam === f)) : []; open('addCost', { what: p ? p.title : '', amount: '', date: p ? p.date : today(), paidBy: myFam(), how: 'people', kidShare: 0.5, fams: going.length > 1 ? going : [...cur().fams], amts: {}, plan: p ? p.id : '' }); },
+  costKids: (d) => { S.sheet.o.kidShare = Number(d.v); },
+  costFam: (d) => { const o = S.sheet.o; o.fams = o.fams.includes(d.f) ? o.fams.filter((f) => f !== d.f) : cur().fams.filter((f) => f === d.f || o.fams.includes(f)); },
+  saveCost: () => { const o = S.sheet.o; const amt = costNum(o.amount); if (!(o.what || '').trim()) { toast('Enter what it was'); return; } if (!(amt > 0)) { toast('Enter the amount'); return; } if (!o.fams.some((f) => f !== o.paidBy)) { toast('Pick at least one other family'); return; } if (o.how === 'amounts' && costLeft(o)) return;
+    close(); const c = { id: 'c' + nextId++, what: o.what.trim(), date: o.date, amount: amt, paidBy: o.paidBy, how: o.how, kidShare: o.kidShare, fams: [...o.fams], amts: { ...o.amts }, back: Object.fromEntries(o.fams.filter((f) => f !== o.paidBy).map((f) => [f, false])), plan: o.plan }; COSTS.unshift(c); toast('Shared cost added', () => COSTS.splice(COSTS.indexOf(c), 1)); },
   paidBack: (d) => { const c = COSTS.find((x) => x.id === d.id); c.back[d.f] = true; toast('Marked paid back', () => { c.back[d.f] = false; }); },
   payStay: (d) => { const p = STAY.payments.find((x) => x.id === d.id); p.paidOn = today(); p.paidBy = myFam(); toast(`${p.what} marked paid`, () => { p.paidOn = ''; p.paidBy = ''; }); },
   groupSettings: () => open('groupSettings'),
@@ -1694,6 +1717,8 @@ root.addEventListener('input', (e) => {
   if (e.target.dataset.age) { (S.sheet ? S.sheet.o : S.rate)[e.target.dataset.age] = e.target.value; }
   if (e.target.dataset.sheet && S.sheet) { S.sheet.o[e.target.dataset.sheet] = e.target.value; if (e.target.dataset.sheet === 'time') S.sheet.o.timeSet = true; }
   if (e.target.dataset.sheet === 'plan' && S.sheet) render();
+  if (e.target.dataset.camt && S.sheet) { S.sheet.o.amts[e.target.dataset.camt] = e.target.value; costLive(); }
+  if (e.target.dataset.costlive !== undefined && S.sheet?.k === 'addCost') costLive();
   if (e.target.dataset.sheet === 'q' && S.sheet) { const pos = e.target.selectionStart; render(); const i = root.querySelector('[data-sheet="q"]'); i.value = S.sheet.o.q; i.focus(); i.setSelectionRange(pos, pos); }
 });
 render();
