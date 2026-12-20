@@ -241,6 +241,8 @@ const REVIEWS = {
     ['jen: add shared cost, by amounts (form)', async (p) => { await p.click('.sheet [data-k="how"][data-v="amounts"]'); await p.fill('[data-camt="carsons"] >> nth=0', '100'); }],
     ['jen: shared costs after adding', async (p) => { await p.click('.sheet [data-k="how"][data-v="people"]'); await p.click('[data-act="saveCost"]'); }],
     ['jen: a shared cost', async (p) => { await p.click('[data-go="cost"] >> nth=1'); }],
+    ['jen: log expense on a group plan (form)', async (p) => { await app(p, 'jen'); await p.click('[data-tab="cal"]'); await p.click('[data-go="plan"]:has-text("Water park")'); await p.click('[data-act="logExpense"]'); for (const k of ['1', '8', '0']) await p.click(`.numpad [data-k="${k}"]`); }],
+    ['jen: split with other families (form)', async (p) => { await p.click('[data-act="splitExpense"]'); }],
   ],
 };
 

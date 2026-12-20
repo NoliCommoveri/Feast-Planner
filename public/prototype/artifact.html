@@ -2090,7 +2090,8 @@ SHEETS.logExpense = (o) => sheetHead('Log expense') + `
   ${holyPick(o)}
   ${whatWhere(o)}
   <button class="btn quiet">${ic('print')} Add receipt photo</button>
-  <button class="btn main" data-act="saveExpense">Save</button>`;
+  <button class="btn main" data-act="saveExpense">Save</button>
+  ${(() => { const p = o.plan && PLANS.find((x) => x.id === o.plan); return p && p.vis === 'group' && cur().fams.length > 1 ? `<button class="btn wide" data-act="splitExpense">${ic('split')} Split with other families</button>` : ''; })()}`;
 SHEETS.kidSpend = (o) => sheetHead('I spent money') + `
   <div class="amount">${money(Number(o.amt || 0))}</div>
   <div class="numpad">${['1', '2', '3', '4', '5', '6', '7', '8', '9', '.', '0', '⌫'].map((k) => `<button data-act="pad" data-k="${k}">${k}</button>`).join('')}</div>
@@ -2533,7 +2534,9 @@ const ACT = {
     close(); S.stack.push({ r: 'stay' }); toast('Stay saved'); },
   suggest: () => open('suggest'),
   walletSettings: () => open('walletSettings'),
-  addCost: (d = {}) => { const p = d.plan && PLANS.find((x) => x.id === d.plan); const going = p && GOING[p.id] ? cur().fams.filter((f) => [...GOING[p.id]].some((m) => PEOPLE[m].fam === f)) : []; open('addCost', { what: p ? p.title : '', amount: '', date: p ? p.date : today(), paidBy: myFam(), how: 'people', kidShare: 0.5, fams: going.length > 1 ? going : [...cur().fams], amts: {}, plan: p ? p.id : '' }); },
+  // From Log expense on a group plan: the amount, the plan's name and day, and the families going (Jen, Dec 19; decision 154).
+  splitExpense: () => { const o = S.sheet.o; ACT.addCost({ plan: o.plan, amt: o.amt }); },
+  addCost: (d = {}) => { const p = d.plan && PLANS.find((x) => x.id === d.plan); const going = p && GOING[p.id] ? cur().fams.filter((f) => [...GOING[p.id]].some((m) => PEOPLE[m].fam === f)) : []; open('addCost', { what: p ? p.title : '', amount: d.amt && Number(d.amt) ? String(d.amt) : '', date: p ? p.date : today(), paidBy: myFam(), how: 'people', kidShare: 0.5, fams: going.length > 1 ? going : [...cur().fams], amts: {}, plan: p ? p.id : '' }); },
   costKids: (d) => { S.sheet.o.kidShare = Number(d.v); },
   costFam: (d) => { const o = S.sheet.o; o.fams = o.fams.includes(d.f) ? o.fams.filter((f) => f !== d.f) : cur().fams.filter((f) => f === d.f || o.fams.includes(f)); },
   saveCost: () => { const o = S.sheet.o; const amt = costNum(o.amount); if (!(o.what || '').trim()) { toast('Enter what it was'); return; } if (!(amt > 0)) { toast('Enter the amount'); return; } if (!o.fams.some((f) => f !== o.paidBy)) { toast('Pick at least one other family'); return; } if (o.how === 'amounts' && costLeft(o)) return;
