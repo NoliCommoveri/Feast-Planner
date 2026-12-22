@@ -15,7 +15,7 @@ Everything decided in Feast Planner's sessions that has to be built in **Lifehac
    - Removing a category moves its expenses to **Uncategorized**. Today they move to Other.
    - Setting more than the total says so in red and still saves.
 4. **Over budget wording** (decision 152): "Over budget by $518" in red in place of the percentage and what's left; a category reads "Over by $20". The expense saves with no extra message.
-5. **Spending past the second tithe logged** (decision 151): Lifehack now says "This is $40 more than your second tithe left" and saves the $40 as her own money. Feast Planner saves the expense and offers **Log more tithe funds?** with the difference filled in, or **Not now**. **My own money** stays as a choice under Paid with. **Open question for Jen, below.**
+5. **Spending past her second tithe** (decisions 151 and 162): Lifehack keeps counting the extra as **her own money**, as it does now. Only the wording changes, so it never says "more than your second tithe left": before saving, "$40 of this will be from your own money"; after, "Expense saved. $40 from your own money." No **Log more tithe funds?** in Lifehack. **My own money** stays under Paid with.
 
 **Already the same in Lifehack, nothing to build:** I'll cover it, for a whole family or some of its people (155); Paid for you as a gift or paid back later (156); splits even, by people with kids Full, Half or Free, or by amounts (153); Went, Watched online or Missed with its reasons (40).
 
@@ -68,7 +68,6 @@ Replaces two planned Lifehack features, **Find places with AI** and **H3 (Feast 
 
 On Feast Planner's side: its server must allow Lifehack's address to call it, and it needs the sealed wallet record in part 4 (session S10).
 
-## Open questions for Jen
+## Open question for Jen
 
-1. **Item 5:** in Lifehack, should spending past her second tithe offer **Log more tithe funds?**, or keep counting the extra as her own money? Lifehack works out second tithe from her paychecks, so it already knows the total. Recommended: keep the amount as her own money there, and only reword it.
-2. **Item 2:** decisions 59 and 142 cover the two categories; asking which holy day an Offering is for wasn't said for Lifehack. Recommended: yes, so an Offering reads the same in both.
+**Item 2:** decisions 59 and 142 cover the two categories; asking which holy day an Offering is for wasn't said for Lifehack. Recommended: yes, so an Offering reads the same in both.
