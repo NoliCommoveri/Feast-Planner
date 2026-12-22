@@ -15,7 +15,7 @@ const WIDTHS = [
   [390, 'iPhone 14/15'],
   [412, 'Pixel, Galaxy Plus'],
   [430, 'iPhone Pro Max / Plus'],
-];
+].filter(([w]) => !process.env.WIDTH || w === Number(process.env.WIDTH)); // WIDTH=320 for a quick check while fixing; the full run has none
 // CLAUDE.md 4.7: no page or sheet longer than about 1.5 screens of Jen's Galaxy S23 Ultra (824px tall),
 // rounded down to 1100px (Jen, Dec 4), raised to 1150px (Jen, Dec 5). Checked at every width, since narrow phones wrap more.
 const MAX_LEN = 1150;
@@ -253,6 +253,15 @@ const REVIEWS = {
     ['jen: friend family covered', async (p) => { await p.click('[data-act="cover"]'); if (!(await p.textContent('main')).includes('Covered by your family')) throw new Error('not covered'); }],
     ['amy: shared costs without the friend cost', async (p) => { await app(p, 'amy'); await p.click('[data-tab="wallet"]'); await p.click('[data-go="costs"]'); if ((await p.textContent('main')).includes('Mini golf')) throw new Error('another family sees it'); }],
     ['jen: split an invited plan (form)', async (p) => { await app(p, 'jen'); await p.click('[data-tab="cal"]'); await p.click('[data-go="plan"]:has-text("Lunch with friends")'); await p.click('[data-act="logExpense"]'); await p.click('[data-act="splitExpense"]'); if (await p.inputValue('[data-chead="The Lees"][data-k="kids"]') !== '3') throw new Error('count not filled in'); }],
+    // All activity (decision 158).
+    ['jen: all activity, food', async (p) => { await close(p); await app(p, 'jen'); await p.click('[data-tab="wallet"]'); await p.click('[data-go="allActivity"][data-id="Food"]'); if (await p.textContent('main .big') !== '$196') throw new Error('wrong Food total'); }],
+    ['jen: a wallet entry (form)', async (p) => { await p.click('[data-act="entry"]:has-text("Groceries")'); }],
+    ['jen: change expense (form)', async (p) => { await p.click('[data-act="changeEntry"]'); if (await p.inputValue('.sheet [data-sheet="where"]') !== 'Food City') throw new Error('not filled in'); await p.click('.numpad [data-k="⌫"]'); }],
+    ['jen: all activity, food after a change', async (p) => { await p.click('[data-act="saveExpense"]'); if (await p.textContent('main .big') !== '$95') throw new Error('change not saved'); await p.click('[data-act="undo"]'); if (await p.textContent('main .big') !== '$196') throw new Error('undo failed'); }],
+    ['jen: all activity, money in', async (p) => { await p.click('[data-act="actCat"][data-v="In"]'); }],
+    ['jen: change money in (form)', async (p) => { await p.click('[data-act="entry"] >> nth=0'); await p.click('[data-act="changeEntry"]'); }],
+    ['jen: all activity, 10 of many', async (p) => { await close(p); await app(p, 'jen'); await p.click('[data-tab="wallet"]'); for (const c of ['Gifts', 'Donate', 'Other']) { await p.$eval('[data-act="logExpense"]', (b) => b.click()); await p.click('.numpad [data-k="7"]'); await p.click(`.sheet [data-v="${c}"]`); await p.click('[data-act="saveExpense"]'); } await p.click('button[data-go="allActivity"]:not([data-id])'); if (await p.locator('main [data-act="entry"]').count() !== 10 || !(await p.$('[data-act="actMore"]'))) throw new Error('not 10 with Show more'); }],
+    ['jen: entry deleted', async (p) => { for (let i = 0; i < 3; i++) { await p.click('[data-act="entry"]:has-text("$7")'); await p.click('[data-act="deleteEntry"]'); } if (await p.$('[data-act="actMore"]')) throw new Error('not deleted'); }],
     // Paid for you (decision 156).
     ['jen: paid for you (form)', async (p) => { await close(p); await app(p, 'jen'); await p.click('[data-tab="wallet"]'); await p.click('[data-go="costs"]'); await p.click('[data-act="addGift"]'); await p.click('.sheet [data-v="The Lees"]'); await p.fill('[data-sheet="what"]', 'Dinner at the grill'); await p.fill('[data-sheet="amount"]', '64'); }],
     ['jen: paid for you, someone else (form)', async (p) => { await p.click('.sheet [data-v="*"]'); await p.fill('[data-sheet="name"]', 'The Lees'); await p.click('.sheet [data-k="repay"][data-v="1"]'); }],

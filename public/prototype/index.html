@@ -1709,20 +1709,38 @@ SCREENS.place = (id) => {
 };
 
 const wallet = () => WALLETS[S.me];
+// Every expense and money in, newest first. The wallet shows 3; All activity shows them all (Jen, Dec 22; decision 158).
+const entryId = (x) => (x.eid = x.eid || 'e' + nextId++);
+const walletEntries = () => { const w = wallet(); return [...w.spent.map((x) => ({ x, cat: x.cat, amt: -x.amount })), ...w.moves.map((x) => ({ x, cat: 'In', amt: x.amount }))].sort((a, b) => b.x.date.localeCompare(a.x.date)); };
+const findEntry = (id) => walletEntries().find((n) => n.x.eid === id);
+const entryRow = (n) => { const c = n.cat === 'In' ? ['cash', 't-green'] : catOf(n.cat).slice(1); return row({ icon: c[0], tint: c[1], name: esc(n.x.note), sub: dayShort(n.x.date), end: money(n.amt, true), attrs: `data-act="entry" data-id="${entryId(n.x)}"`, chev: true }); };
+const ACT_SHOW = 10;
+SCREENS.allActivity = (id) => {
+  const w = wallet(), all = walletEntries(), top = S.stack[S.stack.length - 1] || {};
+  const list = all.filter((n) => !id || n.cat === id), shown = list.slice(0, top.show || ACT_SHOW);
+  const total = (l) => Math.abs(Math.round(l.reduce((t, n) => t + n.amt * 100, 0)) / 100);
+  const chip = (v, i, l) => `<button class="chip ${(id || '') === v ? 'on' : ''}" data-act="actCat" data-v="${v}">${i ? ic(i) : ''}${l}</button>`;
+  const cats = CATS.filter(([c]) => c === id || w.spent.some((x) => x.cat === c));
+  return bar('All activity', '', { back: true }) + `<main class="screen">
+  <div class="chips" data-keepx="act">${chip('', '', 'All')}${chip('In', 'cash', 'Money in')}${cats.map(([c, i]) => chip(c, i, c)).join('')}</div>
+  <div class="card">${id ? `<div class="label">${id === 'In' ? 'Money in' : id}</div><div class="big">${money(total(list))}</div>` : `<div class="split"><div><div class="label">Money in</div><div class="big" style="font-size:var(--text-xl)">${money(total(all.filter((n) => n.cat === 'In')))}</div></div><i></i><div><div class="label">Spent</div><div class="big" style="font-size:var(--text-xl)">${money(total(all.filter((n) => n.cat !== 'In')))}</div></div></div>`}</div>
+  <div class="card flush">${shown.map(entryRow).join('') || '<div class="empty">Nothing logged</div>'}</div>
+  ${list.length > shown.length ? `<button class="btn quiet" data-act="actMore">Show ${Math.min(ACT_SHOW, list.length - shown.length)} more</button>` : ''}
+</main>`; };
 SCREENS.wallet = () => {
   const w = wallet();
   const spent = w.spent.reduce((t, x) => t + x.amount, 0), put = w.moves.reduce((t, x) => t + x.amount, 0);
   const pct = Math.round((spent / w.budget) * 100); // past the budget the line reads Over budget by $X in red (decision 152)
   const kids = isFull() ? famMembers(myFam()).filter((m) => isMinor(m)) : [];
-  const recent = [...w.spent.map((x) => ({ ...x, amt: -x.amount })), ...w.moves.map((x) => ({ ...x, amt: x.amount, cat: 'In' }))].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 3);
+  const recent = walletEntries().slice(0, 3);
   return bar('Feast wallet', 'wallet', { actions: act('walletSettings', 'gear', 'Wallet settings') }) + `<main class="screen">
   <div style="text-align:center;font-weight:700;color:var(--muted);font-size:var(--text-sm)">${ic('lock')} Private ${info('wallet')}</div>
   <div class="card"><div class="split"><div><div class="label">Available</div><div class="big">${money(put - spent)}</div></div><i></i><div><div class="label">Feast budget</div><div class="big" style="font-size:var(--text-xl)">${money(w.budget)}</div></div></div>
   <div class="progress ${spent > w.budget ? 'over' : ''}"><span style="width:${Math.min(100, pct)}%"></span></div>${spent > w.budget ? `<div class="sub" style="color:var(--danger);font-weight:700;font-size:var(--text-sm)">Over budget by ${money(spent - w.budget)}</div>` : `<div class="sub" style="color:var(--muted);font-size:var(--text-sm)">${pct}% used · ${money(w.budget - spent)} remaining</div>`}</div>
   ${sec('Spending by category')}
-  <div class="card flush">${CATS.filter(([c]) => w.spent.some((x) => x.cat === c)).map(([c, i, t]) => row({ icon: i, tint: t, name: c, end: money(w.spent.filter((x) => x.cat === c).reduce((s, x) => s + x.amount, 0)), chev: true, attrs: `data-act="toast" data-msg="${c}: every expense in this category"` })).join('')}</div>
-  ${sec('Recent activity', 'View all', 'data-act="toast" data-msg="All activity, newest first"')}
-  <div class="card flush">${recent.map((x) => { const c = x.cat === 'In' ? ['cash', 't-green'] : catOf(x.cat).slice(1); return row({ icon: c[0], tint: c[1], name: esc(x.note), sub: dayShort(x.date), end: money(x.amt, true) }); }).join('')}</div>
+  <div class="card flush">${CATS.filter(([c]) => w.spent.some((x) => x.cat === c)).map(([c, i, t]) => row({ icon: i, tint: t, name: c, end: money(w.spent.filter((x) => x.cat === c).reduce((s, x) => s + x.amount, 0)), chev: true, attrs: `data-go="allActivity" data-id="${c}"` })).join('')}</div>
+  ${sec('Recent activity', 'View all', 'data-go="allActivity"')}
+  <div class="card flush">${recent.map(entryRow).join('')}</div>
   ${(() => { // Shared costs and Kids' Feast money as tiles, so the wallet stays under 1150px (CLAUDE.md 4.7; review R06).
     const t = (attrs, icon, tint, name, sub) => `<button class="tile" ${attrs}><span class="sq ${tint}">${ic(icon)}</span><span>${name}<br><small>${sub}</small></span></button>`;
     return `<div class="tiles" ${kids.length ? '' : 'style="grid-template-columns:1fr"'}>${t('data-go="costs"', 'split', 't-gold', 'Shared costs', costSummary(true))}${kids.length ? t(kids.length === 1 ? `data-go="kidmoney" data-id="${kids[0].id}"` : 'data-go="kidsmoney"', 'wallet', 't-gold', "Kids' Feast money", kids.map((k) => `${esc(k.name)} ${money(kidLeft(k.id))}`).join(' · ')) : ''}</div>`; })()}
@@ -2123,15 +2141,16 @@ SHEETS.profile = () => sheetHead('My profile') + `<label class="field"><span>Nam
   <label class="field"><span>Phone ${info('contact')}</span><input class="input" inputmode="tel" value="${esc(me().phone || '')}" placeholder="Optional"></label>
   <label class="field"><span>Email for contact</span><input class="input" inputmode="email" value="${esc(me().email || '')}" placeholder="Optional"></label>
   <button class="btn main" data-act="toastClose" data-msg="Profile saved">Save</button>`;
-SHEETS.logExpense = (o) => sheetHead('Log expense') + `
+SHEETS.logExpense = (o) => sheetHead(o.eid ? 'Change expense' : 'Log expense') + `
   <div class="amount">${money(Number(o.amt || 0))}</div>
   <div class="numpad">${['1', '2', '3', '4', '5', '6', '7', '8', '9', '.', '0', '⌫'].map((k) => `<button data-act="pad" data-k="${k}">${k}</button>`).join('')}</div>
   <div class="field"><span>Category</span><div class="chips" style="flex-wrap:wrap">${CATS.map(([c, i]) => `<button class="chip ${o.cat === c ? 'on' : ''}" data-act="sheetSet" data-k="cat" data-v="${c}">${ic(i)}${c}</button>`).join('')}</div></div>
   ${holyPick(o)}
   ${whatWhere(o)}
+  ${o.eid && !(o.plan && o.cat !== 'Offering') ? `<label class="field"><span>Date</span><input class="input" type="date" data-sheet="date" value="${esc(o.date)}"></label>` : ''}
   <button class="btn quiet">${ic('print')} Add receipt photo</button>
   <button class="btn main" data-act="saveExpense">Save</button>
-  ${(() => { const p = o.plan && PLANS.find((x) => x.id === o.plan); return p && ((p.vis === 'group' && cur().fams.length > 1) || p.invitedFrom || (p.invited || []).some((i) => i.ans === 'Going')) ? `<button class="btn wide" data-act="splitExpense">${ic('split')} Split with other families</button>` : ''; })()}`;
+  ${(() => { const p = o.plan && PLANS.find((x) => x.id === o.plan); return p && !o.eid && ((p.vis === 'group' && cur().fams.length > 1) || p.invitedFrom || (p.invited || []).some((i) => i.ans === 'Going')) ? `<button class="btn wide" data-act="splitExpense">${ic('split')} Split with other families</button>` : ''; })()}`;
 SHEETS.kidSpend = (o) => sheetHead('I spent money') + `
   <div class="amount">${money(Number(o.amt || 0))}</div>
   <div class="numpad">${['1', '2', '3', '4', '5', '6', '7', '8', '9', '.', '0', '⌫'].map((k) => `<button data-act="pad" data-k="${k}">${k}</button>`).join('')}</div>
@@ -2223,7 +2242,10 @@ SHEETS.letIn = (o) => sheetHead(`${o.who}'s new phone`) + (o.step === 'call' ? `
   : `<div class="card"><b>Is ${esc(o.who)} with you?</b> ${info('letin')}</div><div class="btns"><button class="btn main" style="font-size:var(--text)" data-act="letInYes">Yes</button><button class="btn quiet" data-act="letInNo">No</button></div>` + (o.step === 'yes' ? `<div class="card"><div>Check that ${esc(o.who)}'s new phone shows:</div><div class="digits">482 913</div></div><button class="btn main" data-act="letInDone">They match: Let them in</button>` : ''));
 SHEETS.ratePlace = (o) => sheetHead(`Rate ${placeById(o.id).name}`) + rateForm(o);
 // Money into your own wallet: amount, date, optional note (Jen, Dec 19; decision 149).
-SHEETS.addMoney = (o) => sheetHead('Add money') + `
+// One wallet entry. Feast money given to a kid is changed on that kid's page, so both sides stay the same.
+SHEETS.entry = (o) => { const n = findEntry(o.id); if (!n) return ''; const x = n.x; return sheetHead(esc(x.note)) + `<div class="card"><div style="display:flex;justify-content:space-between;gap:.5rem"><b>${n.cat === 'In' ? 'Money in' : esc(n.cat)}</b><b>${money(n.amt, true)}</b></div><div class="sub" style="color:var(--muted);font-size:var(--text-sm)">${[dayShort(x.date), x.where, x.plan ? planTitle(x.plan) : ''].filter(Boolean).map(esc).join(' · ')}</div></div>
+  ${x.kid ? `<div class="card flush">${row({ icon: 'wallet', tint: 't-gold', name: `${esc(PEOPLE[x.kid].name)}'s Feast money`, attrs: `data-go="kidmoney" data-id="${x.kid}"`, chev: true })}</div>` : `<div class="btns two"><button class="btn" data-act="changeEntry" data-id="${x.eid}">${ic('edit')} Change</button><button class="btn quiet" data-act="deleteEntry" data-id="${x.eid}">${ic('trash')} Delete</button></div>`}`; };
+SHEETS.addMoney = (o) => sheetHead(o.eid ? 'Change money in' : 'Add money') + `
   <div class="amount">${money(Number(o.amt || 0))}</div>
   <div class="numpad">${['1', '2', '3', '4', '5', '6', '7', '8', '9', '.', '0', '⌫'].map((k) => `<button data-act="pad" data-k="${k}">${k}</button>`).join('')}</div>
   <div class="cols"><label class="field"><span>Date</span><input class="input" type="date" data-sheet="date" value="${esc(o.date || today())}"></label><label class="field"><span>Note (optional)</span><input class="input" maxlength="40" placeholder="From paycheck" data-sheet="note" value="${esc(o.note || '')}"></label></div>
@@ -2452,7 +2474,7 @@ function render() {
   root.innerHTML = demoBar() + html + sheet.replace('class="sheet" data-stop', `class="sheet" data-stop data-k="${S.sheet ? S.sheet.k : ''}"`) + pop + toast;
   const newSheet = root.querySelector('.sheet');
   if (sameSheet && newSheet) { keys(newSheet).forEach(([el, k]) => { if (kept[k] !== undefined) el.value = kept[k]; }); newSheet.scrollTop = scroll; }
-  slidersReady();
+  slidersReady(); chipsReady();
   placeNow();
 }
 
@@ -2526,20 +2548,26 @@ const ACT = {
   logExpense: (d) => open('logExpense', { amt: d.amt ? String(d.amt) : '', what: d.what || '', cat: d.cat || 'Food', hd: d.hd || '', plan: d.plan || '' }),
   pad: (d) => { const o = S.sheet.o; let a = String(o.amt || ''); if (d.k === '⌫') a = a.slice(0, -1); else if (!(d.k === '.' && a.includes('.')) && !(a.includes('.') && a.split('.')[1].length >= 2)) a += d.k; o.amt = a; },
   addMoney: (d = {}) => open('addMoney', { amt: d.amt ? String(d.amt) : '', date: today(), note: '' }),
-  saveMoney: () => { const o = S.sheet.o; const w = wallet(); const amt = Number(o.amt || 0); if (!w) return; if (!amt) { toast('Enter an amount'); return; } close(); const x = { date: o.date || today(), amount: amt, note: (o.note || '').trim() || 'Money in' }; w.moves.unshift(x); toast(`${money(amt)} added`, () => w.moves.splice(w.moves.indexOf(x), 1)); },
+  saveMoney: () => { const o = S.sheet.o; const w = wallet(); const amt = Number(o.amt || 0); if (!w) return; if (!amt) { toast('Enter an amount'); return; } close(); const x = { date: o.date || today(), amount: amt, note: (o.note || '').trim() || 'Money in' }; if (o.eid) { const old = findEntry(o.eid).x; const was = { ...old }; Object.assign(old, x); toast('Saved', () => Object.assign(old, was)); return; } w.moves.unshift(x); toast(`${money(amt)} added`, () => w.moves.splice(w.moves.indexOf(x), 1)); },
   saveExpense: () => {
-    const o = S.sheet.o; const w = wallet(); if (!w) return; if (o.cat === 'Offering' && !o.hd) { toast('Pick First holy day or Last Great Day'); return; } close();
-    const x = { date: (o.cat !== 'Offering' && o.plan && planDate(o.plan)) || today(), cat: o.cat || 'Food', hd: o.hd, amount: Number(o.amt || 0), note: o.cat === 'Offering' ? holyNote(o) : (o.what || '').trim() || o.cat || 'Expense', where: o.cat === 'Offering' ? '' : o.plan ? planWhere(o.plan) : (o.where || '').trim(), plan: o.cat === 'Offering' ? '' : o.plan || '' };
-    w.spent.unshift(x);
+    const o = S.sheet.o; const w = wallet(); if (!w) return; if (!Number(o.amt || 0)) { toast('Enter an amount'); return; } if (o.cat === 'Offering' && !o.hd) { toast('Pick First holy day or Last Great Day'); return; } close();
+    const off = o.cat === 'Offering'; const old = o.eid && findEntry(o.eid).x; const was = old && { ...old };
+    const x = { date: (!off && o.plan && planDate(o.plan)) || o.date || today(), cat: o.cat || 'Food', hd: o.hd, amount: Number(o.amt || 0), note: off ? holyNote(o) : (o.what || '').trim() || o.cat || 'Expense', where: off ? '' : o.plan ? planWhere(o.plan) : (o.where || '').trim(), plan: off ? '' : o.plan || '' };
+    if (old) Object.assign(old, x); else w.spent.unshift(x);
     const left = w.moves.reduce((t, m) => t + m.amount, 0) - w.spent.reduce((t, m) => t + m.amount, 0);
-    if (left < 0) open('moreFunds', { amt: -left }); else toast('Expense saved', () => w.spent.splice(w.spent.indexOf(x), 1));
+    if (left < 0 && (!old || x.amount > was.amount)) open('moreFunds', { amt: -left }); else toast('Expense saved', () => { if (old) Object.assign(old, was); else w.spent.splice(w.spent.indexOf(x), 1); });
   },
+  entry: (d) => open('entry', { id: d.id }),
+  actCat: (d) => { S.stack[S.stack.length - 1] = { r: 'allActivity', id: d.v }; },
+  actMore: () => { const t = S.stack[S.stack.length - 1]; t.show = (t.show || ACT_SHOW) + ACT_SHOW; },
+  changeEntry: (d) => { const { x, cat } = findEntry(d.id); if (cat === 'In') open('addMoney', { eid: d.id, amt: String(x.amount), date: x.date, note: x.note }); else open('logExpense', { eid: d.id, amt: String(x.amount), cat, hd: x.hd || '', plan: x.plan || '', what: cat === 'Offering' || x.note === cat ? '' : x.note, where: x.where || '', date: x.date }); },
+  deleteEntry: (d) => { const n = findEntry(d.id); const l = n.cat === 'In' ? wallet().moves : wallet().spent; const i = l.indexOf(n.x); l.splice(i, 1); close(); toast('Deleted', () => l.splice(i, 0, n.x)); },
   kidSpend: (d = {}) => open('kidSpend', { amt: '', cat: d.cat || 'Fun', hd: d.hd || '', plan: d.plan || '' }),
   saveKidSpend: () => { const o = S.sheet.o; if (!Number(o.amt || 0)) { toast('Enter an amount'); return; } if (o.cat === 'Offering' && !o.hd) { toast('Pick First holy day or Last Great Day'); return; } close(); const x = { date: (o.cat !== 'Offering' && o.plan && planDate(o.plan)) || today(), kind: 'spent', cat: o.cat, hd: o.hd, amount: Number(o.amt || 0), note: o.cat === 'Offering' ? holyNote(o) : (o.what || '').trim() || o.cat, where: o.cat === 'Offering' ? '' : o.plan ? planWhere(o.plan) : (o.where || '').trim(), plan: o.cat === 'Offering' ? '' : o.plan || '' }; KIDMONEY[S.me].unshift(x); if (kidLeft(S.me) < 0) open('moreFunds', { amt: -kidLeft(S.me), kid: true }); else toast('Saved', () => KIDMONEY[S.me].splice(KIDMONEY[S.me].indexOf(x), 1)); },
   kidGot: (d = {}) => open('kidGot', { amt: d.amt ? String(d.amt) : '', src: 'gift' }),
   saveKidGot: () => { const o = S.sheet.o; const amt = Number(o.amt || 0); if (!amt) { toast('Enter an amount'); return; } if (o.src === 'gift' && !(o.from || '').trim()) { toast('Enter who the gift is from'); return; } close(); const x = { date: today(), kind: 'in', src: o.src, from: (o.from || '').trim(), amount: amt }; KIDMONEY[S.me].unshift(x); toast('Saved', () => KIDMONEY[S.me].splice(KIDMONEY[S.me].indexOf(x), 1)); },
   giveKid: (d) => open('giveKid', { id: d.id, amt: '' }),
-  saveGive: (d) => { const o = S.sheet.o; const amt = Number(o.amt || 0); const src = o.src || 'me'; if (!amt) { toast('Enter an amount'); return; } if (src === 'gift' && !(o.from || '').trim()) { toast('Enter who the gift is from'); return; } close(); KIDMONEY[d.id].unshift({ date: today(), kind: 'in', src, from: src === 'me' ? myName() : (o.from || '').trim(), amount: amt }); if (src === 'me' && wallet()) wallet().spent.unshift({ date: today(), cat: 'Gifts', amount: amt, note: `Gave ${PEOPLE[d.id].name} Feast money` }); toast(`${money(amt)} added to ${PEOPLE[d.id].name}'s Feast money`); },
+  saveGive: (d) => { const o = S.sheet.o; const amt = Number(o.amt || 0); const src = o.src || 'me'; if (!amt) { toast('Enter an amount'); return; } if (src === 'gift' && !(o.from || '').trim()) { toast('Enter who the gift is from'); return; } close(); KIDMONEY[d.id].unshift({ date: today(), kind: 'in', src, from: src === 'me' ? myName() : (o.from || '').trim(), amount: amt }); if (src === 'me' && wallet()) wallet().spent.unshift({ date: today(), cat: 'Gifts', amount: amt, note: `Gave ${PEOPLE[d.id].name} Feast money`, kid: d.id }); toast(`${money(amt)} added to ${PEOPLE[d.id].name}'s Feast money`); },
   fixKid: (d) => { const [x] = KIDMONEY[d.id].splice(Number(d.i), 1); toast('Entry removed', () => KIDMONEY[d.id].splice(Number(d.i), 0, x)); },
   sendMsg: (d) => { const w = (S.drafts[d.id] || '').trim(); if (!w) { toast('Type a message'); return; } (CHATS[d.id] = CHATS[d.id] || []).push({ by: S.me, words: w, when: 'Just now', t: msgT++ }); S.drafts[d.id] = ''; },
   muteChat: (d) => { if (S.muted.has(d.id)) { S.muted.delete(d.id); toast('Alerts on for this chat'); } else { S.muted.add(d.id); toast('Chat muted. New messages still show in Social.'); } },
@@ -2697,6 +2725,10 @@ const ACT = {
 const slideStep = (track) => { const c = track.children[0]; return c ? c.getBoundingClientRect().width + (parseFloat(getComputedStyle(track).columnGap) || 12) : 300; };
 const slideUpdate = (sl) => { const track = sl.querySelector('.track'); const n = track.children.length; if (!n) return; const w = slideStep(track); const visible = Math.max(1, Math.floor((track.clientWidth + (parseFloat(getComputedStyle(track).columnGap) || 0) + 2) / w)); const first = Math.round(track.scrollLeft / w) + 1; const max = track.scrollWidth - track.clientWidth - 2;
   sl.querySelector('.count').textContent = n > visible ? `${Math.min(first, n)} / ${n}` : ''; sl.querySelector('.prev').disabled = track.scrollLeft <= 2; sl.querySelector('.next').disabled = track.scrollLeft >= max; sl.querySelector('.arrows').style.visibility = n > visible ? 'visible' : 'hidden'; if (sl.classList.contains('people')) sl.querySelector('.slider-ctl').style.display = n > visible ? '' : 'none'; };
+// A chip row that slides keeps its place through a redraw, and the picked chip is always in view.
+const chipX = {};
+const chipsReady = () => root.querySelectorAll('[data-keepx]').forEach((c) => { c.scrollLeft = chipX[c.dataset.keepx] || 0; const on = c.querySelector('.on'); if (!on) return; const a = on.getBoundingClientRect(), b = c.getBoundingClientRect(); if (a.left < b.left) c.scrollLeft -= b.left - a.left + 8; else if (a.right > b.right) c.scrollLeft += a.right - b.right + 8; });
+root.addEventListener('scroll', (e) => { if (e.target.dataset?.keepx) chipX[e.target.dataset.keepx] = e.target.scrollLeft; }, true);
 const slidersReady = () => root.querySelectorAll('[data-slider]').forEach((sl) => { const track = sl.querySelector('.track'); const k = sl.dataset.slider; if (S.slides[k]) track.scrollLeft = S.slides[k]; slideUpdate(sl); });
 root.addEventListener('scroll', (e) => { const tr = e.target; if (!tr.classList || !tr.classList.contains('track')) return; const sl = tr.closest('[data-slider]'); S.slides[sl.dataset.slider] = tr.scrollLeft; requestAnimationFrame(() => slideUpdate(sl)); }, true);
 addEventListener('resize', () => root.querySelectorAll('[data-slider]').forEach(slideUpdate));
