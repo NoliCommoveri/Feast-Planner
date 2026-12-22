@@ -243,6 +243,15 @@ const REVIEWS = {
     ['jen: a shared cost', async (p) => { await p.click('[data-go="cost"] >> nth=1'); }],
     ['jen: log expense on a group plan (form)', async (p) => { await app(p, 'jen'); await p.click('[data-tab="cal"]'); await p.click('[data-go="plan"]:has-text("Water park")'); await p.click('[data-act="logExpense"]'); for (const k of ['1', '8', '0']) await p.click(`.numpad [data-k="${k}"]`); }],
     ['jen: split with other families (form)', async (p) => { await p.click('[data-act="splitExpense"]'); }],
+    // Paid for you (decision 156).
+    ['jen: paid for you (form)', async (p) => { await close(p); await app(p, 'jen'); await p.click('[data-tab="wallet"]'); await p.click('[data-go="costs"]'); await p.click('[data-act="addGift"]'); await p.click('.sheet [data-v="The Lees"]'); await p.fill('[data-sheet="what"]', 'Dinner at the grill'); await p.fill('[data-sheet="amount"]', '64'); }],
+    ['jen: paid for you, someone else (form)', async (p) => { await p.click('.sheet [data-v="*"]'); await p.fill('[data-sheet="name"]', 'The Lees'); await p.click('.sheet [data-k="repay"][data-v="1"]'); }],
+    ['jen: shared costs with paid for you', async (p) => { await p.click('[data-act="saveGift"]'); }],
+    ['jen: paid for you, opened (form)', async (p) => { await p.click('[data-act="gift"]:has-text("Dinner at the grill")'); }],
+    ['jen: change paid for you (form)', async (p) => { await p.click('.sheet [data-act="addGift"]'); if (await p.inputValue('[data-sheet="amount"]') !== '64') throw new Error('Change did not fill in'); await p.click('[data-act="saveGift"]'); await p.click('[data-act="gift"]:has-text("Dinner at the grill")'); }],
+    ['jen: log it in your wallet? (form)', async (p) => { await p.click('[data-act="giftPaid"]'); }],
+    ['jen: log expense, filled in (form)', async (p) => { await p.click('.sheet [data-act="logExpense"]'); if (!(await p.textContent('.sheet .amount')).includes('64')) throw new Error('Log expense did not fill in'); }],
+    ['jen: shared costs, paid back', async (p) => { await p.click('[data-act="saveExpense"]'); await close(p); if (!(await p.textContent('main')).includes('Paid back')) throw new Error('not paid back'); }],
     // I'll cover it (decision 155).
     ['jen: a cost her family paid', async (p) => { await close(p); await app(p, 'jen'); await p.click('[data-tab="wallet"]'); await p.click('[data-go="costs"]'); await p.click('[data-go="cost"]:has-text("Water park tickets")'); }],
     ['jen: i will cover it (form)', async (p) => { await p.click('[data-act="cover"][data-f="millers"]'); await p.click('.sheet [data-m="amy"]'); await p.click('.sheet [data-m="dan"]'); }],

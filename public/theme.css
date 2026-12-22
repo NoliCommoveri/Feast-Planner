@@ -417,3 +417,5 @@ button.slide-card { cursor: pointer; }
   .tiles.kidcats .tile { min-height: 4.6rem; flex-direction: column; justify-content: center; text-align: center; padding: 0.5rem 0.1rem; font-size: 0.8rem; letter-spacing: -0.01em; }
   .tiles.kidcats .tile .sq { width: auto; height: auto; }
 }
+/* Words over the amount (You owe / $110.13) on narrow phones, so the name keeps its room. */
+@media (max-width: 399px) { .stack { display: block; white-space: normal; text-align: right; max-width: 4.6rem; } }
