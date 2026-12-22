@@ -262,6 +262,17 @@ const REVIEWS = {
     ['jen: change money in (form)', async (p) => { await p.click('[data-act="entry"] >> nth=0'); await p.click('[data-act="changeEntry"]'); }],
     ['jen: all activity, 10 of many', async (p) => { await close(p); await app(p, 'jen'); await p.click('[data-tab="wallet"]'); for (const c of ['Gifts', 'Donate', 'Other']) { await p.$eval('[data-act="logExpense"]', (b) => b.click()); await p.click('.numpad [data-k="7"]'); await p.click(`.sheet [data-v="${c}"]`); await p.click('[data-act="saveExpense"]'); } await p.click('button[data-go="allActivity"]:not([data-id])'); if (await p.locator('main [data-act="entry"]').count() !== 10 || !(await p.$('[data-act="actMore"]'))) throw new Error('not 10 with Show more'); }],
     ['jen: entry deleted', async (p) => { for (let i = 0; i < 3; i++) { await p.click('[data-act="entry"]:has-text("$7")'); await p.click('[data-act="deleteEntry"]'); } if (await p.$('[data-act="actMore"]')) throw new Error('not deleted'); }],
+    // Feast budget and category budgets (decision 159).
+    ['jen: feast budget', async (p) => { await close(p); await app(p, 'jen'); await p.click('[data-tab="wallet"]'); await p.click('.plain[data-go="budget"]'); if (!(await p.textContent('[data-budlist]')).includes('$450')) throw new Error('Uncategorized is wrong'); }],
+    ['jen: feast budget, slider and box in step', async (p) => { await p.locator('[data-bud="total"]').fill('3000'); if (await p.inputValue('[data-budbox="total"]') !== '3,000') throw new Error('box did not follow'); await p.fill('[data-budbox="total"]', '2500'); if (await p.inputValue('[data-bud="total"]') !== '2500') throw new Error('slider did not follow'); if (!(await p.textContent('[data-budlist]')).includes('of $1,000')) throw new Error('percent did not follow'); await p.fill('[data-budbox="total"]', '2000'); }],
+    ['jen: add category (form)', async (p) => { await p.click('main > [data-act="catBudget"]'); await p.fill('[data-sheet="name"]', 'Souvenirs'); await p.locator('[data-bud="cat"]').fill('10'); if (await p.inputValue('[data-budbox="amt"]') !== '200') throw new Error('amount did not follow'); }],
+    ['jen: add category by dollars, over budget (form)', async (p) => { await p.fill('[data-budbox="amt"]', '600'); if (await p.inputValue('[data-budbox="pct"]') !== '30' || !(await p.textContent('.sheet .seg .on')).includes('Dollar')) throw new Error('percent did not follow'); if (!(await p.textContent('[data-budleft]')).includes('$150 over')) throw new Error('no over line'); }],
+    ['jen: feast budget with a new category over', async (p) => { await p.click('[data-act="saveCat"]'); }],
+    ['jen: change her category (form)', async (p) => { await p.click('[data-act="catBudget"][data-c="Souvenirs"]'); await p.fill('[data-budbox="amt"]', '125'); }],
+    ['jen: log expense in her category (form)', async (p) => { await p.click('[data-act="saveCat"]'); await p.click('[data-tab="wallet"]'); await p.$eval('[data-act="logExpense"]', (b) => b.click()); await p.click('.numpad [data-k="9"]'); await p.click('.sheet [data-v="Souvenirs"]'); }],
+    ['jen: no budget opened', async (p) => { await p.click('[data-act="saveExpense"]'); await p.click('.plain[data-go="budget"]'); await p.click('main [data-act="fold"], main .fold button'); }],
+    ['jen: category removed, spending uncategorized', async (p) => { await p.click('[data-act="catBudget"][data-c="Souvenirs"]'); await p.click('[data-act="removeCat"]'); await p.click('[data-go="allActivity"]:has-text("Uncategorized")'); if (await p.textContent('main .big') !== '$34') throw new Error('Uncategorized spending is wrong'); await p.click('[data-act="undo"]'); }],
+    ['jen: wallet settings (form)', async (p) => { await app(p, 'jen'); await p.click('[data-tab="wallet"]'); await p.click('[data-act="walletSettings"]'); }],
     // Paid for you (decision 156).
     ['jen: paid for you (form)', async (p) => { await close(p); await app(p, 'jen'); await p.click('[data-tab="wallet"]'); await p.click('[data-go="costs"]'); await p.click('[data-act="addGift"]'); await p.click('.sheet [data-v="The Lees"]'); await p.fill('[data-sheet="what"]', 'Dinner at the grill'); await p.fill('[data-sheet="amount"]', '64'); }],
     ['jen: paid for you, someone else (form)', async (p) => { await p.click('.sheet [data-v="*"]'); await p.fill('[data-sheet="name"]', 'The Lees'); await p.click('.sheet [data-k="repay"][data-v="1"]'); }],
@@ -339,21 +350,26 @@ const probe = (longOk) => {
   if (shots) fs.mkdirSync(shots, { recursive: true });
   const b = await chromium.launch();
   const problems = [], errors = [], failed = [];
-  for (const [w, label] of WIDTHS) {
+  // Three widths at a time, each on its own page, so a full run stays short.
+  const queue = [...WIDTHS];
+  const one = async ([w, label]) => {
     const p = await b.newPage({ viewport: { width: w, height: 824 } });
     p.setDefaultTimeout(4000);
     // ZOOM=1.2 adds the bigger text many phones use (Android font size, an in-app browser's text zoom): Jen's phone shows text larger than default (Dec 5).
     if (process.env.ZOOM) await p.addInitScript((z) => { document.addEventListener('DOMContentLoaded', () => { document.documentElement.style.fontSize = `${106.25 * z}%`; }); }, Number(process.env.ZOOM));
     p.on('pageerror', (e) => errors.push(`${w}px: ${e.message}`));
     await p.goto('file://' + path.join(__dirname, '..', 'public', 'prototype', 'index.html'));
+    if (errors.length) { console.log('ERROR ' + errors[0] + ' (the page did not load)'); process.exit(1); }
     for (const [name, run] of steps) {
+      if (process.env.STEPS) console.log(`${w}px ${name}`); // STEPS=1 shows where a run is
       try { await run(p); } catch (e) { failed.push(`${w}px ${name}: ${e.message.split('\n')[0]}`); continue; }
       const bad = await p.evaluate(probe, !!process.env.ZOOM || /show more|\(form\)|calendar|: cal$|\(opened\)|\(printout\)/i.test(name)); // the Calendar's day holds a whole day (decision 102); a collapse the reader opened may run long; // length is judged at the default text size // after Show more the reader asked for the rest; forms are exempt (4.7)
       bad.forEach((x) => problems.push(`${w}px (${label}) · ${name}: ${x}`));
       if (shots && (w === 320 || w === 430)) await p.screenshot({ path: path.join(shots, `${w}-${name.replace(/[^a-z0-9]+/gi, '-')}.png`), fullPage: true });
     }
     await p.close();
-  }
+  };
+  await Promise.all([1, 2, 3].map(async () => { while (queue.length) await one(queue.shift()); }));
   await b.close();
   console.log(`${review}: ${steps.length} screens × ${WIDTHS.length} widths (${WIDTHS.map(([w]) => w).join(', ')}px).`);
   console.log(`Script errors ${errors.length} · steps that couldn't run ${failed.length} · problems ${problems.length}`);

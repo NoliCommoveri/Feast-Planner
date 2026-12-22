@@ -168,14 +168,23 @@ const NOT_GOING = { a6: new Set(), a1: new Set(['pop']), a2: new Set(), a5: new 
 
 // ---------- money ----------
 const WALLETS = {
-  jen: { budget: 2000, moves: [{ date: '2027-09-03', amount: 200, note: 'Added from paycheck' }, { date: '2027-08-20', amount: 1800, note: 'Saved for the Feast' }], spent: [{ date: addDays(FEAST.start, 1), cat: 'Food', amount: 48, note: 'Family dinner', where: 'The Mountain Grill' }, { date: '2027-02-20', cat: 'Lodging', amount: 500, note: 'Cabin deposit' }, { date: addDays(FEAST.start, -1), cat: 'Travel', amount: 75, note: 'Gas' }, { date: addDays(FEAST.start, 1), cat: 'Food', amount: 112, note: 'Groceries', where: 'Food City' }, { date: addDays(FEAST.start, 1), cat: 'Food', amount: 36, note: 'Lunch', where: 'Riverside Café', plan: 'p4' }, { date: addDays(FEAST.start, 1), cat: 'Entertainment', amount: 25, note: 'Museum' }] },
+  jen: { budget: 2000, alloc: { Lodging: { by: 'pct', v: 40 }, Food: { by: 'pct', v: 30 }, Travel: { by: 'amt', v: 150 } }, moves: [{ date: '2027-09-03', amount: 200, note: 'Added from paycheck' }, { date: '2027-08-20', amount: 1800, note: 'Saved for the Feast' }], spent: [{ date: addDays(FEAST.start, 1), cat: 'Food', amount: 48, note: 'Family dinner', where: 'The Mountain Grill' }, { date: '2027-02-20', cat: 'Lodging', amount: 500, note: 'Cabin deposit' }, { date: addDays(FEAST.start, -1), cat: 'Travel', amount: 75, note: 'Gas' }, { date: addDays(FEAST.start, 1), cat: 'Food', amount: 112, note: 'Groceries', where: 'Food City' }, { date: addDays(FEAST.start, 1), cat: 'Food', amount: 36, note: 'Lunch', where: 'Riverside Café', plan: 'p4' }, { date: addDays(FEAST.start, 1), cat: 'Entertainment', amount: 25, note: 'Museum' }] },
   amy: { budget: 1500, moves: [{ date: '2027-09-01', amount: 1500, note: 'Saved for the Feast' }], spent: [{ date: addDays(FEAST.start, 0), cat: 'Food', amount: 96, note: 'Dinner' }, { date: '2027-03-01', cat: 'Lodging', amount: 540, note: 'Cabin share' }] },
   tyler: { budget: 600, moves: [{ date: '2027-09-05', amount: 600, note: 'Saved for the Feast' }], spent: [{ date: addDays(FEAST.start, 0), cat: 'Lodging', amount: 270, note: 'Room deposit' }] },
   pop: { budget: 400, moves: [{ date: '2027-09-10', amount: 400, note: 'Saved for the Feast' }], spent: [{ date: addDays(FEAST.start, 1), cat: 'Food', amount: 18, note: 'Lunch' }] },
 };
 // Offering (decision 59) and Donate, for local charities (Jen, Dec 15; decision 142). Both go into Lifehack too (CLAUDE.md 1d).
 const CATS = [['Lodging', 'bed', 't-blue'], ['Food', 'fork', 't-orange'], ['Travel', 'car', 't-green'], ['Entertainment', 'mountain', 't-green'], ['Gifts', 'gift', 't-gold'], ['Offering', 'wheat', 't-gold'], ['Donate', 'heart', 't-gold'], ['Other', 'dots', 't-blue']];
-const catOf = (name) => CATS.find((c) => c[0] === name) || CATS.find((c) => c[0] === 'Other');
+// Your own categories go before Other; Uncategorized is last (Jen, Dec 22; decision 159).
+const UNCAT = 'Uncategorized';
+const cats = () => { const own = ((WALLETS[S.me] || {}).own || []).map((n) => [n, 'tag', 't-blue']); return [...CATS.slice(0, -1), ...own, CATS[CATS.length - 1]]; };
+const catOf = (name) => (name === UNCAT ? [UNCAT, 'wallet', 't-blue'] : cats().find((c) => c[0] === name) || CATS.find((c) => c[0] === 'Other'));
+// A category's budget is a percent of the Feast budget (follows it when it changes) or a dollar amount (stays).
+const cents2 = (v) => Math.round((v || 0) * 100) / 100;
+const allocAmt = (w, c) => { const a = (w.alloc || {})[c]; return !a ? 0 : cents2(a.by === 'pct' ? (w.budget * a.v) / 100 : a.v); };
+const allocSum = (w, skip) => cents2(Object.keys(w.alloc || {}).filter((c) => c !== skip).reduce((t, c) => t + allocAmt(w, c), 0));
+const spentIn = (w, c) => cents2(w.spent.filter((x) => (c === UNCAT ? !allocAmt(w, x.cat) : x.cat === c)).reduce((t, x) => t + x.amount, 0));
+const catEnd = (w, c) => { const b = c === UNCAT ? Math.max(0, cents2(w.budget - allocSum(w))) : allocAmt(w, c); const sp = spentIn(w, c); return !b && c !== UNCAT ? money(sp) : sp > b ? `<span style="color:var(--danger)">${money(sp)}<small style="color:inherit">Over by ${money(cents2(sp - b))}</small></span>` : `${money(sp)}<small>of ${money(b)}</small>`; };
 // An offering is for the first holy day or the Last Great Day (Jen, Dec 15; decision 143).
 const HOLY = [['first', 'First holy day'], ['lgd', 'Last Great Day']];
 const holyOf = (d) => (d === FEAST.start ? 'first' : d === FEAST.end ? 'lgd' : '');
@@ -296,6 +305,7 @@ const contacts = () => [
 
 // ---------- help behind the ⓘ (business style; CLAUDE.md section 4) ----------
 const INFO = {
+  budget: ['Feast budget', 'A percentage changes with your Feast budget; a dollar amount stays the same. Uncategorized is the budget not assigned to a category. Spending in a category without a budget counts there.'],
   wallet: ['Private wallet', 'Your wallet is encrypted on your phones. Nobody else can see it, including your family and the server.'],
   kidPhone: ['Setting up a kid\'s phone', "On the kid's phone, open feast.immotus.app and tap I'm a kid. Type the code it shows here. When both phones show the same 6 digits, tap Yes."],
   born: ['Birth date', 'Optional. With a birth date, kid or adult for costs works itself out, and a kid becomes an adult at 18. Without one, a parent picks.'],
@@ -757,31 +767,60 @@ const entryId = (x) => (x.eid = x.eid || 'e' + nextId++);
 const walletEntries = () => { const w = wallet(); return [...w.spent.map((x) => ({ x, cat: x.cat, amt: -x.amount })), ...w.moves.map((x) => ({ x, cat: 'In', amt: x.amount }))].sort((a, b) => b.x.date.localeCompare(a.x.date)); };
 const findEntry = (id) => walletEntries().find((n) => n.x.eid === id);
 const entryRow = (n) => { const c = n.cat === 'In' ? ['cash', 't-green'] : catOf(n.cat).slice(1); return row({ icon: c[0], tint: c[1], name: esc(n.x.note), sub: dayShort(n.x.date), end: money(n.amt, true), attrs: `data-act="entry" data-id="${entryId(n.x)}"`, chev: true }); };
+// Slider on top, boxes under it, always in step (Jen, Dec 22; decision 159). Moving or typing never redraws the page.
+const BUD_MAX = 10000;
+const slide = (v, max, step, attrs, label) => `<input type="range" class="range" min="0" max="${max}" step="${step}" value="${Math.min(v, max)}" style="--p:${max ? Math.min(100, (v / max) * 100) : 0}%" ${attrs} aria-label="${label}">`;
+const pctOf = (w, v) => (w.budget ? Math.round((v / w.budget) * 1000) / 10 : 0);
+const boxNum = (v) => (v ? Number(v).toLocaleString('en-US') : '');
+const budList = (w) => { const left = cents2(w.budget - allocSum(w)); const all = cats(); const on = all.filter(([c]) => allocAmt(w, c)), off = all.filter(([c]) => !allocAmt(w, c));
+  const r1 = ([c, i, t]) => { const a = (w.alloc || {})[c]; return row({ icon: i, tint: t, name: esc(c), sub: a && allocAmt(w, c) ? `${pctOf(w, allocAmt(w, c))}%` : 'No budget', end: catEnd(w, c), attrs: `data-act="catBudget" data-c="${esc(c)}"`, chev: true }); };
+  return `${left < 0 ? `<div class="sub" style="color:var(--danger);font-weight:700;font-size:var(--text-sm)">Categories are ${money(-left)} over your Feast budget</div>` : ''}
+  <div class="card flush">${on.map(r1).join('')}${row({ icon: 'wallet', tint: 't-blue', name: UNCAT, sub: `${pctOf(w, Math.max(0, left))}%`, end: catEnd(w, UNCAT), attrs: `data-go="allActivity" data-id="${UNCAT}"`, chev: true })}</div>
+  ${off.length ? `<div class="card">${fold('noBudget', 'No budget', off.length, `<div class="flush">${off.map(r1).join('')}</div>`)}</div>` : ''}`; };
+SCREENS.budget = () => { const w = wallet(); return bar('Feast budget', '', { back: true, actions: info('budget') }) + `<main class="screen">
+  <div class="card">${slide(w.budget, BUD_MAX, 50, 'data-bud="total"', 'Feast budget')}<div class="ends"><span>$0</span><span>${money(BUD_MAX)}+</span></div>
+  <label class="field"><span>Feast budget</span><span class="affix"><b>$</b><input class="input" inputmode="decimal" maxlength="9" data-budbox="total" value="${boxNum(w.budget)}" placeholder="0"></span></label></div>
+  ${sec('Categories')}
+  <div data-budlist style="display:grid;grid-template-columns:minmax(0,1fr);gap:.6rem">${budList(w)}</div>
+  <button class="btn main" data-act="catBudget">${ic('plus')} Add category</button>
+</main>`; };
+// A category's sheet: percent or dollars, from the slider or either box. New: name it first.
+const catVals = (o) => { const w = wallet(); const v = costNum(o.v); return o.by === 'pct' ? { pct: v, amt: cents2((w.budget * v) / 100) } : { pct: w.budget ? Math.round((v / w.budget) * 1000) / 10 : 0, amt: v }; };
+const catLeft = (o) => { const w = wallet(); const l = cents2(w.budget - allocSum(w, o.c) - catVals(o).amt); return l < 0 ? `${money(-l)} over your Feast budget` : `${UNCAT}: ${money(l)}`; };
+const setRange = (el, v) => { if (!el) return; el.value = Math.min(v, Number(el.max)); el.style.setProperty('--p', `${Math.min(100, (v / Number(el.max)) * 100)}%`); };
+const budLive = (t) => {
+  if (t.dataset.bud === 'total' || t.dataset.budbox === 'total') { const w = wallet(); const box = t.dataset.budbox; w.budget = cents2(Math.max(0, costNum(t.value))); if (box) setRange(root.querySelector('[data-bud="total"]'), w.budget); else { t.style.setProperty('--p', `${(w.budget / BUD_MAX) * 100}%`); root.querySelector('[data-budbox="total"]').value = boxNum(w.budget); } root.querySelector('[data-budlist]').innerHTML = budList(w); return; }
+  const o = S.sheet?.o; if (!o) return; const w = wallet(); const k = t.dataset.budbox;
+  if (k && k !== o.by) { // typing in the other box switches Budget by to match
+    o.by = k; const sl = root.querySelector('[data-bud="cat"]'); sl.max = k === 'pct' ? 100 : Math.max(w.budget, 100); sl.step = k === 'pct' ? 1 : 5; const e = sl.nextElementSibling.children; e[0].textContent = k === 'pct' ? '0%' : '$0'; e[1].textContent = k === 'pct' ? '100%' : money(Number(sl.max)); root.querySelectorAll('[data-budby] button').forEach((b) => b.classList.toggle('on', b.dataset.v === k)); }
+  o.v = String(Math.max(0, costNum(t.value))); const x = catVals(o);
+  ['pct', 'amt'].forEach((b) => { if (b !== k) root.querySelector(`[data-budbox="${b}"]`).value = b === 'amt' ? boxNum(x[b]) : x[b] || ''; });
+  setRange(root.querySelector('[data-bud="cat"]'), x[o.by]); const l = root.querySelector('[data-budleft]'); l.textContent = catLeft(o); l.style.color = l.textContent.includes('over') ? 'var(--danger)' : 'var(--muted)'; };
 const ACT_SHOW = 10;
 SCREENS.allActivity = (id) => {
   const w = wallet(), all = walletEntries(), top = S.stack[S.stack.length - 1] || {};
-  const list = all.filter((n) => !id || n.cat === id), shown = list.slice(0, top.show || ACT_SHOW);
+  const list = all.filter((n) => !id || (id === UNCAT ? n.cat !== 'In' && !allocAmt(w, n.cat) : n.cat === id)), shown = list.slice(0, top.show || ACT_SHOW);
   const total = (l) => Math.abs(Math.round(l.reduce((t, n) => t + n.amt * 100, 0)) / 100);
   const chip = (v, i, l) => `<button class="chip ${(id || '') === v ? 'on' : ''}" data-act="actCat" data-v="${v}">${i ? ic(i) : ''}${l}</button>`;
-  const cats = CATS.filter(([c]) => c === id || w.spent.some((x) => x.cat === c));
+  const used = [...cats(), [UNCAT, 'wallet']].filter(([c]) => c === id || w.spent.some((x) => x.cat === c));
   return bar('All activity', '', { back: true }) + `<main class="screen">
-  <div class="chips" data-keepx="act">${chip('', '', 'All')}${chip('In', 'cash', 'Money in')}${cats.map(([c, i]) => chip(c, i, c)).join('')}</div>
-  <div class="card">${id ? `<div class="label">${id === 'In' ? 'Money in' : id}</div><div class="big">${money(total(list))}</div>` : `<div class="split"><div><div class="label">Money in</div><div class="big" style="font-size:var(--text-xl)">${money(total(all.filter((n) => n.cat === 'In')))}</div></div><i></i><div><div class="label">Spent</div><div class="big" style="font-size:var(--text-xl)">${money(total(all.filter((n) => n.cat !== 'In')))}</div></div></div>`}</div>
+  <div class="chips" data-keepx="act">${chip('', '', 'All')}${chip('In', 'cash', 'Money in')}${used.map(([c, i]) => chip(esc(c), i, esc(c))).join('')}</div>
+  <div class="card">${id ? `<div class="label">${id === 'In' ? 'Money in' : esc(id)}</div><div class="big">${money(total(list))}</div>` : `<div class="split"><div><div class="label">Money in</div><div class="big" style="font-size:var(--text-xl)">${money(total(all.filter((n) => n.cat === 'In')))}</div></div><i></i><div><div class="label">Spent</div><div class="big" style="font-size:var(--text-xl)">${money(total(all.filter((n) => n.cat !== 'In')))}</div></div></div>`}</div>
   <div class="card flush">${shown.map(entryRow).join('') || '<div class="empty">Nothing logged</div>'}</div>
   ${list.length > shown.length ? `<button class="btn quiet" data-act="actMore">Show ${Math.min(ACT_SHOW, list.length - shown.length)} more</button>` : ''}
 </main>`; };
 SCREENS.wallet = () => {
   const w = wallet();
   const spent = w.spent.reduce((t, x) => t + x.amount, 0), put = w.moves.reduce((t, x) => t + x.amount, 0);
-  const pct = Math.round((spent / w.budget) * 100); // past the budget the line reads Over budget by $X in red (decision 152)
+  const pct = w.budget ? Math.round((spent / w.budget) * 100) : 0; // past the budget the line reads Over budget by $X in red (decision 152)
   const kids = isFull() ? famMembers(myFam()).filter((m) => isMinor(m)) : [];
   const recent = walletEntries().slice(0, 3);
   return bar('Feast wallet', 'wallet', { actions: act('walletSettings', 'gear', 'Wallet settings') }) + `<main class="screen">
   <div style="text-align:center;font-weight:700;color:var(--muted);font-size:var(--text-sm)">${ic('lock')} Private ${info('wallet')}</div>
-  <div class="card"><div class="split"><div><div class="label">Available</div><div class="big">${money(put - spent)}</div></div><i></i><div><div class="label">Feast budget</div><div class="big" style="font-size:var(--text-xl)">${money(w.budget)}</div></div></div>
+  <div class="card"><div class="split"><div><div class="label">Available</div><div class="big">${money(put - spent)}</div></div><i></i><button class="plain" data-go="budget"><span class="label">Feast budget ›</span><span class="big" style="font-size:var(--text-xl)">${money(w.budget)}</span></button></div>
   <div class="progress ${spent > w.budget ? 'over' : ''}"><span style="width:${Math.min(100, pct)}%"></span></div>${spent > w.budget ? `<div class="sub" style="color:var(--danger);font-weight:700;font-size:var(--text-sm)">Over budget by ${money(spent - w.budget)}</div>` : `<div class="sub" style="color:var(--muted);font-size:var(--text-sm)">${pct}% used · ${money(w.budget - spent)} remaining</div>`}</div>
-  ${sec('Spending by category')}
-  <div class="card flush">${CATS.filter(([c]) => w.spent.some((x) => x.cat === c)).map(([c, i, t]) => row({ icon: i, tint: t, name: c, end: money(w.spent.filter((x) => x.cat === c).reduce((s, x) => s + x.amount, 0)), chev: true, attrs: `data-go="allActivity" data-id="${c}"` })).join('')}</div>
+  ${sec('Spending by category', 'View all', 'data-go="budget"')}
+  <div class="card flush">${[...cats(), [UNCAT, 'wallet', 't-blue']].filter(([c]) => w.spent.some((x) => x.cat === c)).sort((a, b) => spentIn(w, b[0]) - spentIn(w, a[0])).slice(0, 4).map(([c, i, t]) => row({ icon: i, tint: t, name: esc(c), end: catEnd(w, c), chev: true, attrs: `data-go="allActivity" data-id="${esc(c)}"` })).join('') || '<div class="empty">Nothing logged</div>'}</div>
   ${sec('Recent activity', 'View all', 'data-go="allActivity"')}
   <div class="card flush">${recent.map(entryRow).join('')}</div>
   ${(() => { // Shared costs and Kids' Feast money as tiles, so the wallet stays under 1150px (CLAUDE.md 4.7; review R06).
@@ -1187,7 +1226,7 @@ SHEETS.profile = () => sheetHead('My profile') + `<label class="field"><span>Nam
 SHEETS.logExpense = (o) => sheetHead(o.eid ? 'Change expense' : 'Log expense') + `
   <div class="amount">${money(Number(o.amt || 0))}</div>
   <div class="numpad">${['1', '2', '3', '4', '5', '6', '7', '8', '9', '.', '0', '⌫'].map((k) => `<button data-act="pad" data-k="${k}">${k}</button>`).join('')}</div>
-  <div class="field"><span>Category</span><div class="chips" style="flex-wrap:wrap">${CATS.map(([c, i]) => `<button class="chip ${o.cat === c ? 'on' : ''}" data-act="sheetSet" data-k="cat" data-v="${c}">${ic(i)}${c}</button>`).join('')}</div></div>
+  <div class="field"><span>Category</span><div class="chips" style="flex-wrap:wrap">${[...cats(), [UNCAT, 'wallet']].map(([c, i]) => `<button class="chip ${o.cat === c ? 'on' : ''}" data-act="sheetSet" data-k="cat" data-v="${esc(c)}">${ic(i)}${esc(c)}</button>`).join('')}</div></div>
   ${holyPick(o)}
   ${whatWhere(o)}
   ${o.eid && !(o.plan && o.cat !== 'Offering') ? `<label class="field"><span>Date</span><input class="input" type="date" data-sheet="date" value="${esc(o.date)}"></label>` : ''}
@@ -1296,9 +1335,16 @@ SHEETS.addMoney = (o) => sheetHead(o.eid ? 'Change money in' : 'Add money') + `
 // Spending past the money logged: offer to log funds not yet recorded, prefilled (Jen, Dec 19; decision 151). Never blocks.
 SHEETS.moreFunds = (o) => sheetHead(o.kid ? 'Log money you got?' : 'Log more tithe funds?') + `<div class="card"><b>${o.kid ? 'Saved' : 'Expense saved'}</b><div>${money(o.amt)} past the money logged ${o.kid ? 'in your Feast money' : 'in your wallet'}</div></div>
   <button class="btn main" data-act="${o.kid ? 'kidGot' : 'addMoney'}" data-amt="${o.amt}">${ic('cash')} ${o.kid ? 'I got money' : 'Add money'}</button><button class="btn quiet wide" data-act="close">Not now</button>`;
-SHEETS.walletSettings = () => sheetHead('Wallet settings') + `<label class="field"><span>Feast budget</span><input class="input" value="${money(wallet()?.budget || 0)}"></label>
-  <div class="card flush">${sw(false, 'Share my Feast budget with my family', 'Totals only', 'data-act="toast" data-msg="Shared: totals only"')}${sw(false, 'I track my tithes elsewhere', '', 'data-act="toast" data-msg="The Wallet tab is hidden. Shared costs still work."')}</div>
-  <div class="field"><span>Categories</span><div class="chips" style="flex-wrap:wrap">${CATS.map(([c, i]) => `<span class="chip">${ic(i)}${c}</span>`).join('')}<button class="chip">${ic('plus')}Add</button></div></div>`;
+SHEETS.catBudget = (o) => { const w = wallet(), x = catVals(o), own = !o.c || (w.own || []).includes(o.c); const pct = o.by === 'pct';
+  return sheetHead(o.c ? esc(o.c) : 'Add category') + `${own ? `<label class="field"><span>Name</span><input class="input" maxlength="24" data-sheet="name" value="${esc(o.name || '')}"></label>` : ''}
+  <div class="field"><span>Budget by</span><div class="seg" data-budby>${[['pct', 'Percentage'], ['amt', 'Dollar amount']].map(([v, l]) => `<button class="${o.by === v ? 'on' : ''}" data-act="budBy" data-v="${v}">${l}</button>`).join('')}</div></div>
+  <div>${slide(pct ? x.pct : x.amt, pct ? 100 : Math.max(w.budget, 100), pct ? 1 : 5, 'data-bud="cat"', 'Category budget')}<div class="ends"><span>${pct ? '0%' : '$0'}</span><span>${pct ? '100%' : money(Math.max(w.budget, 100))}</span></div></div>
+  <div class="cols"><label class="field"><span>Percent</span><span class="affix end"><input class="input" inputmode="decimal" maxlength="5" data-budbox="pct" value="${x.pct || ''}" placeholder="0"><b>%</b></span></label><label class="field"><span>Amount</span><span class="affix"><b>$</b><input class="input" inputmode="decimal" maxlength="9" data-budbox="amt" value="${boxNum(x.amt)}" placeholder="0"></span></label></div>
+  <div class="sub" data-budleft style="font-weight:700;color:${catLeft(o).includes('over') ? 'var(--danger)' : 'var(--muted)'}">${catLeft(o)}</div>
+  <button class="btn main" data-act="saveCat">Save</button>
+  ${o.c && own ? `<button class="btn quiet" data-act="removeCat" data-c="${esc(o.c)}">${ic('trash')} Remove category</button>` : ''}`; };
+SHEETS.walletSettings = () => sheetHead('Wallet settings') + `${wallet() ? `<div class="card flush">${row({ icon: 'wallet', tint: 't-gold', name: 'Feast budget and categories', sub: money(wallet().budget), attrs: 'data-go="budget"', chev: true })}</div>` : ''}
+  <div class="card flush">${sw(false, 'Share my Feast budget with my family', 'Totals only', 'data-act="toast" data-msg="Shared: totals only"')}${sw(false, 'I track my tithes elsewhere', '', 'data-act="toast" data-msg="The Wallet tab is hidden. Shared costs still work."')}</div>`;
 SHEETS.addGift = (o) => { const known = [...new Set([...cur().fams.filter((f) => f !== myFam()).map(famName), ...FRIENDS[myFam()]])];
   return sheetHead('Paid for you') + `<div class="field"><span>Paid by</span><div class="chips" style="flex-wrap:wrap">${known.map((n) => `<button class="chip ${o.who === n ? 'on' : ''}" data-act="sheetSet" data-k="who" data-v="${esc(n)}">${esc(n)}</button>`).join('')}<button class="chip ${o.who === '*' ? 'on' : ''}" data-act="sheetSet" data-k="who" data-v="*">Someone else</button></div></div>
   ${o.who === '*' ? `<label class="field"><span>Name</span><input class="input" maxlength="80" data-sheet="name" value="${esc(o.name || '')}"></label>` : ''}
@@ -1663,6 +1709,17 @@ const ACT = {
     close(); S.stack.push({ r: 'stay' }); toast('Stay saved'); },
   suggest: () => open('suggest'),
   walletSettings: () => open('walletSettings'),
+  catBudget: (d = {}) => { const a = d.c && (wallet().alloc || {})[d.c]; open('catBudget', { c: d.c || '', name: d.c || '', by: a ? a.by : 'pct', v: a ? String(a.v) : '' }); },
+  // Switching keeps the same dollars, shown the other way.
+  budBy: (d) => { const o = S.sheet.o; if (o.by === d.v) return; const x = catVals(o); o.by = d.v; o.v = String(x[d.v] || ''); },
+  saveCat: () => { const o = S.sheet.o; const w = wallet(); const n = (o.name || '').trim(); const own = !o.c || (w.own || []).includes(o.c);
+    if (own && !n) { toast('Enter a name'); return; } if (own && n.toLowerCase() !== o.c.toLowerCase() && [...cats().map((c) => c[0]), UNCAT, 'In'].some((c) => c.toLowerCase() === n.toLowerCase())) { toast(`${n} is already a category`); return; }
+    const was = { own: [...(w.own || [])], alloc: { ...(w.alloc || {}) }, sp: w.spent.map((x) => [x, x.cat]) }; const name = own ? n : o.c; w.own = [...was.own]; w.alloc = { ...was.alloc };
+    if (!o.c) w.own.push(name); else if (name !== o.c) { w.own[w.own.indexOf(o.c)] = name; w.spent.forEach((x) => { if (x.cat === o.c) x.cat = name; }); delete w.alloc[o.c]; }
+    const v = costNum(o.v); if (v > 0) w.alloc[name] = { by: o.by, v }; else delete w.alloc[name];
+    close(); toast('Saved', () => { w.own = was.own; w.alloc = was.alloc; was.sp.forEach(([x, c]) => { x.cat = c; }); }); },
+  // Its expenses move to Uncategorized, and so does its budget.
+  removeCat: (d) => { const w = wallet(); const own = w.own, alloc = w.alloc; const xs = w.spent.filter((x) => x.cat === d.c); w.own = own.filter((c) => c !== d.c); w.alloc = { ...alloc }; delete w.alloc[d.c]; xs.forEach((x) => { x.cat = UNCAT; }); close(); toast(`${d.c} removed`, () => { w.own = own; w.alloc = alloc; xs.forEach((x) => { x.cat = d.c; }); }); },
   // From Log expense on a group plan: the amount, the plan's name and day, and the families going (Jen, Dec 19; decision 154).
   splitExpense: () => { const o = S.sheet.o; ACT.addCost({ plan: o.plan, amt: o.amt }); },
   addCost: (d = {}) => { const p = d.plan && PLANS.find((x) => x.id === d.plan); const going = p && GOING[p.id] ? cur().fams.filter((f) => [...GOING[p.id]].some((m) => PEOPLE[m].fam === f)) : []; const inv = p ? (p.invitedFrom ? [{ fam: p.invitedFrom, ans: 'Going' }] : (p.invited || []).filter((i) => i.ans !== "Can't")) : [];
@@ -1814,7 +1871,10 @@ root.addEventListener('change', (e) => {
   if (k === 'me') { S.me = e.target.value; S.stack = []; S.sheet = null; S.tab = isKid() ? 'ktoday' : 'home'; }
   if (k) render(); // typing in a box never redraws the page (Jen, Dec 4: boxes jumped to the top)
 });
+// Commas go in once you leave the box; only that box changes.
+root.addEventListener('focusout', (e) => { const k = e.target.dataset?.budbox; if (k && k !== 'pct') e.target.value = boxNum(cents2(costNum(e.target.value))); });
 root.addEventListener('input', (e) => {
+  if (e.target.dataset.bud || e.target.dataset.budbox) { budLive(e.target); return; }
   if (e.target.dataset.input === 'exploreQ') { S.exploreQ = e.target.value; const pos = e.target.selectionStart; render(); const i = root.querySelector('[data-input="exploreQ"]'); i.focus(); i.setSelectionRange(pos, pos); }
   if (e.target.dataset.input === 'reply') S.replyText = e.target.value;
   if (e.target.dataset.input === 'chat') S.drafts[e.target.dataset.chat] = e.target.value;
