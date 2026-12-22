@@ -45,7 +45,7 @@ Same names and fields as Lifehack wherever the thing is the same, so moving data
 | `feast_friends` | year, name, site, note, **accountId** (when they're a Feast Planner friend) | `feast_friends` |
 | `feast_shared`, `feast_backs`, `feast_gifts` | as Lifehack, with a family id where Lifehack has a person; kept in the group | the same |
 | `wallet_moves` | date, amount, note (money put into second tithe) | Lifehack's paychecks' 10% and `tithe_moves` |
-| `wallet_expenses` | date, catId, amount, over, note, place, stay, plan, photos | `tithe_expenses` |
+| `wallet_expenses` | date, catId, amount, over, note, place, stay, plan, photos, **by** (who logged it, in a shared wallet) | `tithe_expenses` |
 | `wallet_plan` | year, mode, total, cats | `holy_plan`'s `feast` part |
 | `feast_journal` | year, date, at, text, photos | `feast_journal` |
 | `members` | name, kidAdult, born (optional), accountId (if they have one), **canEdit** (a kid's calendar access, set by a parent) | Lifehack's people in a family |

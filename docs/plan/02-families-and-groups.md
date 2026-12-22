@@ -8,7 +8,7 @@
 **Families.**
 - **Start a family** ("The Carsons") or **Join a family** with a code a parent reads out or texts (or a link that opens the app with the code filled in).
 - A family holds its members: people with their own accounts, and people without one (kids, a grandparent who won't use a phone), each just a name and kid or adult, as Lifehack's Families do.
-- Everyone in the family sees and changes the family's plans. Each person's own things (wallet, journal, private plans) stay theirs.
+- Everyone in the family sees and changes the family's plans. Each person's own things (wallet, journal, private plans) stay theirs, except a wallet an adult chooses to share (decision 165).
 - Leave a family, or (a parent) remove someone; the family's key changes so they can't read what comes after.
 - **Full access and limited access (Jen, Dec 4).** A family is the parents and their kids who aren't grown. Its adults have **Full access** (usually the parents) or **Limited access** (another adult living with them, like a grandparent who moved in). Whoever starts the family has full access and can give it to another adult or take it back, but the last one can't be taken back. A grown son or daughter is normally **their own family** (even a family of one), with their own wallet, and joins their parents' group (below). Wherever this plan says "a parent", it means an adult with full access.
   - **Full access:** everything limited access can do, plus make and turn off family codes, add and remove people, give or take back full access, set up and remove a kid's phone, set each kid's **Can change the family's plans**, answer kids' asks and invitations, see and add to each kid's Feast money, and list the family in the directory.

@@ -1025,6 +1025,7 @@ const VIEWS = [
   { id: 'jen', label: 'Group organizer (Jen, the Carsons)' },
   { id: 'amy', label: 'Another family in the group, app site coordinator (Amy, the Millers)' },
   { id: 'pop', label: 'Limited access (Pop, the Millers)' },
+  { id: 'dan', label: 'Adult who has not picked a wallet (Dan, the Millers)' },
   { id: 'tyler', label: 'Grown son, his own family (Tyler)' },
   { id: 'ruth', label: 'Lifehack linked (Ruth, a family of one)' },
   { id: 'emma', label: 'Kid (Emma, 10, the Carsons)' },
@@ -1162,7 +1163,28 @@ WALLETS.ruth = { budget: 0, moves: [], spent: [] };
 const LIFE = { app: 'Lifehack', updated: '11:02 AM', budget: 1400, left: 986, alloc: { Lodging: { by: 'amt', v: 600 }, Food: { by: 'amt', v: 400 }, Entertainment: { by: 'amt', v: 150 }, Offering: { by: 'amt', v: 100 } }, moves: [], spent: [{ date: '2027-02-22', cat: 'Lodging', amount: 270, note: 'Lodge deposit' }, { date: FEAST.start, cat: 'Offering', amount: 50, note: 'Offering · First holy day', hd: 'first' }, { date: addDays(FEAST.start, 1), cat: 'Food', amount: 62, note: 'Groceries', where: 'Food City' }, { date: addDays(FEAST.start, 1), cat: 'Food', amount: 14, note: 'Breakfast', where: 'Riverside Café' }, { date: addDays(FEAST.start, 1), cat: 'Entertainment', amount: 18, note: 'Museum' }] };
 const LINKED = { ruth: true };
 const linked = () => !!LINKED[S.me];
-const wallet = () => (linked() ? LIFE : WALLETS[S.me]);
+// Shared or individual wallets (Jen, Dec 22; decision 165). Each adult picks for themselves; nobody is put in by someone else.
+// Jen and Mike share one to start; Dan hasn't picked yet; Amy and Pop each have their own.
+const noWallet = (fresh = false) => ({ budget: 0, moves: [], spent: [], fresh });
+WALLETS.mike = noWallet(); WALLETS.dan = noWallet(true);
+const SHARED = [{ id: 'w1', fam: 'carsons', members: ['jen', 'mike'], asked: [], wants: [], ...WALLETS.jen }];
+SHARED[0].spent.forEach((x) => { x.by = ['Groceries', 'Gas'].includes(x.note) ? 'mike' : 'jen'; }); SHARED[0].moves.forEach((x) => { x.by = 'jen'; });
+WALLETS.jen = noWallet();
+const WALLET_NEWS = []; // { to, words }: joined, declined or left
+const shareOf = (id) => SHARED.find((w) => w.members.includes(id));
+const famAdults = () => famMembers(myFam()).filter((m) => !isMinor(m));
+const canShare = () => !minor() && !linked() && famAdults().length > 1;
+const askable = () => { const w = shareOf(S.me); return famAdults().filter((m) => m.id !== S.me && !shareOf(m.id) && !LINKED[m.id] && !(w && w.asked.includes(m.id))); };
+const otherNames = (w) => andNames(w.members.filter((m) => m !== S.me).map((m) => PEOPLE[m].name));
+const byWho = (x) => (x.by && shareOf(S.me) ? (x.by === S.me ? 'You' : PEOPLE[x.by].name) : '');
+// A limited-access adult in a shared wallet doesn't see which kid got money.
+const entryNote = (x) => (x.kid && !isFull() ? "Kids' Feast money" : x.note);
+const walletSnap = () => { const own = { ...WALLETS }, list = SHARED.map((w) => [w, { ...w, members: [...w.members], asked: [...w.asked], wants: [...w.wants] }]), news = [...WALLET_NEWS]; return () => { Object.assign(WALLETS, own); SHARED.splice(0, SHARED.length, ...list.map(([w, v]) => Object.assign(w, v))); WALLET_NEWS.splice(0, WALLET_NEWS.length, ...news); }; };
+const walletTell = (w, words, skip) => w.members.filter((m) => m !== skip).forEach((to) => WALLET_NEWS.push({ to, words }));
+// Joining moves that person's money, expenses and own categories in; the shared wallet's budget and category budgets are kept.
+const walletMerge = (w, id) => { const o = WALLETS[id]; [...o.spent, ...o.moves].forEach((x) => { x.by = id; }); w.spent = [...w.spent, ...o.spent]; w.moves = [...w.moves, ...o.moves]; w.own = [...(w.own || []), ...(o.own || []).filter((c) => !(w.own || []).some((d) => d.toLowerCase() === c.toLowerCase()))]; w.members = [...w.members, id]; WALLETS[id] = noWallet();
+  SHARED.forEach((x) => { x.asked = x.asked.filter((m) => m !== id); x.wants = x.wants.filter((m) => m !== id); }); };
+const wallet = () => (linked() ? LIFE : shareOf(S.me) || WALLETS[S.me]);
 // Offering (decision 59) and Donate, for local charities (Jen, Dec 15; decision 142). Both go into Lifehack too (CLAUDE.md 1d).
 const CATS = [['Lodging', 'bed', 't-blue'], ['Food', 'fork', 't-orange'], ['Travel', 'car', 't-green'], ['Entertainment', 'mountain', 't-green'], ['Gifts', 'gift', 't-gold'], ['Offering', 'wheat', 't-gold'], ['Donate', 'heart', 't-gold'], ['Other', 'dots', 't-blue']];
 // Your own categories go before Other; Uncategorized is last (Jen, Dec 22; decision 159).
@@ -1186,7 +1208,7 @@ const whatWhere = (o) => { if (o.cat === 'Offering') return ''; const what = (cl
   ${o.plan ? what('') : `<div class="cols">${what('sub')}<label class="field sub"><span>Where (optional)</span><input class="input" maxlength="60" placeholder="McDonald's" data-sheet="where" value="${esc(o.where || '')}"></label></div>`}`; };
 // A receipt photo on an expense, an adult's or a kid's (Jen, Dec 22; decision 164). As private as the wallet it's in.
 const receiptPic = (shop, lines, total) => `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 400"><rect width="300" height="400" fill="#B9AE98"/><g transform="rotate(-2 150 200)"><rect x="50" y="25" width="200" height="350" fill="#FFFEFA"/><g font-family="monospace" font-size="14" fill="#333"><text x="150" y="62" text-anchor="middle" font-size="17" font-weight="bold">${shop}</text>${lines.map(([n, v], i) => `<text x="66" y="${110 + i * 28}">${n}</text><text x="234" y="${110 + i * 28}" text-anchor="end">${v}</text>`).join('')}<text x="66" y="320" font-weight="bold">TOTAL</text><text x="234" y="320" text-anchor="end" font-weight="bold">${total}</text></g></g></svg>`)}`;
-WALLETS.jen.spent.find((x) => x.note === 'Groceries').photo = receiptPic('FOOD CITY', [['Chicken', '24.60'], ['Vegetables', '31.15'], ['Breakfast', '28.40'], ['Snacks', '27.85']], '112.00');
+SHARED[0].spent.find((x) => x.note === 'Groceries').photo = receiptPic('FOOD CITY', [['Chicken', '24.60'], ['Vegetables', '31.15'], ['Breakfast', '28.40'], ['Snacks', '27.85']], '112.00');
 const receiptBox = (o) => (o.photo ? `<div class="receipt"><img src="${esc(o.photo)}" alt="Receipt photo"><b>Receipt photo</b><button class="btn quiet" data-act="dropPhoto">Remove</button></div>` : `<label class="btn quiet receipt-add">${ic('camera')} Add receipt photo<input type="file" accept="image/*" data-receipt></label>`);
 const receiptView = (o, x) => (x.photo ? `<button class="receipt-view ${o.big ? 'big' : ''}" data-act="bigPhoto" aria-label="${o.big ? 'Make the receipt smaller' : 'Show the receipt full size'}"><img src="${esc(x.photo)}" alt="Receipt photo"></button>` : '');
 // Log expense from a place or an activity: Where and the category filled in (decision 164). An activity on your calendar is the Plan instead.
@@ -1305,6 +1327,8 @@ const contacts = () => [
 
 // ---------- help behind the ⓘ (business style; CLAUDE.md section 4) ----------
 const INFO = {
+  sharedWallet: ['Shared wallet', 'Everyone in a shared wallet sees every entry, can add, change or delete entries, and can change the budget and categories. Kids and other families cannot see it. It is encrypted on your phones; the server cannot read it.'],
+  walletType: ['Wallet type', 'My own wallet is private to you. A shared wallet is one budget for the adults in it. Each adult chooses for themselves.'],
   lifeWallet: ['From Lifehack', 'Your money is entered in Lifehack and shown here. Your bank accounts and other balances stay in Lifehack. Nobody else can see this wallet, including your family and the server.'],
   linked: ['Linked apps', 'In Lifehack, open Feast and tap Link Feast Planner. When both apps show the same 6 digits, tap They match. Unlink brings back your Feast Planner wallet with everything in it.'],
   budget: ['Feast budget', 'A percentage changes with your Feast budget; a dollar amount stays the same. Uncategorized is the budget not assigned to a category. Spending in a category without a budget counts there.'],
@@ -1602,7 +1626,7 @@ SCREENS.plan = (id) => {
     <div class="card"><b>${p.invited.filter((i) => i.ans !== "Can't").length + 1} families · ${familyLine(heads)}</b></div>${ownCost(pl, whoOf(p, myFam()), p.date)}` : ''}
   ${(() => { // Your own expenses on this plan, from your wallet or your Feast money; nobody else sees them (decision 146).
     const xs = (minor() ? (KIDMONEY[S.me] || []).filter((m) => m.kind === 'spent') : wallet() ? wallet().spent : []).filter((x) => x.plan === p.id);
-    return xs.length ? `<div class="card flush">${row({ icon: 'wallet', tint: 't-gold', name: 'Your expenses', sub: xs.map((x) => esc(x.note)).join(' · '), end: money(xs.reduce((t, x) => t + x.amount, 0)), attrs: `data-tab="${isKid() ? 'kmoney' : isTeen() ? 'tmoney' : 'wallet'}"`, chev: true })}</div>` : ''; })()}
+    return xs.length ? `<div class="card flush">${row({ icon: 'wallet', tint: 't-gold', name: !minor() && shareOf(S.me) ? 'Shared wallet expenses' : 'Your expenses', sub: xs.map((x) => esc(minor() ? x.note : entryNote(x))).join(' · '), end: money(xs.reduce((t, x) => t + x.amount, 0)), attrs: `data-tab="${isKid() ? 'kmoney' : isTeen() ? 'tmoney' : 'wallet'}"`, chev: true })}</div>` : ''; })()}
   ${minor() ? KID_INV.filter((q) => q.plan === p.id && q.kid === S.me && q.answer !== 'sent').map((q) => `<div class="card flush">${row({ icon: 'userPlus', tint: 't-gold', name: `Invite ${esc(q.fams.join(', '))}`, sub: askState(q.answer) })}</div>`).join('') : ''}
   ${p.fromInvite ? (() => { const i = INVITES_IN.find((x) => x.id === p.fromInvite); return `<div class="card flush">${row({ avatar: initials(i.from), name: `Your answer: ${esc(i.ans)}`, sub: `Host: ${esc(i.from)}`, attrs: `data-go="invitation" data-id="${i.id}"`, chev: true })}</div>${ownCost(i.place && placeById(i.place), whoOf(p, myFam()), p.date)}`; })() : ''}
   ${(() => { const late = (p.vis === 'group' || p.vis === 'family') && !p.fromInvite && p.status?.kind !== 'cancel' && p.date >= today() ? `<button class="btn" data-act="late" data-id="${p.id}" data-fam="${p.vis === 'family' ? 1 : ''}">${ic('clock')} I'm running late</button>` : ''; const msg = canMessage() && canChatPlan(p) ? `<button class="btn" data-go="chat" data-id="p:${p.id}">${ic('chat')} Message</button>` : ''; return late || msg ? `<div class="btns">${late}${msg}</div>` : ''; })()}
@@ -1764,12 +1788,14 @@ SCREENS.place = (id) => {
 </main>`;
 };
 
+const walletTitle = (w) => `${andNames(w.members.map((m) => PEOPLE[m].name))}'s shared wallet`;
+const walletAskCard = (w) => `<div class="card"><b>${esc(andNames(w.members.map((m) => PEOPLE[m].name)))} asked you to share a wallet</b><div class="btns two"><button class="btn main" style="font-size:var(--text)" data-act="joinWallet" data-id="${w.id}">Join</button><button class="btn quiet" data-act="declineWallet" data-id="${w.id}">Keep my own</button></div></div>`;
 const lifeBtn = () => `<button class="btn main" data-act="openLife">${ic('external')} Open Lifehack</button>`;
 // Every expense and money in, newest first. The wallet shows 3; All activity shows them all (Jen, Dec 22; decision 158).
 const entryId = (x) => (x.eid = x.eid || 'e' + nextId++);
 const walletEntries = () => { const w = wallet(); return [...w.spent.map((x) => ({ x, cat: x.cat, amt: -x.amount })), ...w.moves.map((x) => ({ x, cat: 'In', amt: x.amount }))].sort((a, b) => b.x.date.localeCompare(a.x.date)); };
 const findEntry = (id) => walletEntries().find((n) => n.x.eid === id);
-const entryRow = (n) => { const c = n.cat === 'In' ? ['cash', 't-green'] : catOf(n.cat).slice(1); return row({ icon: c[0], tint: c[1], name: esc(n.x.note), sub: dayShort(n.x.date), end: money(n.amt, true), attrs: `data-act="entry" data-id="${entryId(n.x)}"`, chev: true }); };
+const entryRow = (n) => { const c = n.cat === 'In' ? ['cash', 't-green'] : catOf(n.cat).slice(1); return row({ icon: c[0], tint: c[1], name: esc(entryNote(n.x)), sub: [dayShort(n.x.date), esc(byWho(n.x))].filter(Boolean).join(' · '), end: money(n.amt, true), attrs: `data-act="entry" data-id="${entryId(n.x)}"`, chev: true }); };
 // Slider on top, boxes under it, always in step (Jen, Dec 22; decision 159). Moving or typing never redraws the page.
 const BUD_MAX = 7000, KID_MAX = 200; // the slider's end; the box takes more (decisions 159, 160)
 const slide = (v, max, step, attrs, label) => `<input type="range" class="range" min="0" max="${max}" step="${step}" value="${Math.min(v, max)}" style="--p:${max ? Math.min(100, (v / max) * 100) : 0}%" ${attrs} aria-label="${label}">`;
@@ -1817,12 +1843,17 @@ SCREENS.allActivity = (id) => {
 </main>`; };
 SCREENS.wallet = () => {
   const w = wallet();
+  if (w.fresh && canShare()) { const asks = SHARED.filter((x) => x.asked.includes(S.me)); return bar('Feast wallet', 'wallet') + `<main class="screen">
+  ${sec(`Choose a wallet ${info('walletType')}`)}
+  ${asks.map(walletAskCard).join('')}
+  <div class="card flush">${row({ icon: 'users', tint: 't-gold', name: 'Shared wallet', sub: 'One budget with other adults in your family', attrs: 'data-act="shareWallet"', chev: true })}${row({ icon: 'lock', tint: 't-blue', name: 'My own wallet', sub: 'Private to you', attrs: 'data-act="ownWallet"', chev: true })}</div>
+</main>`; }
   const spent = w.spent.reduce((t, x) => t + x.amount, 0), put = w.app ? w.left + spent : w.moves.reduce((t, x) => t + x.amount, 0);
   const pct = w.budget ? Math.round((spent / w.budget) * 100) : 0; // past the budget the line reads Over budget by $X in red (decision 152)
   const kids = isFull() ? famMembers(myFam()).filter((m) => isMinor(m)) : [];
   const recent = walletEntries().slice(0, 3);
   return bar('Feast wallet', 'wallet', { actions: act('walletSettings', 'gear', 'Wallet settings') }) + `<main class="screen">
-  ${w.app ? lifeLine(w) : `<div style="text-align:center;font-weight:700;color:var(--muted);font-size:var(--text-sm)">${ic('lock')} Private ${info('wallet')}</div>`}
+  ${w.app ? lifeLine(w) : shareOf(S.me) ? `<div class="lifeline"><span>${ic('users')} ${w.members.length > 1 ? `Shared with ${esc(otherNames(w))}` : `Shared wallet · Asked ${esc(andNames(w.asked.map((m) => PEOPLE[m].name))) || 'nobody'}`}</span>${info('sharedWallet')}</div>` : `<div style="text-align:center;font-weight:700;color:var(--muted);font-size:var(--text-sm)">${ic('lock')} Private ${info('wallet')}</div>`}
   <div class="card"><div class="split"><div><div class="label">Available</div><div class="big">${money(put - spent)}</div></div><i></i><button class="plain" data-go="budget"><span class="label">Feast budget ›</span><span class="big" style="font-size:var(--text-xl)">${money(w.budget)}</span></button></div>
   <div class="progress ${spent > w.budget ? 'over' : ''}"><span style="width:${Math.min(100, pct)}%"></span></div>${spent > w.budget ? `<div class="sub" style="color:var(--danger);font-weight:700;font-size:var(--text-sm)">Over budget by ${money(spent - w.budget)}</div>` : `<div class="sub" style="color:var(--muted);font-size:var(--text-sm)">${pct}% used · ${money(w.budget - spent)} remaining</div>`}</div>
   ${sec('Spending by category', 'View all', 'data-go="budget"')}
@@ -2095,6 +2126,9 @@ const notifications = () => {
   const out = [];
   if (isFull()) ASKS.filter((a) => a.fam === myFam() && a.answer === 'waiting').forEach((a) => out.push({ kind: 'ask', a }));
   if (isFull()) KID_INV.filter((q) => q.fam === myFam() && q.answer === 'waiting').forEach((q) => out.push({ kind: 'kidInv', q }));
+  if (!minor()) SHARED.filter((w) => w.asked.includes(S.me)).forEach((w) => out.push({ kind: 'walletAsk', w }));
+  if (!minor()) SHARED.filter((w) => w.members.includes(S.me)).forEach((w) => w.wants.forEach((id) => out.push({ kind: 'walletWant', w, id })));
+  WALLET_NEWS.filter((n) => n.to === S.me).forEach((n) => out.push({ kind: 'walletNews', words: n.words }));
   if (isFull()) FRIEND_ASKS[myFam()].forEach((f) => out.push({ kind: 'friend', f }));
   if (!minor()) INVITES_IN.filter((i) => i.fam === myFam() && !i.ans).forEach((i) => out.push({ kind: 'invite', i }));
   PLANS.filter((p) => p.status && (p.vis === 'group' || (p.vis === 'family' && p.fam === myFam())) && p.status.by !== S.me).forEach((p) => out.push({ kind: 'status', p, go: 'plan' }));
@@ -2111,6 +2145,9 @@ const NOTIF_SHOW = 6;
 SCREENS.notifs = () => { const all = notifications(); const list = S.notifMore ? all : all.slice(0, NOTIF_SHOW); return bar('Notifications', '', { back: true }) + `<main class="screen">
   ${list.map((n) => n.kind === 'ask' ? `<div class="card"><b>${esc(PEOPLE[n.a.kid].name)} asks</b><div>${esc(n.a.words)}</div><div class="sub" style="color:var(--muted)">${[dayShort(n.a.date), time12(n.a.time), n.a.place ? placeById(n.a.place).name : n.a.where].filter(Boolean).map(esc).join(' · ')}</div><div class="btns"><button class="btn main" style="font-size:var(--text)" data-act="answerAsk" data-id="${n.a.id}" data-v="added">Add it</button><button class="btn quiet" data-act="answerAsk" data-id="${n.a.id}" data-v="no">Not this time</button></div></div>`
     : n.kind === 'kidInv' ? (() => { const p = PLANS.find((x) => x.id === n.q.plan); return `<div class="card"><b>${esc(PEOPLE[n.q.kid].name)} wants to invite ${esc(n.q.fams.join(', '))}</b><div>${esc(p.title)}</div><div class="sub" style="color:var(--muted)">${[dayShort(p.date), time12(p.time), p.place ? placeById(p.place).name : p.words].filter(Boolean).map(esc).join(' · ')}</div><div class="btns"><button class="btn main" style="font-size:var(--text)" data-act="answerKidInv" data-id="${n.q.id}" data-v="sent">Send it</button><button class="btn quiet" data-act="answerKidInv" data-id="${n.q.id}" data-v="no">Not this time</button></div></div>`; })()
+    : n.kind === 'walletAsk' ? walletAskCard(n.w)
+    : n.kind === 'walletWant' ? `<div class="card"><b>${esc(PEOPLE[n.id].name)} asked to join your shared wallet</b><div class="btns two"><button class="btn main" style="font-size:var(--text)" data-act="letWallet" data-id="${n.w.id}" data-m="${n.id}">Let them in</button><button class="btn quiet" data-act="noWalletWant" data-id="${n.w.id}" data-m="${n.id}">Not now</button></div></div>`
+    : n.kind === 'walletNews' ? `<div class="card flush">${row({ icon: 'wallet', tint: 't-gold', name: esc(n.words), attrs: 'data-tab="wallet"', chev: true })}</div>`
     : n.kind === 'friend' ? `<div class="card"><b>${esc(n.f)} want to be friends</b><div class="btns"><button class="btn" data-act="acceptFriend" data-f="${esc(n.f)}">Accept</button><button class="btn quiet" data-act="notNow" data-f="${esc(n.f)}">Not now</button></div></div>`
       : n.kind === 'invite' ? `<div class="card flush">${row({ avatar: initials(n.i.from), name: `${esc(n.i.from)} invited you`, sub: `${esc(n.i.title)} · ${dayShort(n.i.date)} · ${time12(n.i.time)}`, attrs: `data-go="invitation" data-id="${n.i.id}"`, chev: true })}</div>`
         : n.kind === 'stay' ? `<div class="card flush">${row({ icon: 'bed', tint: 't-gold', name: `${esc(PEOPLE[STAY.changed.by].name)} changed the stay to ${esc(placeById(STAY.place).name)}`, sub: `Was ${esc(STAY.changed.from)}`, attrs: 'data-go="stay"', chev: true })}</div>`
@@ -2332,8 +2369,8 @@ SHEETS.letIn = (o) => sheetHead(`${o.who}'s new phone`) + (o.step === 'call' ? `
 SHEETS.ratePlace = (o) => sheetHead(`Rate ${placeById(o.id).name}`) + rateForm(o);
 // Money into your own wallet: amount, date, optional note (Jen, Dec 19; decision 149).
 // One wallet entry. Feast money given to a kid is changed on that kid's page, so both sides stay the same.
-SHEETS.entry = (o) => { const n = findEntry(o.id); if (!n) return ''; const x = n.x; return sheetHead(esc(x.note)) + `<div class="card"><div style="display:flex;justify-content:space-between;gap:.5rem"><b>${n.cat === 'In' ? 'Money in' : esc(n.cat)}</b><b>${money(n.amt, true)}</b></div><div class="sub" style="color:var(--muted);font-size:var(--text-sm)">${[dayShort(x.date), x.where, x.plan ? planTitle(x.plan) : ''].filter(Boolean).map(esc).join(' · ')}</div></div>${receiptView(o, x)}
-  ${x.kid ? `<div class="card flush">${row({ icon: 'wallet', tint: 't-gold', name: `${esc(PEOPLE[x.kid].name)}'s Feast money`, attrs: `data-go="kidmoney" data-id="${x.kid}"`, chev: true })}</div>` : linked() ? lifeBtn() : `<div class="btns two"><button class="btn" data-act="changeEntry" data-id="${x.eid}">${ic('edit')} Change</button><button class="btn quiet" data-act="deleteEntry" data-id="${x.eid}">${ic('trash')} Delete</button></div>`}`; };
+SHEETS.entry = (o) => { const n = findEntry(o.id); if (!n) return ''; const x = n.x; return sheetHead(esc(entryNote(x))) + `<div class="card"><div style="display:flex;justify-content:space-between;gap:.5rem"><b>${n.cat === 'In' ? 'Money in' : esc(n.cat)}</b><b>${money(n.amt, true)}</b></div><div class="sub" style="color:var(--muted);font-size:var(--text-sm)">${[dayShort(x.date), x.where, x.plan ? planTitle(x.plan) : '', byWho(x) && `Logged by ${byWho(x) === 'You' ? 'you' : byWho(x)}`].filter(Boolean).map(esc).join(' · ')}</div></div>${receiptView(o, x)}
+  ${x.kid && !isFull() ? '' : x.kid ? `<div class="card flush">${row({ icon: 'wallet', tint: 't-gold', name: `${esc(PEOPLE[x.kid].name)}'s Feast money`, attrs: `data-go="kidmoney" data-id="${x.kid}"`, chev: true })}</div>` : linked() ? lifeBtn() : `<div class="btns two"><button class="btn" data-act="changeEntry" data-id="${x.eid}">${ic('edit')} Change</button><button class="btn quiet" data-act="deleteEntry" data-id="${x.eid}">${ic('trash')} Delete</button></div>`}`; };
 // One of a kid's entries: the kid and the family's full-access adults see it; a full-access adult can delete it.
 SHEETS.kidEntry = (o) => { const m = KIDMONEY[o.k].find((x) => x === o.m); if (!m) return ''; const spent = m.kind !== 'in'; return sheetHead(spent ? esc(m.note || m.cat) : inName(m)) + `<div class="card"><div style="display:flex;justify-content:space-between;gap:.5rem"><b>${spent ? esc(m.cat) : 'Money in'}</b><b>${money(spent ? -m.amount : m.amount, true)}</b></div><div class="sub" style="color:var(--muted);font-size:var(--text-sm)">${[dayShort(m.date), m.where, m.plan ? planTitle(m.plan) : ''].filter(Boolean).map(esc).join(' · ')}</div></div>${receiptView(o, m)}
   ${minor() ? '' : `<button class="btn quiet" data-act="fixKid" data-id="${o.k}" data-i="${KIDMONEY[o.k].indexOf(m)}">${ic('trash')} Delete</button>`}`; };
@@ -2343,7 +2380,7 @@ SHEETS.addMoney = (o) => sheetHead(o.eid ? 'Change money in' : 'Add money') + `
   <div class="cols"><label class="field"><span>Date</span><input class="input" type="date" data-sheet="date" value="${esc(o.date || today())}"></label><label class="field"><span>Note (optional)</span><input class="input" maxlength="40" placeholder="From paycheck" data-sheet="note" value="${esc(o.note || '')}"></label></div>
   <button class="btn main" data-act="saveMoney">Save</button>`;
 // Spending past the money logged: offer to log funds not yet recorded, prefilled (Jen, Dec 19; decision 151). Never blocks.
-SHEETS.moreFunds = (o) => sheetHead(o.kid ? 'Log money you got?' : 'Log more tithe funds?') + `<div class="card"><b>${o.kid ? 'Saved' : 'Expense saved'}</b><div>${money(o.amt)} past the money logged ${o.kid ? 'in your Feast money' : 'in your wallet'}</div></div>
+SHEETS.moreFunds = (o) => sheetHead(o.kid ? 'Log money you got?' : 'Log more tithe funds?') + `<div class="card"><b>${o.kid ? 'Saved' : 'Expense saved'}</b><div>${money(o.amt)} past the money logged ${o.kid ? 'in your Feast money' : shareOf(S.me) ? 'in the shared wallet' : 'in your wallet'}</div></div>
   <button class="btn main" data-act="${o.kid ? 'kidGot' : 'addMoney'}" data-amt="${o.amt}">${ic('cash')} ${o.kid ? 'I got money' : 'Add money'}</button><button class="btn quiet wide" data-act="close">Not now</button>`;
 SHEETS.catBudget = (o) => { const w = wallet(), x = catVals(o), own = !o.c || (w.own || []).includes(o.c); const pct = o.by === 'pct';
   return sheetHead(o.c ? esc(o.c) : 'Add category') + `${own ? `<label class="field"><span>Name</span><input class="input" maxlength="24" data-sheet="name" value="${esc(o.name || '')}"></label>` : ''}
@@ -2353,8 +2390,21 @@ SHEETS.catBudget = (o) => { const w = wallet(), x = catVals(o), own = !o.c || (w
   <div class="sub" data-budleft style="font-weight:700;color:${catLeft(o).includes('over') ? 'var(--danger)' : 'var(--muted)'}">${catLeft(o)}</div>
   <button class="btn main" data-act="saveCat">Save</button>
   ${o.c && own ? `<button class="btn quiet" data-act="removeCat" data-c="${esc(o.c)}">${ic('trash')} Remove category</button>` : ''}`; };
-SHEETS.walletSettings = () => sheetHead('Wallet settings') + (linked() ? `<div class="card flush">${row({ icon: 'link', tint: 't-gold', name: 'Linked apps', sub: 'Lifehack', attrs: 'data-act="linkedApps"', chev: true })}${sw(false, 'Share my Feast budget with my family', 'Totals only', 'data-act="toast" data-msg="Shared: totals only"')}</div>` : `${wallet() ? `<div class="card flush">${row({ icon: 'wallet', tint: 't-gold', name: 'Feast budget and categories', sub: money(wallet().budget), attrs: 'data-go="budget"', chev: true })}</div>` : ''}
-  <div class="card flush">${sw(false, 'Share my Feast budget with my family', 'Totals only', 'data-act="toast" data-msg="Shared: totals only"')}${sw(false, 'I track my tithes elsewhere', '', 'data-act="toast" data-msg="The Wallet tab is hidden. Shared costs still work."')}</div>`);
+// Wallet type: each adult's own choice (decision 165). Shared lists who is in it and who was asked.
+const walletTypeBox = () => { if (!canShare()) return ''; const w = shareOf(S.me), own = !w && !WALLETS[S.me].fresh;
+  return `<div class="field"><span>Wallet type ${info('walletType')}</span><div class="seg"><button class="${own ? 'on' : ''}" data-act="ownWallet">My own wallet</button><button class="${w ? 'on' : ''}" data-act="shareWallet">Shared wallet</button></div></div>
+  ${w ? `<div class="card flush">${w.members.map((m) => row({ avatar: initials(PEOPLE[m].name), name: `${esc(PEOPLE[m].name)}${m === S.me ? ' (you)' : ''}`, sub: 'In this wallet' })).join('')}${w.asked.map((m) => `<div class="row" style="cursor:default"><span class="avatar">${initials(PEOPLE[m].name)}</span><span class="txt"><span class="name">${esc(PEOPLE[m].name)}</span><span class="sub">Asked</span></span><button class="btn quiet" style="flex:none;margin-left:auto" data-act="cancelWalletAsk" data-m="${m}">Cancel</button></div>`).join('')}</div>${askable().length ? `<button class="btn" data-act="askWallet">${ic('userPlus')} Ask another adult</button>` : ''}` : ''}`; };
+SHEETS.shareWallet = (o) => { const mine = shareOf(S.me), list = askable(), others = mine ? [] : SHARED.filter((w) => w.fam === myFam()); const names = o.pick.map((m) => PEOPLE[m].name);
+  return sheetHead(mine ? 'Ask another adult' : 'Shared wallet') + `${others.map((w) => `<div class="card"><b>${esc(walletTitle(w))}</b>${w.asked.includes(S.me) ? `<button class="btn" data-act="joinWallet" data-id="${w.id}">Join</button>` : w.wants.includes(S.me) ? '<span class="tag">Asked to join</span>' : `<button class="btn" data-act="wantWallet" data-id="${w.id}">Ask to join</button>`}</div>`).join('')}
+  ${list.length ? `<div class="field"><span>${mine ? 'Who to ask' : others.length ? 'Start another with' : 'Share with'}</span><div class="card flush">${list.map((m) => tick(o.pick.includes(m.id), esc(m.name), accessText(m), `data-act="pickWallet" data-m="${m.id}"`)).join('')}</div></div>
+  <button class="btn main" data-act="sendWallet" ${o.pick.length ? '' : 'disabled'}>${names.length ? `Ask ${esc(andNames(names))}` : 'Ask'}</button>` : others.length ? '' : '<div class="empty">No other adults to ask</div>'}`; };
+SHEETS.joinWallet = (o) => { const w = SHARED.find((x) => x.id === o.id), m = WALLETS[S.me]; const put = m.moves.reduce((t, x) => t + x.amount, 0), n = m.spent.length;
+  return sheetHead(`Join ${esc(walletTitle(w))}?`) + `<div class="card"><b>Everyone in it will see</b><div>Money in: ${money(put)}</div><div>${n === 1 ? '1 expense' : `${n} expenses`}: ${money(m.spent.reduce((t, x) => t + x.amount, 0))}</div>${m.budget ? `<div>Feast budget: ${money(w.budget)} (yours is ${money(m.budget)})</div>` : `<div>Feast budget: ${money(w.budget)}</div>`}</div>
+  <button class="btn main" data-act="joinGo" data-id="${w.id}">Join</button><button class="btn quiet" data-act="close">Cancel</button>`; };
+SHEETS.leaveWallet = () => sheetHead('Leave the shared wallet?') + `<div class="card"><b>Money and expenses already in it stay with ${esc(otherNames(shareOf(S.me)))}</b><div>Your own wallet starts empty.</div></div>
+  <button class="btn danger" data-act="leaveGo">Leave</button><button class="btn quiet" data-act="close">Cancel</button>`;
+SHEETS.walletSettings = () => sheetHead('Wallet settings') + (linked() ? `<div class="card flush">${row({ icon: 'link', tint: 't-gold', name: 'Linked apps', sub: 'Lifehack', attrs: 'data-act="linkedApps"', chev: true })}</div>` : `${walletTypeBox()}${wallet() ? `<div class="card flush">${row({ icon: 'wallet', tint: 't-gold', name: 'Feast budget and categories', sub: money(wallet().budget), attrs: 'data-go="budget"', chev: true })}</div>` : ''}
+  ${shareOf(S.me) ? '' : `<div class="card flush">${sw(false, 'I track my tithes elsewhere', '', 'data-act="toast" data-msg="The Wallet tab is hidden. Shared costs still work."')}</div>`}`);
 SHEETS.addGift = (o) => { const known = [...new Set([...cur().fams.filter((f) => f !== myFam()).map(famName), ...FRIENDS[myFam()]])];
   return sheetHead('Paid for you') + `<div class="field"><span>Paid by</span><div class="chips" style="flex-wrap:wrap">${known.map((n) => `<button class="chip ${o.who === n ? 'on' : ''}" data-act="sheetSet" data-k="who" data-v="${esc(n)}">${esc(n)}</button>`).join('')}<button class="chip ${o.who === '*' ? 'on' : ''}" data-act="sheetSet" data-k="who" data-v="*">Someone else</button></div></div>
   ${o.who === '*' ? `<label class="field"><span>Name</span><input class="input" maxlength="80" data-sheet="name" value="${esc(o.name || '')}"></label>` : ''}
@@ -2659,11 +2709,11 @@ const ACT = {
   logExpense: (d) => linked() ? ACT.openLife(d) : open('logExpense', { amt: d.amt ? String(d.amt) : '', what: d.what || '', cat: d.cat || 'Food', hd: d.hd || '', plan: d.plan || '', where: d.where || '' }),
   pad: (d) => { const o = S.sheet.o; let a = String(o.amt || ''); if (d.k === '⌫') a = a.slice(0, -1); else if (!(d.k === '.' && a.includes('.')) && !(a.includes('.') && a.split('.')[1].length >= 2)) a += d.k; o.amt = a; },
   addMoney: (d = {}) => open('addMoney', { amt: d.amt ? String(d.amt) : '', date: today(), note: '' }),
-  saveMoney: () => { const o = S.sheet.o; const w = wallet(); const amt = Number(o.amt || 0); if (!w) return; if (!amt) { toast('Enter an amount'); return; } close(); const x = { date: o.date || today(), amount: amt, note: (o.note || '').trim() || 'Money in' }; if (o.eid) { const old = findEntry(o.eid).x; const was = { ...old }; Object.assign(old, x); toast('Saved', () => Object.assign(old, was)); return; } w.moves.unshift(x); toast(`${money(amt)} added`, () => w.moves.splice(w.moves.indexOf(x), 1)); },
+  saveMoney: () => { const o = S.sheet.o; const w = wallet(); const amt = Number(o.amt || 0); if (!w) return; if (!amt) { toast('Enter an amount'); return; } close(); const x = { date: o.date || today(), amount: amt, note: (o.note || '').trim() || 'Money in', by: o.eid ? findEntry(o.eid).x.by : S.me }; if (o.eid) { const old = findEntry(o.eid).x; const was = { ...old }; Object.assign(old, x); toast('Saved', () => Object.assign(old, was)); return; } w.moves.unshift(x); toast(`${money(amt)} added`, () => w.moves.splice(w.moves.indexOf(x), 1)); },
   saveExpense: () => {
     const o = S.sheet.o; const w = wallet(); if (!w) return; if (!Number(o.amt || 0)) { toast('Enter an amount'); return; } if (o.cat === 'Offering' && !o.hd) { toast('Pick First holy day or Last Great Day'); return; } close();
     const off = o.cat === 'Offering'; const old = o.eid && findEntry(o.eid).x; const was = old && { ...old };
-    const x = { date: (!off && o.plan && planDate(o.plan)) || o.date || today(), cat: o.cat || 'Food', hd: o.hd, amount: Number(o.amt || 0), note: off ? holyNote(o) : (o.what || '').trim() || o.cat || 'Expense', where: off ? '' : o.plan ? planWhere(o.plan) : (o.where || '').trim(), plan: off ? '' : o.plan || '', photo: o.photo || '' };
+    const x = { date: (!off && o.plan && planDate(o.plan)) || o.date || today(), cat: o.cat || 'Food', hd: o.hd, amount: Number(o.amt || 0), note: off ? holyNote(o) : (o.what || '').trim() || o.cat || 'Expense', where: off ? '' : o.plan ? planWhere(o.plan) : (o.where || '').trim(), plan: off ? '' : o.plan || '', photo: o.photo || '', by: old ? old.by : S.me };
     if (old) Object.assign(old, x); else w.spent.unshift(x);
     const left = w.moves.reduce((t, m) => t + m.amount, 0) - w.spent.reduce((t, m) => t + m.amount, 0);
     if (left < 0 && (!old || x.amount > was.amount)) open('moreFunds', { amt: -left }); else toast('Expense saved', () => { if (old) Object.assign(old, was); else w.spent.splice(w.spent.indexOf(x), 1); });
@@ -2678,7 +2728,7 @@ const ACT = {
   kidGot: (d = {}) => open('kidGot', { amt: d.amt ? String(d.amt) : '', src: 'gift' }),
   saveKidGot: () => { const o = S.sheet.o; const amt = Number(o.amt || 0); if (!amt) { toast('Enter an amount'); return; } if (o.src === 'gift' && !(o.from || '').trim()) { toast('Enter who the gift is from'); return; } close(); const x = { date: today(), kind: 'in', src: o.src, from: (o.from || '').trim(), amount: amt }; KIDMONEY[S.me].unshift(x); toast('Saved', () => KIDMONEY[S.me].splice(KIDMONEY[S.me].indexOf(x), 1)); },
   giveKid: (d) => open('giveKid', { id: d.id, amt: '' }),
-  saveGive: (d) => { const o = S.sheet.o; const amt = Number(o.amt || 0); const src = o.src || 'me'; if (!amt) { toast('Enter an amount'); return; } if (src === 'gift' && !(o.from || '').trim()) { toast('Enter who the gift is from'); return; } close(); KIDMONEY[d.id].unshift({ date: today(), kind: 'in', src, from: src === 'me' ? myName() : (o.from || '').trim(), amount: amt }); if (src === 'me' && linked()) { open('lifeGive', { amt, who: PEOPLE[d.id].name }); return; } if (src === 'me' && wallet()) wallet().spent.unshift({ date: today(), cat: 'Gifts', amount: amt, note: `Gave ${PEOPLE[d.id].name} Feast money`, kid: d.id }); toast(`${money(amt)} added to ${PEOPLE[d.id].name}'s Feast money`); },
+  saveGive: (d) => { const o = S.sheet.o; const amt = Number(o.amt || 0); const src = o.src || 'me'; if (!amt) { toast('Enter an amount'); return; } if (src === 'gift' && !(o.from || '').trim()) { toast('Enter who the gift is from'); return; } close(); KIDMONEY[d.id].unshift({ date: today(), kind: 'in', src, from: src === 'me' ? myName() : (o.from || '').trim(), amount: amt }); if (src === 'me' && linked()) { open('lifeGive', { amt, who: PEOPLE[d.id].name }); return; } if (src === 'me' && wallet()) wallet().spent.unshift({ date: today(), cat: 'Gifts', amount: amt, note: `Gave ${PEOPLE[d.id].name} Feast money`, kid: d.id, by: S.me }); toast(`${money(amt)} added to ${PEOPLE[d.id].name}'s Feast money`); },
   kidEntry: (d) => open('kidEntry', { k: d.id, m: KIDMONEY[d.id][Number(d.i)] }),
   bigPhoto: () => { S.sheet.o.big = !S.sheet.o.big; }, dropPhoto: () => { S.sheet.o.photo = ''; },
   fixKid: (d) => { if (S.sheet) close(); const [x] = KIDMONEY[d.id].splice(Number(d.i), 1); toast('Entry removed', () => KIDMONEY[d.id].splice(Number(d.i), 0, x)); },
@@ -2733,6 +2783,21 @@ const ACT = {
     close(); S.stack.push({ r: 'stay' }); toast('Stay saved'); },
   suggest: () => open('suggest'),
   walletSettings: () => open('walletSettings'),
+  ownWallet: () => { const w = shareOf(S.me); if (!w) { const f = WALLETS[S.me]; if (!f.fresh) return; f.fresh = false; close(); toast('My own wallet picked', () => { f.fresh = true; }); return; }
+    if (w.members.length > 1) { open('leaveWallet'); return; }
+    const back = walletSnap(); WALLETS[S.me] = { budget: w.budget, alloc: w.alloc, own: w.own, moves: w.moves, spent: w.spent }; SHARED.splice(SHARED.indexOf(w), 1); close(); toast('This is your own wallet again', back); },
+  shareWallet: () => { if (!shareOf(S.me)) open('shareWallet', { pick: [] }); }, askWallet: () => open('shareWallet', { pick: [] }),
+  pickWallet: (d) => { const o = S.sheet.o; o.pick = o.pick.includes(d.m) ? o.pick.filter((m) => m !== d.m) : [...o.pick, d.m]; },
+  sendWallet: () => { const { pick } = S.sheet.o; const back = walletSnap(); let w = shareOf(S.me); if (!w) { const m = WALLETS[S.me]; [...m.spent, ...m.moves].forEach((x) => { x.by = S.me; }); w = { id: 'w' + nextId++, fam: myFam(), members: [S.me], asked: [], wants: [], budget: m.budget, alloc: m.alloc, own: m.own, moves: m.moves, spent: m.spent }; SHARED.push(w); WALLETS[S.me] = noWallet(); SHARED.forEach((x) => { x.asked = x.asked.filter((k) => k !== S.me); x.wants = x.wants.filter((k) => k !== S.me); }); }
+    w.asked = [...w.asked, ...pick]; close(); toast(`Asked ${andNames(pick.map((m) => PEOPLE[m].name))}`, back); },
+  cancelWalletAsk: (d) => { const w = shareOf(S.me); w.asked = w.asked.filter((m) => m !== d.m); },
+  joinWallet: (d) => open('joinWallet', { id: d.id }),
+  joinGo: (d) => { const w = SHARED.find((x) => x.id === d.id); const back = walletSnap(); walletTell(w, `${myName()} joined the shared wallet`, S.me); walletMerge(w, S.me); close(); S.tab = 'wallet'; S.stack = []; toast('Joined the shared wallet', back); },
+  declineWallet: (d) => { const w = SHARED.find((x) => x.id === d.id); const back = walletSnap(), f = WALLETS[S.me], was = f.fresh; w.asked = w.asked.filter((m) => m !== S.me); f.fresh = false; walletTell(w, `${myName()} declined the shared wallet`); toast('Your own wallet is kept', () => { back(); f.fresh = was; }); },
+  wantWallet: (d) => { const w = SHARED.find((x) => x.id === d.id); w.wants = [...w.wants, S.me]; close(); toast('Asked to join', () => { w.wants = w.wants.filter((m) => m !== S.me); }); },
+  letWallet: (d) => { const w = SHARED.find((x) => x.id === d.id); const back = walletSnap(), n = PEOPLE[d.m].name; walletTell(w, `${n} joined the shared wallet`, S.me); walletMerge(w, d.m); WALLET_NEWS.push({ to: d.m, words: 'You joined the shared wallet' }); toast(`${n} joined`, back); },
+  noWalletWant: (d) => { const w = SHARED.find((x) => x.id === d.id); w.wants = w.wants.filter((m) => m !== d.m); toast('Not now', () => { w.wants = [...w.wants, d.m]; }); },
+  leaveGo: () => { const w = shareOf(S.me); const back = walletSnap(); w.members = w.members.filter((m) => m !== S.me); WALLETS[S.me] = noWallet(); walletTell(w, `${myName()} left the shared wallet`); close(); toast('Left the shared wallet', back); },
   catBudget: (d = {}) => { const a = d.c && (wallet().alloc || {})[d.c]; open('catBudget', { c: d.c || '', name: d.c || '', by: a ? a.by : 'pct', v: a ? String(a.v) : '' }); },
   // Switching keeps the same dollars, shown the other way.
   budBy: (d) => { const o = S.sheet.o; if (o.by === d.v) return; const x = catVals(o); o.by = d.v; o.v = String(x[d.v] || ''); },
