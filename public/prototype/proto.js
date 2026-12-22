@@ -202,6 +202,15 @@ const holyPick = (o) => (o.cat === 'Offering' ? `<div class="field"><span>Offeri
 const whatWhere = (o) => { if (o.cat === 'Offering') return ''; const what = (cls) => `<label class="field ${cls}"><span>What (optional)</span><input class="input" maxlength="60" placeholder="Chicken sandwich" data-sheet="what" value="${esc(o.what || '')}"></label>`;
   return `<label class="field"><span>Plan (optional)</span><select class="input" data-sheet="plan"><option value="">None</option>${TRIP.flatMap((d) => plansOn(d).filter((p) => !p.svc)).map((p) => `<option value="${p.id}" ${o.plan === p.id ? 'selected' : ''}>${esc(`${dayShort(p.date)} · ${p.during ? 'During services' : time12(p.time)} · ${p.title}`)}</option>`).join('')}</select></label>
   ${o.plan ? what('') : `<div class="cols">${what('sub')}<label class="field sub"><span>Where (optional)</span><input class="input" maxlength="60" placeholder="McDonald's" data-sheet="where" value="${esc(o.where || '')}"></label></div>`}`; };
+// A receipt photo on an expense, an adult's or a kid's (Jen, Dec 22; decision 164). As private as the wallet it's in.
+const receiptPic = (shop, lines, total) => `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 400"><rect width="300" height="400" fill="#B9AE98"/><g transform="rotate(-2 150 200)"><rect x="50" y="25" width="200" height="350" fill="#FFFEFA"/><g font-family="monospace" font-size="14" fill="#333"><text x="150" y="62" text-anchor="middle" font-size="17" font-weight="bold">${shop}</text>${lines.map(([n, v], i) => `<text x="66" y="${110 + i * 28}">${n}</text><text x="234" y="${110 + i * 28}" text-anchor="end">${v}</text>`).join('')}<text x="66" y="320" font-weight="bold">TOTAL</text><text x="234" y="320" text-anchor="end" font-weight="bold">${total}</text></g></g></svg>`)}`;
+WALLETS.jen.spent.find((x) => x.note === 'Groceries').photo = receiptPic('FOOD CITY', [['Chicken', '24.60'], ['Vegetables', '31.15'], ['Breakfast', '28.40'], ['Snacks', '27.85']], '112.00');
+const receiptBox = (o) => (o.photo ? `<div class="receipt"><img src="${esc(o.photo)}" alt="Receipt photo"><b>Receipt photo</b><button class="btn quiet" data-act="dropPhoto">Remove</button></div>` : `<label class="btn quiet receipt-add">${ic('camera')} Add receipt photo<input type="file" accept="image/*" data-receipt></label>`);
+const receiptView = (o, x) => (x.photo ? `<button class="receipt-view ${o.big ? 'big' : ''}" data-act="bigPhoto" aria-label="${o.big ? 'Make the receipt smaller' : 'Show the receipt full size'}"><img src="${esc(x.photo)}" alt="Receipt photo"></button>` : '');
+// Log expense from a place or an activity: Where and the category filled in (decision 164). An activity on your calendar is the Plan instead.
+const spendBtn = (cat, where, planId = '') => { const plan = planId && TRIP.some((d) => plansOn(d).some((p) => p.id === planId)) ? planId : '';
+  const at = `data-cat="${minor() ? kidCat(cat === 'Entertainment' ? 'Fun' : cat)[0] : cat}" ${plan ? `data-plan="${plan}"` : `data-where="${esc(where)}"`}`;
+  return minor() ? `<button class="btn" data-act="kidSpend" ${at}>${ic('wallet')} I spent money</button>` : `<button class="btn" data-act="logExpense" ${at}>${ic(linked() ? 'external' : 'wallet')} Log expense</button>`; };
 const planDate = (id) => (PLANS.find((x) => x.id === id) || CHURCH.find((x) => x.id === id) || OPEN.find((x) => x.id === id) || {}).date;
 const planWhere = (id) => { const p = PLANS.find((x) => x.id === id) || CHURCH.find((x) => x.id === id) || OPEN.find((x) => x.id === id); if (!p) return ''; const pl = p.place && placeById(p.place); return pl ? pl.name : p.words || p.where || ''; };
 const planTitle = (id) => { if (!id) return ''; const p = PLANS.find((x) => x.id === id) || CHURCH.find((x) => x.id === id) || OPEN.find((x) => x.id === id); return p ? p.title : ''; };
@@ -212,6 +221,7 @@ const KIDMONEY = {
   sam: [],
   lily: [{ date: addDays(FEAST.start, 0), kind: 'in', src: 'me', from: 'Mom', amount: 60 }, { date: addDays(FEAST.start, 1), kind: 'spent', cat: 'Souvenirs', amount: 22, note: 'Hoodie', where: 'Gatlinburg Outfitters' }],
 };
+KIDMONEY.emma.find((x) => x.note === 'Keychain').photo = receiptPic('MOUNTAIN GIFTS', [['Keychain', '8.00']], '8.00');
 // Eight tiles, four across (Jen, Dec 15; decision 144).
 const KID_CATS = [['Food', 'fork', 't-orange'], ['Fun', 'smile', 't-green'], ['Gifts', 'gift', 't-gold'], ['Souvenirs', 'bag', 't-blue'], ['Travel', 'car', 't-blue'], ['Offering', 'wheat', 't-gold'], ['Donate', 'heart', 't-gold'], ['Other', 'dots', 't-blue']];
 const kidCat = (c) => KID_CATS.find((k) => k[0] === c) || KID_CATS[KID_CATS.length - 1];
@@ -681,6 +691,7 @@ SCREENS.activity = (id) => {
   <div class="card"><div style="display:flex;gap:.7rem;align-items:center"><span class="sq t-blue">${ic('hall')}</span><div><b style="font-size:var(--text-lg)">${esc(a.title)}</b><div class="sub" style="color:var(--muted)">${dayShort(a.date)} · ${actTime(a)}</div></div></div>
   <div>${ic('pin')} ${esc(a.where)}</div><div><span class="tag">${esc(a.forWho)}</span> <span class="tag muted">Church activity</span></div></div>
   <div class="btns two">${dirBtn(a.addr || a.where)}${cogwaBtn()}</div>
+  <div class="btns">${spendBtn('Entertainment', a.where, a.id)}</div>
   ${countCard(churchTotal(a))}
   ${friendsCard(a)}
   ${whoGoing(a.id, a.date)}
@@ -702,7 +713,7 @@ SCREENS.open = (id) => {
   <div><span class="tag gold">Host: ${esc(hostName(o))}</span> <span class="tag">${esc(o.forWho)}</span> ${o.limit ? (openFull(o) ? `<span class="tag gold">${fullText(o)}</span>` : `<span class="tag muted">Room for ${o.limit}</span>`) : ''}</div>
   <div>${costText(o)}</div>
   ${o.note ? `<div>${esc(o.note)}</div>` : ''}</div>
-  <div class="btns${chatOk ? ' two' : ''}">${dirBtn(pl ? `${pl.name}, ${SITE.name}` : o.words)}${chatOk ? `<button class="btn" data-go="chat" data-id="o:${o.id}">${ic('chat')} Message</button>` : ''}</div>
+  <div class="btns ${chatOk ? 'three' : 'two'}">${dirBtn(pl ? `${pl.name}, ${SITE.name}` : o.words)}${spendBtn('Entertainment', pl ? pl.name : o.words, o.id)}${chatOk ? `<button class="btn" data-go="chat" data-id="o:${o.id}">${ic('chat')} Message</button>` : ''}</div>
   ${o.status ? `<div class="card alert">${ic(o.status.kind === 'late' ? 'clock' : 'bell')}<b>${esc(statusText(o.status))}</b>${o.status.kind !== 'late' && !FAMS[o.status.by] && !PEOPLE[o.status.by] && o.status.by !== hostName(o) ? `<div>From ${esc(o.status.by)}</div>` : ''}</div>` : ''}
   ${countCard(openTotal(o))}
   ${friendsCard(o)}
@@ -765,7 +776,7 @@ SCREENS.place = (id) => {
   ${p.kind === 'stay' ? `<div>${esc(p.price)}</div>` : `<div>${costText(p)} · Suitable ages: ${p.ages}</div>`}
   <div class="note">${ic('link')} ${p.kind === 'stay' ? esc(p.link) : 'Source: OpenStreetMap'}</div></div>
   ${PHOTOS[p.id] ? `${slider(`photos-${p.id}`, PHOTOS[p.id].map(([cap, t, i]) => `<div class="slide-photo ${t}">${ic(i)}<span class="cap">${esc(cap)}</span></div>`), 'photos')}<div class="note">${ic('link')} Photos: ${esc(p.link)}</div>` : ''}
-  <div class="btns">${dirBtn(`${p.name}, ${SITE.name}`)}</div>
+  <div class="btns two">${dirBtn(`${p.name}, ${SITE.name}`)}${spendBtn(p.kind === 'eat' ? 'Food' : p.kind === 'stay' ? 'Lodging' : 'Entertainment', p.name)}</div>
   <div class="btns"><button class="btn" data-act="addPlan" data-place="${p.id}">${ic('calendar')} ${minor() && !me().canEdit ? 'Ask to add' : 'Add to plan'}</button>${!minor() ? `<button class="btn" data-act="ratePlace" data-id="${p.id}">${ic('star')} Rate</button>` : ''}</div>
   ${p.kind === 'stay' && !minor() ? (curStayPlace() === p.id ? `<div class="card flush">${row({ icon: 'check', tint: 't-gold', name: 'Our stay', sub: cur().housing === 'together' ? `${esc(STAY.name)} · ${nextPaymentText()}` : esc(OWN_STAYS[myFam()].name), attrs: 'data-go="stay"', chev: true })}</div>` : `<button class="btn main" data-act="makeStay" data-id="${p.id}">${ic('bed')} ${stayChanging() ? 'Change our stay to this' : 'Make this our stay'}</button>`) : ''}
 </main>`;
@@ -907,7 +918,7 @@ SCREENS.kidmoney = (id) => {
   return bar(`${k.name}'s Feast money`, '', { back: true }) + `<main class="screen">
   <div style="text-align:center;font-weight:700;color:var(--muted);font-size:var(--text-sm)">${ic('lock')} ${esc(k.name)} and full-access adults ${info('kidwallet')}</div>
   <div class="card" style="align-items:center">${jar(kidLeft(id), kidIn(id))}<div class="big">${money(kidLeft(id))}</div><div class="sub" style="color:var(--muted)">left of ${money(kidIn(id))}</div></div>
-  <div class="card flush">${KIDMONEY[id].map((m, i) => [m, i]).sort((a, b) => b[0].date.localeCompare(a[0].date)).map(([m, i]) => row({ icon: m.kind === 'in' ? 'cash' : kidCat(m.cat)[1], tint: m.kind === 'in' ? 't-green' : kidCat(m.cat)[2], name: m.kind === 'in' ? inName(m) : esc(m.note || m.cat), sub: [m.where ? esc(m.where) : '', dayShort(m.date)].filter(Boolean).join(' · '), end: money(m.kind === 'in' ? m.amount : -m.amount, true), attrs: `data-act="fixKid" data-id="${id}" data-i="${i}"` })).join('')}</div>
+  <div class="card flush">${KIDMONEY[id].map((m, i) => [m, i]).sort((a, b) => b[0].date.localeCompare(a[0].date)).map(([m, i]) => row({ icon: m.kind === 'in' ? 'cash' : kidCat(m.cat)[1], tint: m.kind === 'in' ? 't-green' : kidCat(m.cat)[2], name: m.kind === 'in' ? inName(m) : esc(m.note || m.cat), sub: [m.where ? esc(m.where) : '', dayShort(m.date)].filter(Boolean).join(' · '), end: money(m.kind === 'in' ? m.amount : -m.amount, true), attrs: `data-act="kidEntry" data-id="${id}" data-i="${i}"`, chev: true })).join('')}</div>
   <button class="btn main" data-act="giveKid" data-id="${id}">${ic('plus')} Add Feast money</button>
 </main>`;
 };
@@ -1159,7 +1170,7 @@ KSCREENS.kmoney = () => {
   return bar('My Feast money', 'wallet') + `<main class="screen">
   <div style="text-align:center;font-weight:700;color:var(--muted);font-size:var(--text-sm)">${ic('lock')} Private ${info('kidwallet')}</div>
   <div class="card" style="align-items:center">${jar(kidLeft(k), kidIn(k))}<div class="big">${money(kidLeft(k))}</div><div class="sub" style="color:var(--muted)">left of ${money(kidIn(k))}</div></div>
-  <div class="card flush">${[...KIDMONEY[k]].sort((a, b) => b.date.localeCompare(a.date)).map((m) => row({ icon: m.kind === 'in' ? 'cash' : kidCat(m.cat)[1], tint: m.kind === 'in' ? 't-green' : kidCat(m.cat)[2], name: m.kind === 'in' ? inName(m) : esc(m.note || m.cat), sub: [m.where ? esc(m.where) : '', dayShort(m.date)].filter(Boolean).join(' · '), end: money(m.kind === 'in' ? m.amount : -m.amount, true) })).join('')}</div>
+  <div class="card flush">${[...KIDMONEY[k]].sort((a, b) => b.date.localeCompare(a.date)).map((m) => row({ icon: m.kind === 'in' ? 'cash' : kidCat(m.cat)[1], tint: m.kind === 'in' ? 't-green' : kidCat(m.cat)[2], name: m.kind === 'in' ? inName(m) : esc(m.note || m.cat), sub: [m.where ? esc(m.where) : '', dayShort(m.date)].filter(Boolean).join(' · '), end: money(m.kind === 'in' ? m.amount : -m.amount, true), attrs: `data-act="kidEntry" data-id="${k}" data-i="${KIDMONEY[k].indexOf(m)}"`, chev: true })).join('')}</div>
   <div class="cols"><button class="btn main" data-act="kidSpend">${ic('bag')} I spent money</button><button class="btn" data-act="kidGot">${ic('cash')} I got money</button></div>
 </main>`;
 };
@@ -1243,7 +1254,7 @@ SHEETS.logExpense = (o) => sheetHead(o.eid ? 'Change expense' : 'Log expense') +
   ${holyPick(o)}
   ${whatWhere(o)}
   ${o.eid && !(o.plan && o.cat !== 'Offering') ? `<label class="field"><span>Date</span><input class="input" type="date" data-sheet="date" value="${esc(o.date)}"></label>` : ''}
-  <button class="btn quiet">${ic('print')} Add receipt photo</button>
+  ${receiptBox(o)}
   <button class="btn main" data-act="saveExpense">Save</button>
   ${(() => { const p = o.plan && PLANS.find((x) => x.id === o.plan); return p && !o.eid && ((p.vis === 'group' && cur().fams.length > 1) || p.invitedFrom || (p.invited || []).some((i) => i.ans === 'Going')) ? `<button class="btn wide" data-act="splitExpense">${ic('split')} Split with other families</button>` : ''; })()}`;
 SHEETS.kidSpend = (o) => sheetHead('I spent money') + `
@@ -1252,6 +1263,7 @@ SHEETS.kidSpend = (o) => sheetHead('I spent money') + `
   <div class="kidcats-box"><div class="tiles kidcats">${KID_CATS.map(([c, i, t]) => `<button class="tile ${o.cat === c ? 'on' : ''}" data-act="sheetSet" data-k="cat" data-v="${c}"><span class="sq ${t}">${ic(i)}</span>${c}</button>`).join('')}</div></div>
   ${holyPick(o)}
   ${whatWhere(o)}
+  ${receiptBox(o)}
   <button class="btn main" data-act="saveKidSpend">Save</button>`;
 // The kid logs a gift or their own money (Jen, Dec 15; decision 140). Money from a parent is the parent's to add.
 SHEETS.kidGot = (o) => sheetHead('I got money') + `
@@ -1338,8 +1350,11 @@ SHEETS.letIn = (o) => sheetHead(`${o.who}'s new phone`) + (o.step === 'call' ? `
 SHEETS.ratePlace = (o) => sheetHead(`Rate ${placeById(o.id).name}`) + rateForm(o);
 // Money into your own wallet: amount, date, optional note (Jen, Dec 19; decision 149).
 // One wallet entry. Feast money given to a kid is changed on that kid's page, so both sides stay the same.
-SHEETS.entry = (o) => { const n = findEntry(o.id); if (!n) return ''; const x = n.x; return sheetHead(esc(x.note)) + `<div class="card"><div style="display:flex;justify-content:space-between;gap:.5rem"><b>${n.cat === 'In' ? 'Money in' : esc(n.cat)}</b><b>${money(n.amt, true)}</b></div><div class="sub" style="color:var(--muted);font-size:var(--text-sm)">${[dayShort(x.date), x.where, x.plan ? planTitle(x.plan) : ''].filter(Boolean).map(esc).join(' · ')}</div></div>
+SHEETS.entry = (o) => { const n = findEntry(o.id); if (!n) return ''; const x = n.x; return sheetHead(esc(x.note)) + `<div class="card"><div style="display:flex;justify-content:space-between;gap:.5rem"><b>${n.cat === 'In' ? 'Money in' : esc(n.cat)}</b><b>${money(n.amt, true)}</b></div><div class="sub" style="color:var(--muted);font-size:var(--text-sm)">${[dayShort(x.date), x.where, x.plan ? planTitle(x.plan) : ''].filter(Boolean).map(esc).join(' · ')}</div></div>${receiptView(o, x)}
   ${x.kid ? `<div class="card flush">${row({ icon: 'wallet', tint: 't-gold', name: `${esc(PEOPLE[x.kid].name)}'s Feast money`, attrs: `data-go="kidmoney" data-id="${x.kid}"`, chev: true })}</div>` : linked() ? lifeBtn() : `<div class="btns two"><button class="btn" data-act="changeEntry" data-id="${x.eid}">${ic('edit')} Change</button><button class="btn quiet" data-act="deleteEntry" data-id="${x.eid}">${ic('trash')} Delete</button></div>`}`; };
+// One of a kid's entries: the kid and the family's full-access adults see it; a full-access adult can delete it.
+SHEETS.kidEntry = (o) => { const m = KIDMONEY[o.k].find((x) => x === o.m); if (!m) return ''; const spent = m.kind !== 'in'; return sheetHead(spent ? esc(m.note || m.cat) : inName(m)) + `<div class="card"><div style="display:flex;justify-content:space-between;gap:.5rem"><b>${spent ? esc(m.cat) : 'Money in'}</b><b>${money(spent ? -m.amount : m.amount, true)}</b></div><div class="sub" style="color:var(--muted);font-size:var(--text-sm)">${[dayShort(m.date), m.where, m.plan ? planTitle(m.plan) : ''].filter(Boolean).map(esc).join(' · ')}</div></div>${receiptView(o, m)}
+  ${minor() ? '' : `<button class="btn quiet" data-act="fixKid" data-id="${o.k}" data-i="${KIDMONEY[o.k].indexOf(m)}">${ic('trash')} Delete</button>`}`; };
 SHEETS.addMoney = (o) => sheetHead(o.eid ? 'Change money in' : 'Add money') + `
   <div class="amount">${money(Number(o.amt || 0))}</div>
   <div class="numpad">${['1', '2', '3', '4', '5', '6', '7', '8', '9', '.', '0', '⌫'].map((k) => `<button data-act="pad" data-k="${k}">${k}</button>`).join('')}</div>
@@ -1655,18 +1670,18 @@ const ACT = {
   },
   deletePlan: (d) => { const i = PLANS.findIndex((p) => p.id === d.id); const [p] = PLANS.splice(i, 1); S.stack.pop(); toast('Plan deleted', () => PLANS.splice(i, 0, p)); },
   // Linked: Lifehack's own form opens with the plan, day, category and amount filled in (CLAUDE.md 4.9).
-  openLife: (d = {}) => { close(); toast(`Opens Lifehack${d.plan || d.amt || d.hd ? ': Log Feast expense, filled in' : ''}`); },
+  openLife: (d = {}) => { close(); toast(`Opens Lifehack${d.plan || d.where || d.amt || d.hd ? ': Log Feast expense, filled in' : ''}`); },
   linkedApps: () => open('linked'), linkLife: () => open('linkLife'),
   linkDone: () => { LINKED[S.me] = true; close(); toast('Lifehack linked'); },
   unlink: () => { LINKED[S.me] = false; close(); toast('Lifehack unlinked', () => { LINKED[S.me] = true; }); },
-  logExpense: (d) => linked() ? ACT.openLife(d) : open('logExpense', { amt: d.amt ? String(d.amt) : '', what: d.what || '', cat: d.cat || 'Food', hd: d.hd || '', plan: d.plan || '' }),
+  logExpense: (d) => linked() ? ACT.openLife(d) : open('logExpense', { amt: d.amt ? String(d.amt) : '', what: d.what || '', cat: d.cat || 'Food', hd: d.hd || '', plan: d.plan || '', where: d.where || '' }),
   pad: (d) => { const o = S.sheet.o; let a = String(o.amt || ''); if (d.k === '⌫') a = a.slice(0, -1); else if (!(d.k === '.' && a.includes('.')) && !(a.includes('.') && a.split('.')[1].length >= 2)) a += d.k; o.amt = a; },
   addMoney: (d = {}) => open('addMoney', { amt: d.amt ? String(d.amt) : '', date: today(), note: '' }),
   saveMoney: () => { const o = S.sheet.o; const w = wallet(); const amt = Number(o.amt || 0); if (!w) return; if (!amt) { toast('Enter an amount'); return; } close(); const x = { date: o.date || today(), amount: amt, note: (o.note || '').trim() || 'Money in' }; if (o.eid) { const old = findEntry(o.eid).x; const was = { ...old }; Object.assign(old, x); toast('Saved', () => Object.assign(old, was)); return; } w.moves.unshift(x); toast(`${money(amt)} added`, () => w.moves.splice(w.moves.indexOf(x), 1)); },
   saveExpense: () => {
     const o = S.sheet.o; const w = wallet(); if (!w) return; if (!Number(o.amt || 0)) { toast('Enter an amount'); return; } if (o.cat === 'Offering' && !o.hd) { toast('Pick First holy day or Last Great Day'); return; } close();
     const off = o.cat === 'Offering'; const old = o.eid && findEntry(o.eid).x; const was = old && { ...old };
-    const x = { date: (!off && o.plan && planDate(o.plan)) || o.date || today(), cat: o.cat || 'Food', hd: o.hd, amount: Number(o.amt || 0), note: off ? holyNote(o) : (o.what || '').trim() || o.cat || 'Expense', where: off ? '' : o.plan ? planWhere(o.plan) : (o.where || '').trim(), plan: off ? '' : o.plan || '' };
+    const x = { date: (!off && o.plan && planDate(o.plan)) || o.date || today(), cat: o.cat || 'Food', hd: o.hd, amount: Number(o.amt || 0), note: off ? holyNote(o) : (o.what || '').trim() || o.cat || 'Expense', where: off ? '' : o.plan ? planWhere(o.plan) : (o.where || '').trim(), plan: off ? '' : o.plan || '', photo: o.photo || '' };
     if (old) Object.assign(old, x); else w.spent.unshift(x);
     const left = w.moves.reduce((t, m) => t + m.amount, 0) - w.spent.reduce((t, m) => t + m.amount, 0);
     if (left < 0 && (!old || x.amount > was.amount)) open('moreFunds', { amt: -left }); else toast('Expense saved', () => { if (old) Object.assign(old, was); else w.spent.splice(w.spent.indexOf(x), 1); });
@@ -1674,15 +1689,17 @@ const ACT = {
   entry: (d) => open('entry', { id: d.id }),
   actCat: (d) => { S.stack[S.stack.length - 1] = { r: 'allActivity', id: d.v }; },
   actMore: () => { const t = S.stack[S.stack.length - 1]; t.show = (t.show || ACT_SHOW) + ACT_SHOW; },
-  changeEntry: (d) => { const { x, cat } = findEntry(d.id); if (cat === 'In') open('addMoney', { eid: d.id, amt: String(x.amount), date: x.date, note: x.note }); else open('logExpense', { eid: d.id, amt: String(x.amount), cat, hd: x.hd || '', plan: x.plan || '', what: cat === 'Offering' || x.note === cat ? '' : x.note, where: x.where || '', date: x.date }); },
+  changeEntry: (d) => { const { x, cat } = findEntry(d.id); if (cat === 'In') open('addMoney', { eid: d.id, amt: String(x.amount), date: x.date, note: x.note }); else open('logExpense', { eid: d.id, amt: String(x.amount), cat, hd: x.hd || '', plan: x.plan || '', what: cat === 'Offering' || x.note === cat ? '' : x.note, where: x.where || '', date: x.date, photo: x.photo || '' }); },
   deleteEntry: (d) => { const n = findEntry(d.id); const l = n.cat === 'In' ? wallet().moves : wallet().spent; const i = l.indexOf(n.x); l.splice(i, 1); close(); toast('Deleted', () => l.splice(i, 0, n.x)); },
-  kidSpend: (d = {}) => open('kidSpend', { amt: '', cat: d.cat || 'Fun', hd: d.hd || '', plan: d.plan || '' }),
-  saveKidSpend: () => { const o = S.sheet.o; if (!Number(o.amt || 0)) { toast('Enter an amount'); return; } if (o.cat === 'Offering' && !o.hd) { toast('Pick First holy day or Last Great Day'); return; } close(); const x = { date: (o.cat !== 'Offering' && o.plan && planDate(o.plan)) || today(), kind: 'spent', cat: o.cat, hd: o.hd, amount: Number(o.amt || 0), note: o.cat === 'Offering' ? holyNote(o) : (o.what || '').trim() || o.cat, where: o.cat === 'Offering' ? '' : o.plan ? planWhere(o.plan) : (o.where || '').trim(), plan: o.cat === 'Offering' ? '' : o.plan || '' }; KIDMONEY[S.me].unshift(x); if (kidLeft(S.me) < 0) open('moreFunds', { amt: -kidLeft(S.me), kid: true }); else toast('Saved', () => KIDMONEY[S.me].splice(KIDMONEY[S.me].indexOf(x), 1)); },
+  kidSpend: (d = {}) => open('kidSpend', { amt: '', cat: d.cat || 'Fun', hd: d.hd || '', plan: d.plan || '', where: d.where || '' }),
+  saveKidSpend: () => { const o = S.sheet.o; if (!Number(o.amt || 0)) { toast('Enter an amount'); return; } if (o.cat === 'Offering' && !o.hd) { toast('Pick First holy day or Last Great Day'); return; } close(); const x = { date: (o.cat !== 'Offering' && o.plan && planDate(o.plan)) || today(), kind: 'spent', cat: o.cat, hd: o.hd, amount: Number(o.amt || 0), note: o.cat === 'Offering' ? holyNote(o) : (o.what || '').trim() || o.cat, where: o.cat === 'Offering' ? '' : o.plan ? planWhere(o.plan) : (o.where || '').trim(), plan: o.cat === 'Offering' ? '' : o.plan || '', photo: o.photo || '' }; KIDMONEY[S.me].unshift(x); if (kidLeft(S.me) < 0) open('moreFunds', { amt: -kidLeft(S.me), kid: true }); else toast('Saved', () => KIDMONEY[S.me].splice(KIDMONEY[S.me].indexOf(x), 1)); },
   kidGot: (d = {}) => open('kidGot', { amt: d.amt ? String(d.amt) : '', src: 'gift' }),
   saveKidGot: () => { const o = S.sheet.o; const amt = Number(o.amt || 0); if (!amt) { toast('Enter an amount'); return; } if (o.src === 'gift' && !(o.from || '').trim()) { toast('Enter who the gift is from'); return; } close(); const x = { date: today(), kind: 'in', src: o.src, from: (o.from || '').trim(), amount: amt }; KIDMONEY[S.me].unshift(x); toast('Saved', () => KIDMONEY[S.me].splice(KIDMONEY[S.me].indexOf(x), 1)); },
   giveKid: (d) => open('giveKid', { id: d.id, amt: '' }),
   saveGive: (d) => { const o = S.sheet.o; const amt = Number(o.amt || 0); const src = o.src || 'me'; if (!amt) { toast('Enter an amount'); return; } if (src === 'gift' && !(o.from || '').trim()) { toast('Enter who the gift is from'); return; } close(); KIDMONEY[d.id].unshift({ date: today(), kind: 'in', src, from: src === 'me' ? myName() : (o.from || '').trim(), amount: amt }); if (src === 'me' && linked()) { open('lifeGive', { amt, who: PEOPLE[d.id].name }); return; } if (src === 'me' && wallet()) wallet().spent.unshift({ date: today(), cat: 'Gifts', amount: amt, note: `Gave ${PEOPLE[d.id].name} Feast money`, kid: d.id }); toast(`${money(amt)} added to ${PEOPLE[d.id].name}'s Feast money`); },
-  fixKid: (d) => { const [x] = KIDMONEY[d.id].splice(Number(d.i), 1); toast('Entry removed', () => KIDMONEY[d.id].splice(Number(d.i), 0, x)); },
+  kidEntry: (d) => open('kidEntry', { k: d.id, m: KIDMONEY[d.id][Number(d.i)] }),
+  bigPhoto: () => { S.sheet.o.big = !S.sheet.o.big; }, dropPhoto: () => { S.sheet.o.photo = ''; },
+  fixKid: (d) => { if (S.sheet) close(); const [x] = KIDMONEY[d.id].splice(Number(d.i), 1); toast('Entry removed', () => KIDMONEY[d.id].splice(Number(d.i), 0, x)); },
   sendMsg: (d) => { const w = (S.drafts[d.id] || '').trim(); if (!w) { toast('Type a message'); return; } (CHATS[d.id] = CHATS[d.id] || []).push({ by: S.me, words: w, when: 'Just now', t: msgT++ }); S.drafts[d.id] = ''; },
   muteChat: (d) => { if (S.muted.has(d.id)) { S.muted.delete(d.id); toast('Alerts on for this chat'); } else { S.muted.add(d.id); toast('Chat muted. New messages still show in Social.'); } },
   alertSw: (d) => { S.alerts[d.k] = !S.alerts[d.k]; },
@@ -1889,6 +1906,10 @@ root.addEventListener('click', (e) => {
   if (fn) { fn(el.dataset); render(); if (S.jump) { S.jump = false; jumpNow(); } }
 });
 root.addEventListener('change', (e) => {
+  if (e.target.hasAttribute('data-receipt')) { // the phone's camera or photos; shrunk before it's kept
+    const f = e.target.files[0], o = S.sheet?.o; if (!f || !o) return; const url = URL.createObjectURL(f), img = new Image();
+    img.onload = () => { const k = Math.min(1, 1200 / Math.max(img.width, img.height)); const c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); o.photo = c.toDataURL('image/jpeg', 0.8); URL.revokeObjectURL(url); render(); };
+    img.onerror = () => { URL.revokeObjectURL(url); toast("That photo couldn't be opened"); render(); }; img.src = url; return; }
   if (e.target.hasAttribute('data-exsort')) { S.exSort = e.target.value; S.exMore = {}; render(); return; }
   if (e.target.hasAttribute('data-coordsite')) { S.coordSite = e.target.value; render(); return; }
   const k = e.target.dataset.demo;

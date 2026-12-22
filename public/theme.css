@@ -436,3 +436,10 @@ button.slide-card { cursor: pointer; }
 /* A linked wallet's source and time, on one line with its ⓘ (decision 161). */
 .lifeline { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 0 0.6rem; font-weight: 700; color: var(--muted); font-size: clamp(0.78rem, 3.9vw, var(--text-sm)); }
 .lifeline .info { margin-left: -0.4rem; }
+/* Receipt photo on an expense (decision 164). */
+.receipt { display: flex; align-items: center; gap: 0.7rem; } .receipt b { flex: 1; } .receipt img { width: 3.6rem; height: 3.6rem; object-fit: cover; border-radius: 0.6rem; } .receipt .btn { flex: none; }
+.receipt-add { position: relative; } .receipt-add input { position: absolute; inset: 0; opacity: 0; width: 100%; cursor: pointer; font-size: 0; }
+.receipt-view { background: none; border: 0; padding: 0; cursor: pointer; justify-self: start; text-align: left; } .receipt-view img { display: block; width: 6rem; height: 6rem; object-fit: cover; border-radius: 0.7rem; }
+.receipt-view.big { width: 100%; } .receipt-view.big img { width: 100%; height: auto; }
+/* Three buttons in one even row: icon over the word, so a page stays under 1150px. */
+.btns.three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem; } .btns.three > .btn { flex-direction: column; gap: 0.1rem; min-width: 0; padding: 0.2rem; font-size: var(--text-sm); line-height: 1; min-height: 2.9rem; border-radius: 1.1rem; }

@@ -309,6 +309,19 @@ const REVIEWS = {
     ['ruth: let lifehack in', async (p) => { await p.click('[data-act="linkLife"]'); }],
     ['ruth: settings, linked', async (p) => { await p.click('[data-act="linkDone"]'); if (!(await p.textContent('main')).includes('From Lifehack')) throw new Error('not linked again'); }],
     ['ruth: a plan', async (p) => { await p.click('[data-tab="cal"]'); await p.click('[data-go="plan"]'); await p.click('[data-act="logExpense"]'); if (!(await p.textContent('body')).includes('filled in')) throw new Error('not filled in'); }],
+    // Log expense from a place or an activity, and receipt photos (decision 164).
+    ['jen: place, log expense', async (p) => { await close(p); await app(p, 'jen'); await p.click('[data-tab="explore"]'); await p.click('[data-go="place"][data-id="cafe"]'); }],
+    ['jen: log expense from a place (form)', async (p) => { await p.click('main [data-act="logExpense"]'); if (!(await p.inputValue('[data-sheet="where"]')).includes('Caf')) throw new Error('Where not filled in'); if (!(await p.textContent('.sheet .chip.on')).includes('Food')) throw new Error('category not picked'); for (const k of ['1', '4']) await p.click(`.numpad [data-k="${k}"]`); await p.fill('[data-sheet="what"]', 'Pancakes'); }],
+    ['jen: receipt photo added (form)', async (p) => { await p.setInputFiles('[data-receipt]', { name: 'r.png', mimeType: 'image/png', buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', 'base64') }); await p.waitForSelector('.receipt img'); if (await p.inputValue('[data-sheet="what"]') !== 'Pancakes') throw new Error('What was cleared'); }],
+    ['jen: receipt removed and added back', async (p) => { await p.click('[data-act="dropPhoto"]'); await p.waitForSelector('[data-receipt]', { state: 'attached' }); await p.click('[data-act="saveExpense"]'); }],
+    ['jen: expense with a receipt', async (p) => { await p.click('[data-tab="wallet"]'); await p.click('[data-go="allActivity"]:has-text("View all")'); await p.click('[data-act="entry"]:has-text("Groceries")'); }],
+    ['jen: receipt full size (form)', async (p) => { await p.click('[data-act="bigPhoto"]'); if (!(await p.$('.receipt-view.big'))) throw new Error('not full size'); }],
+    ['jen: change keeps the receipt (form)', async (p) => { await p.click('[data-act="changeEntry"]'); if (!(await p.$('.receipt img'))) throw new Error('receipt lost'); }],
+    ['jen: church activity, log expense', async (p) => { await close(p); await app(p, 'jen'); await p.click('[data-go="activities"][data-id="church"]'); await p.click('[data-go="activity"][data-id="a1"]'); await p.click('main [data-act="logExpense"]'); if (await p.inputValue('[data-sheet="plan"]') !== 'a1') throw new Error('plan not picked'); await close(p); }],
+    ['jen: open activity, log expense', async (p) => { await app(p, 'jen'); await p.click('[data-go="activities"][data-id="open"]'); await p.click('[data-go="open"][data-id="o1"]'); await p.click('main [data-act="logExpense"]'); if (!(await p.inputValue('[data-sheet="where"]'))) throw new Error('Where not filled in'); await close(p); }],
+    ['jen: emma entry with a receipt', async (p) => { await app(p, 'jen'); await p.click('[data-tab="wallet"]'); await p.click('[data-go="kidsmoney"]'); await p.click('[data-go="kidmoney"][data-id="emma"]'); await p.click('[data-act="kidEntry"]:has-text("Keychain")'); if (!(await p.$('.receipt-view'))) throw new Error('no receipt'); }],
+    ['emma: her entry', async (p) => { await close(p); await kidApp(p, 'emma'); await p.click('[data-tab="kmoney"]'); await p.click('[data-act="kidEntry"]:has-text("Keychain")'); if (await p.$('.sheet [data-act="fixKid"]')) throw new Error('kid can delete'); }],
+    ['emma: i spent money, receipt button (form)', async (p) => { await close(p); await p.click('[data-act="kidSpend"]'); }],
   ],
 };
 
