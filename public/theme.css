@@ -417,3 +417,29 @@ button.slide-card { cursor: pointer; }
   .tiles.kidcats .tile { min-height: 4.6rem; flex-direction: column; justify-content: center; text-align: center; padding: 0.5rem 0.1rem; font-size: 0.8rem; letter-spacing: -0.01em; }
   .tiles.kidcats .tile .sq { width: auto; height: auto; }
 }
+/* Words over the amount (You owe / $110.13) on narrow phones, so the name keeps its room. */
+@media (max-width: 399px) { .stack { display: block; white-space: normal; text-align: right; max-width: 4.6rem; } }
+.costrow:not(:last-child) { border-bottom: 1px solid var(--line); }
+/* Slider with boxes (decision 159): a thick bar with an upright handle, at least 44px tall to touch. */
+.range { -webkit-appearance: none; appearance: none; display: block; width: 100%; height: 2.9rem; margin: 0; background: none; cursor: pointer; touch-action: pan-y; }
+.range::-webkit-slider-runnable-track { height: 0.9rem; border-radius: 0.45rem; background: linear-gradient(to right, var(--gold) var(--p, 0%), var(--line-strong) var(--p, 0%)); }
+.range::-moz-range-track { height: 0.9rem; border-radius: 0.45rem; background: linear-gradient(to right, var(--gold) var(--p, 0%), var(--line-strong) var(--p, 0%)); }
+.range::-webkit-slider-thumb { -webkit-appearance: none; width: 1.1rem; height: 2.4rem; margin-top: -0.75rem; border-radius: 0.55rem; background: var(--navy); border: 0.25rem solid var(--surface); box-shadow: 0 0 0 1px var(--line-strong); }
+.range::-moz-range-thumb { width: 0.6rem; height: 1.9rem; border-radius: 0.55rem; background: var(--navy); border: 0.25rem solid var(--surface); box-shadow: 0 0 0 1px var(--line-strong); }
+.range:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; border-radius: 0.6rem; }
+.ends { display: flex; justify-content: space-between; color: var(--muted); font-size: var(--text-sm); }
+.affix { display: block; position: relative; } .affix > b { position: absolute; top: 50%; transform: translateY(-50%); left: 0.9rem; color: var(--muted); }
+.affix > .input { font-size: var(--text); font-weight: 400; width: 100%; padding-left: 1.9rem; } .affix.end > b { left: auto; right: 0.9rem; } .affix.end > .input { padding-left: 0.9rem; padding-right: 2.1rem; }
+.plain { background: none; border: 0; padding: 0; text-align: left; color: inherit; font: inherit; cursor: pointer; } .plain > span { display: block; }
+/* A heading's link keeps its touch height without making the heading taller. */
+.sec .more { margin-top: -0.5rem; margin-bottom: -0.5rem; }
+/* A linked wallet's source and time, on one line with its ⓘ (decision 161). */
+.lifeline { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 0 0.6rem; font-weight: 700; color: var(--muted); font-size: clamp(0.78rem, 3.9vw, var(--text-sm)); }
+.lifeline .info { margin-left: -0.4rem; }
+/* Receipt photo on an expense (decision 164). */
+.receipt { display: flex; align-items: center; gap: 0.7rem; } .receipt b { flex: 1; } .receipt img { width: 3.6rem; height: 3.6rem; object-fit: cover; border-radius: 0.6rem; } .receipt .btn { flex: none; }
+.receipt-add { position: relative; } .receipt-add input { position: absolute; inset: 0; opacity: 0; width: 100%; cursor: pointer; font-size: 0; }
+.receipt-view { background: none; border: 0; padding: 0; cursor: pointer; justify-self: start; text-align: left; } .receipt-view img { display: block; width: 6rem; height: 6rem; object-fit: cover; border-radius: 0.7rem; }
+.receipt-view.big { width: 100%; } .receipt-view.big img { width: 100%; height: auto; }
+/* Three buttons in one even row: icon over the word, so a page stays under 1150px. */
+.btns.three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem; } .btns.three > .btn { flex-direction: column; gap: 0.1rem; min-width: 0; padding: 0.2rem; font-size: var(--text-sm); line-height: 1; min-height: 2.9rem; border-radius: 1.1rem; }

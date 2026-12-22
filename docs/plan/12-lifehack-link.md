@@ -4,7 +4,7 @@ The rule: **each kind of thing has one home**, and the other app shows it.
 
 | Thing | Its home | The other app |
 |---|---|---|
-| Her second tithe money (balance, paychecks, bank, tithe moves, Feast expenses) | **Lifehack** (her bank is there) | Mom turns on **I track my tithes elsewhere** in Feast Planner (Jen, Dec 4), so it has no wallet for her |
+| Her second tithe money (balance, paychecks, bank, tithe moves, Feast expenses) | **Lifehack** (her bank is there) | Her Wallet shows it, read only, headed **From Lifehack** with **Open Lifehack** (decision 161); nothing is typed there |
 | Her Feast expenses | **Lifehack** (Log Feast expense) | A shared cost she logs can also go to her group in Feast Planner, so others see what they owe |
 | Feast site, dates, services, speakers, hotel list, places to eat, things to do | **Feast Planner's catalog** | Lifehack reads it: no typing |
 | Her group's plans, invitations, who's going | **Feast Planner** | Lifehack's planner and Friends going show them, tagged "From Feast Planner" |
@@ -31,6 +31,8 @@ The catalog is public, so Lifehack can read it straight from Feast Planner's add
 - **Unlink** stops it; what's already in Lifehack stays.
 
 ### What Lifehack needs (later, its own sessions, prototype first)
+
+**The full list, with money and shared costs, is [`17-lifehack-build-list.md`](17-lifehack-build-list.md).** In short:
 
 - A **Feast Planner** line on the Feast page and in Settings (linked or not, last synced).
 - **Add from the Feast list** on Places to eat, Things to do and Where I'm staying.

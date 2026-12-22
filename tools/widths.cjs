@@ -15,7 +15,7 @@ const WIDTHS = [
   [390, 'iPhone 14/15'],
   [412, 'Pixel, Galaxy Plus'],
   [430, 'iPhone Pro Max / Plus'],
-];
+].filter(([w]) => !process.env.WIDTH || process.env.WIDTH.split(",").includes(String(w))); // WIDTH=320 for a quick check while fixing, WIDTH=320,360 to split a long run in parts; the full run has none
 // CLAUDE.md 4.7: no page or sheet longer than about 1.5 screens of Jen's Galaxy S23 Ultra (824px tall),
 // rounded down to 1100px (Jen, Dec 4), raised to 1150px (Jen, Dec 5). Checked at every width, since narrow phones wrap more.
 const MAX_LEN = 1150;
@@ -183,6 +183,12 @@ const REVIEWS = {
     ['lily: open activity (teen)', async (p) => { await app(p, 'lily'); await p.click('[data-go="activities"][data-id="open"]'); await p.click('[data-go="open"][data-id="o4"]'); }],
     ['jen: board post report (form)', async (p) => { await app(p, 'jen'); await p.click('[data-tab="social"]'); await p.click('.tiles [data-go="board"]'); await p.click('.post:has-text("Riverside")'); await p.click('[data-act="reportAsk"] >> nth=0'); }],
     ['admin (Jen): report with reason (form)', async (p) => { await close(p); await p.selectOption('[data-demo="page"]', 'admin'); await p.click('[data-act="adminTab"][data-t="reports"]'); await p.click('[data-act="viewReport"] >> nth=1'); }],
+    // Hide on an open activity for app admins and the site's app site coordinators (decision 148).
+    ['amy: open activity with Hide', async (p) => { await close(p); await app(p, 'amy'); await p.click('[data-go="activities"][data-id="open"]'); await p.click('[data-go="open"][data-id="o1"]'); }],
+    ['amy: hide this activity (confirm)', async (p) => { await p.click('[data-act="hideOpen"]'); }],
+    ['amy: open activity after hiding', async (p) => { await p.click('[data-act="hideOpenGo"]'); }],
+    ['amy: open activities list after hiding', async (p) => { await p.click('[data-back]'); }],
+    ['admin (Jen): Published with a hidden activity', async (p) => { await p.selectOption('[data-demo="page"]', 'admin'); await p.click('[data-act="adminTab"][data-t="published"]'); }],
   ],
   R06: [
     ['emma: today (asks, My asks)', async (p) => { await p.reload(); await kidApp(p, 'emma'); await p.click('[data-tab="ktoday"]'); }],
@@ -218,6 +224,150 @@ const REVIEWS = {
     ['lily: my money', async (p) => { await close(p); await app(p, 'lily'); await p.click('[data-tab="tmoney"]'); }],
     ['pop: my family (no feast money)', async (p) => { await app(p, 'pop'); await settings(p, 'family'); }],
     ['pop: wallet (no kids\' feast money)', async (p) => { await app(p, 'pop'); await p.click('[data-tab="wallet"]'); }],
+  ],
+  R07: [
+    ['jen: wallet', async (p) => { await close(p); await app(p, 'jen'); await p.click('[data-tab="wallet"]'); }],
+    ['jen: add money (form)', async (p) => { await p.click('[data-act="addMoney"]'); for (const k of ['2', '5', '0']) await p.click(`.numpad [data-k="${k}"]`); await p.fill('[data-sheet="note"]', 'From paycheck'); }],
+    ['jen: wallet after adding money', async (p) => { await p.click('[data-act="saveMoney"]'); }],
+    ['pop: wallet', async (p) => { await app(p, 'pop'); await p.click('[data-tab="wallet"]'); }],
+    ['pop: log more tithe funds?', async (p) => { await p.click('[data-act="logExpense"]'); for (const k of ['9', '0', '0']) await p.click(`.numpad [data-k="${k}"]`); await p.click('[data-act="saveExpense"]'); }],
+    ['pop: add money, filled in (form)', async (p) => { await p.click('.sheet [data-act="addMoney"]'); }],
+    ['emma: log money you got?', async (p) => { await close(p); await kidApp(p, 'emma'); await p.click('[data-tab="kmoney"]'); await p.click('[data-act="kidSpend"]'); for (const k of ['9', '0', '0']) await p.click(`.numpad [data-k="${k}"]`); await p.click('[data-act="saveKidSpend"]'); }],
+    ['emma: i got money, filled in (form)', async (p) => { await p.click('.sheet [data-act="kidGot"]'); }],
+    // Add shared cost (decision 153).
+    ['jen: shared costs', async (p) => { await close(p); await app(p, 'jen'); await p.click('[data-tab="wallet"]'); await p.click('[data-go="costs"]'); }],
+    ['jen: add shared cost, by people (form)', async (p) => { await p.click('[data-act="addCost"]'); await p.fill('[data-sheet="what"]', 'Pizza night'); await p.fill('[data-sheet="amount"]', '186'); }],
+    ['jen: add shared cost, even (form)', async (p) => { await p.click('.sheet [data-k="how"][data-v="even"]'); }],
+    ['jen: add shared cost, by amounts (form)', async (p) => { await p.click('.sheet [data-k="how"][data-v="amounts"]'); await p.fill('[data-camt="carsons"] >> nth=0', '100'); }],
+    ['jen: shared costs after adding', async (p) => { await p.click('.sheet [data-k="how"][data-v="people"]'); await p.click('[data-act="saveCost"]'); }],
+    ['jen: a shared cost', async (p) => { await p.click('[data-go="cost"] >> nth=1'); }],
+    ['jen: log expense on a group plan (form)', async (p) => { await app(p, 'jen'); await p.click('[data-tab="cal"]'); await p.click('[data-go="plan"]:has-text("Water park")'); await p.click('[data-act="logExpense"]'); for (const k of ['1', '8', '0']) await p.click(`.numpad [data-k="${k}"]`); }],
+    ['jen: split with other families (form)', async (p) => { await p.click('[data-act="splitExpense"]'); }],
+    // A cost with a friend family (decision 157).
+    ['jen: notifications, a friend family added a cost', async (p) => { await close(p); await app(p, 'jen'); await p.click('[data-go="notifs"]'); const m = await p.$('[data-act="notifMore"]'); if (m) await m.click(); if (!(await p.textContent('main')).includes('The Parkers added a shared cost')) throw new Error('no entry'); }],
+    ['jen: a friend family\'s cost', async (p) => { await p.click('[data-go="cost"]'); if (!(await p.textContent('main')).includes('$44')) throw new Error('wrong share'); }],
+    ['jen: add a friend family, picking (form)', async (p) => { await app(p, 'jen'); await p.click('[data-tab="wallet"]'); await p.click('[data-go="costs"]'); await p.click('[data-act="addCost"]'); await p.fill('[data-sheet="what"]', 'Mini golf tickets'); await p.fill('[data-sheet="amount"]', '96'); await p.click('[data-k="showFr"]'); }],
+    ['jen: add a friend family, people (form)', async (p) => { await p.click('.sheet [data-act="costFriend"][data-f="The Lees"]'); for (const f of ['millers', 'ruth', 'tyler']) await p.click(`.sheet [data-act="costFam"][data-f="${f}"]`); await p.click('[data-act="saveCost"]'); if (!(await p.textContent('body')).includes('Enter how many people for The Lees')) throw new Error('saved with no count'); await p.fill('[data-chead="The Lees"][data-k="adults"]', '2'); await p.fill('[data-chead="The Lees"][data-k="kids"]', '3'); }],
+    ['jen: add a friend family, by amounts (form)', async (p) => { await p.click('.sheet [data-k="how"][data-v="amounts"]'); }],
+    ['jen: her cost with a friend family', async (p) => { await p.click('.sheet [data-k="how"][data-v="people"]'); await p.click('[data-act="saveCost"]'); await p.click('[data-go="cost"]:has-text("Mini golf tickets")'); if (!(await p.textContent('main')).includes('2 adults, 3 kids')) throw new Error('count lost'); }],
+    ['jen: friend family covered', async (p) => { await p.click('[data-act="cover"]'); if (!(await p.textContent('main')).includes('Covered by your family')) throw new Error('not covered'); }],
+    ['amy: shared costs without the friend cost', async (p) => { await app(p, 'amy'); await p.click('[data-tab="wallet"]'); await p.click('[data-go="costs"]'); if ((await p.textContent('main')).includes('Mini golf')) throw new Error('another family sees it'); }],
+    ['jen: split an invited plan (form)', async (p) => { await app(p, 'jen'); await p.click('[data-tab="cal"]'); await p.click('[data-go="plan"]:has-text("Lunch with friends")'); await p.click('[data-act="logExpense"]'); await p.click('[data-act="splitExpense"]'); if (await p.inputValue('[data-chead="The Lees"][data-k="kids"]') !== '3') throw new Error('count not filled in'); }],
+    // All activity (decision 158).
+    ['jen: all activity, food', async (p) => { await close(p); await app(p, 'jen'); await p.click('[data-tab="wallet"]'); await p.click('[data-go="allActivity"][data-id="Food"]'); if (await p.textContent('main .big') !== '$196') throw new Error('wrong Food total'); }],
+    ['jen: a wallet entry (form)', async (p) => { await p.click('[data-act="entry"]:has-text("Groceries")'); }],
+    ['jen: change expense (form)', async (p) => { await p.click('[data-act="changeEntry"]'); if (await p.inputValue('.sheet [data-sheet="where"]') !== 'Food City') throw new Error('not filled in'); await p.click('.numpad [data-k="⌫"]'); }],
+    ['jen: all activity, food after a change', async (p) => { await p.click('[data-act="saveExpense"]'); if (await p.textContent('main .big') !== '$95') throw new Error('change not saved'); await p.click('[data-act="undo"]'); if (await p.textContent('main .big') !== '$196') throw new Error('undo failed'); }],
+    ['jen: all activity, money in', async (p) => { await p.click('[data-act="actCat"][data-v="In"]'); }],
+    ['jen: change money in (form)', async (p) => { await p.click('[data-act="entry"] >> nth=0'); await p.click('[data-act="changeEntry"]'); }],
+    ['jen: all activity, 10 of many', async (p) => { await close(p); await app(p, 'jen'); await p.click('[data-tab="wallet"]'); for (const c of ['Gifts', 'Donate', 'Other']) { await p.$eval('[data-act="logExpense"]', (b) => b.click()); await p.click('.numpad [data-k="7"]'); await p.click(`.sheet [data-v="${c}"]`); await p.click('[data-act="saveExpense"]'); } await p.click('button[data-go="allActivity"]:not([data-id])'); if (await p.locator('main [data-act="entry"]').count() !== 10 || !(await p.$('[data-act="actMore"]'))) throw new Error('not 10 with Show more'); }],
+    ['jen: entry deleted', async (p) => { for (let i = 0; i < 3; i++) { await p.click('[data-act="entry"]:has-text("$7")'); await p.click('[data-act="deleteEntry"]'); } if (await p.$('[data-act="actMore"]')) throw new Error('not deleted'); }],
+    // Feast budget and category budgets (decision 159).
+    ['jen: feast budget', async (p) => { await close(p); await app(p, 'jen'); await p.click('[data-tab="wallet"]'); await p.click('.plain[data-go="budget"]'); if (!(await p.textContent('[data-budlist]')).includes('$450')) throw new Error('Uncategorized is wrong'); }],
+    ['jen: feast budget, slider and box in step', async (p) => { await p.locator('[data-bud="total"]').fill('3000'); if (await p.inputValue('[data-budbox="total"]') !== '3,000') throw new Error('box did not follow'); await p.fill('[data-budbox="total"]', '2500'); if (await p.inputValue('[data-bud="total"]') !== '2500') throw new Error('slider did not follow'); if (!(await p.textContent('[data-budlist]')).includes('of $1,000')) throw new Error('percent did not follow'); await p.fill('[data-budbox="total"]', '2000'); }],
+    ['jen: add category (form)', async (p) => { await p.click('main > [data-act="catBudget"]'); await p.fill('[data-sheet="name"]', 'Souvenirs'); await p.locator('[data-bud="cat"]').fill('10'); if (await p.inputValue('[data-budbox="amt"]') !== '200') throw new Error('amount did not follow'); }],
+    ['jen: add category by dollars, over budget (form)', async (p) => { await p.fill('[data-budbox="amt"]', '600'); if (await p.inputValue('[data-budbox="pct"]') !== '30' || !(await p.textContent('.sheet .seg .on')).includes('Dollar')) throw new Error('percent did not follow'); if (!(await p.textContent('[data-budleft]')).includes('$150 over')) throw new Error('no over line'); }],
+    ['jen: feast budget with a new category over', async (p) => { await p.click('[data-act="saveCat"]'); }],
+    ['jen: change her category (form)', async (p) => { await p.click('[data-act="catBudget"][data-c="Souvenirs"]'); await p.fill('[data-budbox="amt"]', '125'); }],
+    ['jen: log expense in her category (form)', async (p) => { await p.click('[data-act="saveCat"]'); await p.click('[data-tab="wallet"]'); await p.$eval('[data-act="logExpense"]', (b) => b.click()); await p.click('.numpad [data-k="9"]'); await p.click('.sheet [data-v="Souvenirs"]'); }],
+    ['jen: no budget opened', async (p) => { await p.click('[data-act="saveExpense"]'); await p.click('.plain[data-go="budget"]'); await p.click('main [data-act="fold"], main .fold button'); }],
+    ['jen: category removed, spending uncategorized', async (p) => { await p.click('[data-act="catBudget"][data-c="Souvenirs"]'); await p.click('[data-act="removeCat"]'); await p.click('[data-go="allActivity"]:has-text("Uncategorized")'); if (await p.textContent('main .big') !== '$34') throw new Error('Uncategorized spending is wrong'); await p.click('[data-act="undo"]'); }],
+    ['jen: wallet settings (form)', async (p) => { await app(p, 'jen'); await p.click('[data-tab="wallet"]'); await p.click('[data-act="walletSettings"]'); }],
+    // A kid's Feast money: slider and box (decision 160).
+    ['jen: add feast money, slider and box (form)', async (p) => { await close(p); await app(p, 'jen'); await p.click('[data-tab="wallet"]'); await p.click('[data-go="kidsmoney"]'); await p.click('[data-go="kidmoney"][data-id="noah"]'); await p.click('[data-act="giveKid"]'); await p.locator('[data-bud="give"]').fill('45'); if (await p.inputValue('[data-budbox="give"]') !== '45') throw new Error('box did not follow'); }],
+    ['jen: add feast money, over the slider (form)', async (p) => { await p.fill('[data-budbox="give"]', '250'); if (await p.inputValue('[data-bud="give"]') !== '200') throw new Error('slider did not follow'); await p.click('.sheet [data-k="src"][data-v="gift"]'); if (await p.inputValue('[data-budbox="give"]') !== '250') throw new Error('amount lost'); await p.fill('[data-sheet="from"]', 'Grandma'); }],
+    ['jen: a kid\'s feast money after adding', async (p) => { await p.click('[data-act="saveGive"]'); if (!(await p.textContent('main')).includes('+$250')) throw new Error('not saved'); }],
+    // Paid for you (decision 156).
+    ['jen: paid for you (form)', async (p) => { await close(p); await app(p, 'jen'); await p.click('[data-tab="wallet"]'); await p.click('[data-go="costs"]'); await p.click('[data-act="addGift"]'); await p.click('.sheet [data-v="The Lees"]'); await p.fill('[data-sheet="what"]', 'Dinner at the grill'); await p.fill('[data-sheet="amount"]', '64'); }],
+    ['jen: paid for you, someone else (form)', async (p) => { await p.click('.sheet [data-v="*"]'); await p.fill('[data-sheet="name"]', 'The Lees'); await p.click('.sheet [data-k="repay"][data-v="1"]'); }],
+    ['jen: shared costs with paid for you', async (p) => { await p.click('[data-act="saveGift"]'); }],
+    ['jen: paid for you, opened (form)', async (p) => { await p.click('[data-act="gift"]:has-text("Dinner at the grill")'); }],
+    ['jen: change paid for you (form)', async (p) => { await p.click('.sheet [data-act="addGift"]'); if (await p.inputValue('[data-sheet="amount"]') !== '64') throw new Error('Change did not fill in'); await p.click('[data-act="saveGift"]'); await p.click('[data-act="gift"]:has-text("Dinner at the grill")'); }],
+    ['jen: log it in your wallet? (form)', async (p) => { await p.click('[data-act="giftPaid"]'); }],
+    ['jen: log expense, filled in (form)', async (p) => { await p.click('.sheet [data-act="logExpense"]'); if (!(await p.textContent('.sheet .amount')).includes('64')) throw new Error('Log expense did not fill in'); }],
+    ['jen: shared costs, paid back', async (p) => { await p.click('[data-act="saveExpense"]'); await close(p); if (!(await p.textContent('main')).includes('Paid back')) throw new Error('not paid back'); }],
+    // I'll cover it (decision 155).
+    ['jen: a cost her family paid', async (p) => { await close(p); await app(p, 'jen'); await p.click('[data-tab="wallet"]'); await p.click('[data-go="costs"]'); await p.click('[data-go="cost"]:has-text("Water park tickets")'); }],
+    ['jen: i will cover it (form)', async (p) => { await p.click('[data-act="cover"][data-f="millers"]'); await p.click('.sheet [data-m="amy"]'); await p.click('.sheet [data-m="dan"]'); }],
+    ['jen: some of a family covered', async (p) => { await p.click('[data-act="saveCover"]'); }],
+    ['amy: notifications, some covered', async (p) => { await app(p, 'amy'); await p.click('[data-go="notifs"]'); }],
+    ['amy: cost, some covered', async (p) => { await p.click('[data-go="cost"]'); }],
+    ['jen: whole family covered', async (p) => { await app(p, 'jen'); await p.click('[data-tab="wallet"]'); await p.click('[data-go="costs"]'); await p.click('[data-go="cost"]:has-text("Water park tickets")'); await p.click('[data-act="cover"][data-f="millers"]'); await p.click('[data-act="saveCover"]'); }],
+    ['amy: cost, covered', async (p) => { await app(p, 'amy'); await p.click('[data-go="notifs"]'); await p.click('[data-go="cost"]'); }],
+    ['tyler: the same cost', async (p) => { await app(p, 'tyler'); await p.click('[data-tab="wallet"]'); await p.click('[data-go="costs"]'); await p.click('[data-go="cost"]:has-text("Water park tickets")'); }],
+    // Ruth's wallet comes from Lifehack (decision 161): shown, never typed here.
+    ['ruth: linked wallet', async (p) => { await close(p); await app(p, 'ruth'); await p.click('[data-tab="wallet"]'); const t = await p.textContent('main'); if (!t.includes('From Lifehack') || !t.includes('$986')) throw new Error('not linked'); if (await p.$('main [data-act="addMoney"], main [data-act="logExpense"]')) throw new Error('money can be typed'); }],
+    ['ruth: open lifehack', async (p) => { await p.click('main [data-act="openLife"]'); if (!(await p.textContent('body')).includes('Opens Lifehack')) throw new Error('no toast'); }],
+    ['ruth: linked budget', async (p) => { await p.click('.plain[data-go="budget"]'); if (await p.$('main input, main [data-act="catBudget"]')) throw new Error('budget can be typed'); }],
+    ['ruth: linked activity', async (p) => { await p.click('[data-tab="wallet"]'); await p.click('[data-go="allActivity"]:has-text("View all")'); }],
+    ['ruth: linked expense', async (p) => { await p.click('[data-act="entry"]'); if (await p.$('.sheet [data-act="changeEntry"]')) throw new Error('can change'); }],
+    ['ruth: linked shared costs', async (p) => { await close(p); await p.click('[data-tab="wallet"]'); await p.click('[data-go="costs"]'); }],
+    ['ruth: linked wallet settings', async (p) => { await p.click('[data-tab="wallet"]'); await p.click('[data-act="walletSettings"]'); }],
+    ['ruth: linked apps', async (p) => { await p.click('.sheet [data-act="linkedApps"]'); }],
+    ['ruth: wallet after unlink', async (p) => { await p.click('[data-act="unlink"]'); if (!(await p.$('main [data-act="addMoney"]'))) throw new Error('own wallet not back'); }],
+    ['ruth: linked apps, none', async (p) => { await settings(p, 'linked'); }],
+    ['ruth: let lifehack in', async (p) => { await p.click('[data-act="linkLife"]'); }],
+    ['ruth: settings, linked', async (p) => { await p.click('[data-act="linkDone"]'); if (!(await p.textContent('main')).includes('From Lifehack')) throw new Error('not linked again'); }],
+    ['ruth: a plan', async (p) => { await p.click('[data-tab="cal"]'); await p.click('[data-go="plan"]'); await p.click('[data-act="logExpense"]'); if (!(await p.textContent('body')).includes('filled in')) throw new Error('not filled in'); }],
+    // Log expense from a place or an activity, and receipt photos (decision 164).
+    ['jen: place, log expense', async (p) => { await close(p); await app(p, 'jen'); await p.click('[data-tab="explore"]'); await p.click('[data-go="place"][data-id="cafe"]'); }],
+    ['jen: log expense from a place (form)', async (p) => { await p.click('main [data-act="logExpense"]'); if (!(await p.inputValue('[data-sheet="where"]')).includes('Caf')) throw new Error('Where not filled in'); if (!(await p.textContent('.sheet .chip.on')).includes('Food')) throw new Error('category not picked'); for (const k of ['1', '4']) await p.click(`.numpad [data-k="${k}"]`); await p.fill('[data-sheet="what"]', 'Pancakes'); }],
+    ['jen: receipt photo added (form)', async (p) => { await p.setInputFiles('[data-receipt]', { name: 'r.png', mimeType: 'image/png', buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', 'base64') }); await p.waitForSelector('.receipt img'); if (await p.inputValue('[data-sheet="what"]') !== 'Pancakes') throw new Error('What was cleared'); }],
+    ['jen: receipt removed and added back', async (p) => { await p.click('[data-act="dropPhoto"]'); await p.waitForSelector('[data-receipt]', { state: 'attached' }); await p.click('[data-act="saveExpense"]'); }],
+    ['jen: expense with a receipt', async (p) => { await p.click('[data-tab="wallet"]'); await p.click('[data-go="allActivity"]:has-text("View all")'); await p.click('[data-act="entry"]:has-text("Groceries")'); }],
+    ['jen: receipt full size (form)', async (p) => { await p.click('[data-act="bigPhoto"]'); if (!(await p.$('.receipt-view.big'))) throw new Error('not full size'); }],
+    ['jen: change keeps the receipt (form)', async (p) => { await p.click('[data-act="changeEntry"]'); if (!(await p.$('.receipt img'))) throw new Error('receipt lost'); }],
+    ['jen: church activity, log expense', async (p) => { await close(p); await app(p, 'jen'); await p.click('[data-go="activities"][data-id="church"]'); await p.click('[data-go="activity"][data-id="a1"]'); await p.click('main [data-act="logExpense"]'); if (await p.inputValue('[data-sheet="plan"]') !== 'a1') throw new Error('plan not picked'); await close(p); }],
+    ['jen: open activity, log expense', async (p) => { await app(p, 'jen'); await p.click('[data-go="activities"][data-id="open"]'); await p.click('[data-go="open"][data-id="o1"]'); await p.click('main [data-act="logExpense"]'); if (!(await p.inputValue('[data-sheet="where"]'))) throw new Error('Where not filled in'); await close(p); }],
+    ['jen: emma entry with a receipt', async (p) => { await app(p, 'jen'); await p.click('[data-tab="wallet"]'); await p.click('[data-go="kidsmoney"]'); await p.click('[data-go="kidmoney"][data-id="emma"]'); await p.click('[data-act="kidEntry"]:has-text("Keychain")'); if (!(await p.$('.receipt-view'))) throw new Error('no receipt'); }],
+    ['emma: her entry', async (p) => { await close(p); await kidApp(p, 'emma'); await p.click('[data-tab="kmoney"]'); await p.click('[data-act="kidEntry"]:has-text("Keychain")'); if (await p.$('.sheet [data-act="fixKid"]')) throw new Error('kid can delete'); }],
+    ['emma: i spent money, receipt button (form)', async (p) => { await close(p); await p.click('[data-act="kidSpend"]'); }],
+    // Shared or individual wallets (decision 165).
+    ['jen: shared wallet settings', async (p) => { await close(p); await app(p, 'jen'); await p.click('[data-tab="wallet"]'); if (!(await p.textContent('main')).includes('Shared with Mike')) throw new Error('not shared'); await p.click('[data-act="walletSettings"]'); if ((await p.textContent('.sheet')).includes('Share my Feast budget')) throw new Error('old switch still there'); }],
+    ['jen: leave the shared wallet?', async (p) => { await p.click('.sheet [data-act="ownWallet"]'); }],
+    ['jen: own wallet after leaving', async (p) => { await p.click('[data-act="leaveGo"]'); if (!(await p.textContent('main')).includes('Private')) throw new Error('still shared'); await p.click('.toast button'); if (!(await p.textContent('main')).includes('Shared with Mike')) throw new Error('Undo did not bring it back'); }],
+    ['dan: choose a wallet', async (p) => { await app(p, 'dan'); await p.click('[data-tab="wallet"]'); if (!(await p.textContent('main')).includes('Choose a wallet')) throw new Error('not asked'); }],
+    ['amy: share with (form)', async (p) => { await app(p, 'amy'); await p.click('[data-tab="wallet"]'); await p.click('[data-act="walletSettings"]'); await p.click('.sheet [data-act="shareWallet"]'); await p.click('.sheet [data-m="dan"]'); await p.click('.sheet [data-m="pop"]'); }],
+    ['amy: shared wallet, both asked', async (p) => { await p.click('[data-act="sendWallet"]'); await p.click('[data-act="walletSettings"]'); }],
+    ['pop: notifications, asked to share', async (p) => { await close(p); await app(p, 'pop'); await p.click('[data-go="notifs"]'); }],
+    ['pop: join the shared wallet?', async (p) => { await p.click('[data-act="joinWallet"]'); }],
+    ['pop: the shared wallet', async (p) => { await p.click('[data-act="joinGo"]'); const t = await p.textContent('main'); if (!t.includes('Shared with Amy') || !t.includes('$1,500')) throw new Error('not joined'); }],
+    ['pop: shared activity', async (p) => { await p.click('[data-go="allActivity"]:has-text("View all")'); const t = await p.textContent('main'); if (!t.includes('Amy') || !t.includes('You')) throw new Error('who logged it is missing'); }],
+    ['dan: asked, not picked yet', async (p) => { await app(p, 'dan'); await p.click('[data-tab="wallet"]'); if (!(await p.$('main [data-act="joinWallet"]'))) throw new Error('no ask'); }],
+    ['dan: keeps his own', async (p) => { await p.click('[data-act="declineWallet"]'); if (!(await p.textContent('main')).includes('Private')) throw new Error('not own'); }],
+    ['dan: ask to join (form)', async (p) => { await p.click('[data-act="walletSettings"]'); await p.click('.sheet [data-act="shareWallet"]'); }],
+    ['amy: notifications, joined, declined, asks to join', async (p) => { await p.click('[data-act="wantWallet"]'); await app(p, 'amy'); await p.click('[data-go="notifs"]'); const t = await p.textContent('main'); for (const x of ['Pop joined', 'Dan declined', 'Dan asked to join']) if (!t.includes(x)) throw new Error(`missing ${x}`); }],
+    ['amy: three in the wallet', async (p) => { await p.click('[data-act="letWallet"]'); await p.click('[data-tab="wallet"]'); if (!(await p.textContent('main')).includes('Dan and Pop') && !(await p.textContent('main')).includes('Pop and Dan')) throw new Error('Dan not in'); }],
+    ['amy: settings, three in the wallet', async (p) => { await p.click('[data-act="walletSettings"]'); }],
+    ['pop: money given to a kid, no name', async (p) => { await close(p); await app(p, 'amy'); await p.click('[data-tab="wallet"]'); await p.click('[data-go="kidmoney"]'); await p.click('[data-act="giveKid"]'); await p.fill('[data-budbox="give"]', '30'); await p.click('[data-act="saveGive"]'); await app(p, 'pop'); await p.click('[data-tab="wallet"]'); await p.click('[data-go="allActivity"]:has-text("View all")'); const t = await p.textContent('main'); if (!t.includes("Kids' Feast money") || t.includes('Lily')) throw new Error('the kid is named'); await p.click('[data-act="entry"]:has-text("Kids\' Feast money")'); if ((await p.textContent('.sheet')).includes('Lily')) throw new Error('the kid is named in the entry'); }],
+    // I track my tithes elsewhere (decision 166).
+    ['tyler: wallet settings, one adult', async (p) => { await close(p); await app(p, 'tyler'); await p.click('[data-tab="wallet"]'); await p.click('[data-act="walletSettings"]'); }],
+    ['tyler: tithes elsewhere on', async (p) => { await p.click('.sheet [data-act="elsewhere"]'); if (!(await p.$('.sheet .switch.on'))) throw new Error('switch not on'); }],
+    ['tyler: shared costs tab', async (p) => { await close(p); if (!(await p.textContent('nav')).includes('Shared costs')) throw new Error('tab not changed'); if (await p.$('main [data-act="logExpense"], main [data-act="addMoney"]')) throw new Error('can still log'); }],
+    ['tyler: a group plan, split a cost', async (p) => { await p.click('[data-tab="cal"]'); await p.click('[data-go="plan"]'); if (await p.$('main [data-act="logExpense"]')) throw new Error('Log expense still there'); await p.click('main [data-act="addCost"]'); if (!(await p.inputValue('[data-sheet="what"]'))) throw new Error('plan not filled in'); await close(p); }],
+    ['tyler: a place, no log expense', async (p) => { await p.click('[data-tab="explore"]'); await p.click('[data-go="place"][data-id="cafe"]'); if (await p.$('main [data-act="logExpense"]')) throw new Error('Log expense still there'); }],
+    ['tyler: church activity, no log expense', async (p) => { await p.click('[data-tab="home"]'); await p.click('[data-go="activities"][data-id="church"]'); await p.click('[data-go="activity"][data-id="a1"]'); if (await p.$('main [data-act="logExpense"]')) throw new Error('Log expense still there'); }],
+    ['tyler: settings, shared costs only', async (p) => { await settings(p); if (!(await p.textContent('main')).includes('Shared costs only')) throw new Error('tile not changed'); }],
+    ['tyler: wallet back', async (p) => { await p.click('[data-tab="wallet"]'); await p.click('[data-act="walletSettings"]'); await p.click('.sheet [data-act="elsewhere"]'); await close(p); const t = await p.textContent('main'); if (!t.includes('$600') || !t.includes('$270')) throw new Error('wallet not back'); }],
+    ['pop: tithes elsewhere offered only outside a shared wallet', async (p) => { await app(p, 'pop'); await p.click('[data-tab="wallet"]'); await p.click('[data-act="walletSettings"]'); if (await p.$('.sheet [data-act="elsewhere"]')) throw new Error('offered in a shared wallet'); }],
+    ['jen: shared costs with kids', async (p) => { await close(p); await app(p, 'jen'); await p.click('[data-tab="wallet"]'); await p.click('[data-act="walletSettings"]'); await p.click('.sheet [data-act="ownWallet"]'); await p.click('[data-act="leaveGo"]'); await p.click('[data-act="walletSettings"]'); await p.click('.sheet [data-act="elsewhere"]'); await close(p); if (!(await p.$('main [data-go="kidsmoney"]'))) throw new Error('no kids money'); }],
+    // The group's stay payments (decision 167).
+    ['jen: each family share of the stay', async (p) => { await close(p); await app(p, 'jen'); await p.click('[data-tab="wallet"]'); await p.click('[data-act="walletSettings"]'); await p.click('.sheet [data-act="elsewhere"]'); await close(p); await p.click('[data-go="costs"]'); await p.click('[data-go="stay"]'); await p.click('[data-go="stayShare"]'); const t = await p.textContent('main'); if (!t.includes('Owes The Carsons $200') && !t.includes('Owes the Carsons $200')) throw new Error('shares wrong: ' + t.slice(-500)); }],
+    ['jen: split the stay (form)', async (p) => { await p.click('[data-act="stayShares"]'); }],
+    ['jen: split by people (form)', async (p) => { await p.click('.sheet [data-k="how"][data-v="people"]'); }],
+    ['jen: our stay, split by people', async (p) => { await p.click('[data-act="saveShares"]'); await p.click('.toast button'); const t = await p.textContent('main'); if (!/Owes [Tt]he Carsons \$200/.test(t)) throw new Error('Undo did not bring the split back'); }],
+    ['jen: mark the balance paid', async (p) => { await p.click('[data-back]'); await p.click('[data-act="payStay"]:has-text("Mark paid")'); if (await p.inputValue('.sheet [data-sheet="amount"]') !== '1320') throw new Error('amount not filled in'); await p.fill('.sheet [data-sheet="amount"]', '1000'); }],
+    ['jen: log the payment?', async (p) => { await p.click('[data-act="savePayStay"]'); if (!(await p.textContent('.sheet')).includes('Marked paid')) throw new Error('not offered to log'); }],
+    ['jen: log the payment (form)', async (p) => { await p.click('.sheet [data-act="logExpense"]'); }],
+    ['jen: our stay, rest still due', async (p) => { await close(p); const t = await p.textContent('main'); if (!t.includes('Rest of balance') || !t.includes('$320')) throw new Error('rest not due'); }],
+    ['jen: change a paid payment', async (p) => { await p.click('[data-act="payStay"]:has-text("Balance ·")'); await p.fill('.sheet [data-sheet="amount"]', '1320'); }],
+    ['jen: our stay, paid in full', async (p) => { await p.click('[data-act="savePayStay"]'); if ((await p.textContent('main')).includes('Rest of')) throw new Error('rest still there'); }],
+    ['jen: a stay payment as a shared cost', async (p) => { await p.click('[data-act="payStay"]:has-text("Balance ·")'); await p.click('.sheet [data-go="cost"]'); const t = await p.textContent('main'); if (!t.includes('$440') || !t.includes('$220') || !(await p.$('[data-act="paidBack"]'))) throw new Error('not split'); await p.click('[data-act="paidBack"]'); }],
+    ['jen: a payment already paid back keeps its split (form)', async (p) => { await p.click('[data-back]'); await p.click('[data-go="stayShare"]'); await p.click('[data-act="stayShares"]'); if (!(await p.textContent('.sheet')).includes('Split not changed')) throw new Error('not said'); }],
+    ['jen: marked not paid', async (p) => { await close(p); await p.click('[data-back]'); await p.click('[data-act="payStay"]:has-text("Balance ·")'); await p.click('[data-act="unpayStay"]'); if (!(await p.textContent('main')).includes('Mark paid')) throw new Error('still paid'); }],
+    ['jen: shared costs with the stay', async (p) => { await p.click('[data-tab="wallet"]'); await p.click('[data-go="costs"]'); if ((await p.textContent('main')).includes('Paid in full')) throw new Error('says paid in full'); await p.click('[data-go="allCosts"]'); if (!(await p.textContent('main')).includes('Deposit · Our stay')) throw new Error('stay not in shared costs'); }],
+    ['jen: new stay by amounts (form)', async (p) => { await app(p, 'jen'); await p.click('[data-tab="explore"]'); await p.click('[data-go="exCat"][data-id="stay"]'); await p.click('[data-flip="inn"] .front .name'); await p.click('[data-flip="inn"] .back [data-go="place"]'); await p.click('[data-act="makeStay"]'); await p.fill('.sheet [data-sheet="total"]', '2800'); await p.click('.sheet [data-k="how"][data-v="amounts"]'); if (!(await p.$('.sheet [data-savesplit][disabled]'))) throw new Error('Save not off'); if (await p.inputValue('.sheet [data-sheet="total"]') !== '2800') throw new Error('total cleared'); }],
+    ['jen: stay changed, refund owed back', async (p) => { await p.click('.sheet [data-k="how"][data-v="people"]'); await p.click('.sheet [data-act="stayFate"][data-id="y1"][data-v="kept"]'); await p.click('.sheet [data-act="stayFate"][data-id="y2"][data-v="refunded"]'); await p.click('[data-act="saveStay"]'); await p.click('[data-tab="wallet"]'); await p.click('[data-go="costs"]'); if ((await p.textContent('main')).includes('Paid in full')) throw new Error('says paid in full'); await p.click('[data-go="allCosts"]'); if (await p.$('[data-act="costMore"]')) await p.click('[data-act="costMore"]'); const t = await p.textContent('main'); if (!t.includes('Deposit, not refunded') || !t.includes('Second payment refund')) throw new Error('fates wrong'); }],
   ],
 };
 
@@ -277,21 +427,26 @@ const probe = (longOk) => {
   if (shots) fs.mkdirSync(shots, { recursive: true });
   const b = await chromium.launch();
   const problems = [], errors = [], failed = [];
-  for (const [w, label] of WIDTHS) {
+  // Three widths at a time, each on its own page, so a full run stays short.
+  const queue = [...WIDTHS];
+  const one = async ([w, label]) => {
     const p = await b.newPage({ viewport: { width: w, height: 824 } });
     p.setDefaultTimeout(4000);
     // ZOOM=1.2 adds the bigger text many phones use (Android font size, an in-app browser's text zoom): Jen's phone shows text larger than default (Dec 5).
     if (process.env.ZOOM) await p.addInitScript((z) => { document.addEventListener('DOMContentLoaded', () => { document.documentElement.style.fontSize = `${106.25 * z}%`; }); }, Number(process.env.ZOOM));
     p.on('pageerror', (e) => errors.push(`${w}px: ${e.message}`));
     await p.goto('file://' + path.join(__dirname, '..', 'public', 'prototype', 'index.html'));
+    if (errors.length) { console.log('ERROR ' + errors[0] + ' (the page did not load)'); process.exit(1); }
     for (const [name, run] of steps) {
+      if (process.env.STEPS) console.log(`${w}px ${name}`); // STEPS=1 shows where a run is
       try { await run(p); } catch (e) { failed.push(`${w}px ${name}: ${e.message.split('\n')[0]}`); continue; }
       const bad = await p.evaluate(probe, !!process.env.ZOOM || /show more|\(form\)|calendar|: cal$|\(opened\)|\(printout\)/i.test(name)); // the Calendar's day holds a whole day (decision 102); a collapse the reader opened may run long; // length is judged at the default text size // after Show more the reader asked for the rest; forms are exempt (4.7)
       bad.forEach((x) => problems.push(`${w}px (${label}) · ${name}: ${x}`));
       if (shots && (w === 320 || w === 430)) await p.screenshot({ path: path.join(shots, `${w}-${name.replace(/[^a-z0-9]+/gi, '-')}.png`), fullPage: true });
     }
     await p.close();
-  }
+  };
+  await Promise.all([1, 2, 3].map(async () => { while (queue.length) await one(queue.shift()); }));
   await b.close();
   console.log(`${review}: ${steps.length} screens × ${WIDTHS.length} widths (${WIDTHS.map(([w]) => w).join(', ')}px).`);
   console.log(`Script errors ${errors.length} · steps that couldn't run ${failed.length} · problems ${problems.length}`);

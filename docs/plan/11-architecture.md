@@ -38,14 +38,14 @@ Same names and fields as Lifehack wherever the thing is the same, so moving data
 | Kind | Fields | Lifehack's matching record |
 |---|---|---|
 | `feast_trips` | year, site (a catalog site id or her words), leave, home, going, svc | `feast_trips` |
-| `feast_stays` | year, name, address, phone, checkIn, checkOut, confirm, cost, booked, note, **catalogId**, **payments** (what, due, amount, paidBy family, paid on); kept in the group when it stays together, else in the family | `feast_stays` |
+| `feast_stays` | year, name, address, phone, checkIn, checkOut, confirm, cost, booked, note, **catalogId**, **split** (how, kids count as, amounts), **payments** (what, due, amount, paidBy family, paid on; each paid one has its shared cost); kept in the group when it stays together, else in the family | `feast_stays` |
 | `feast_places` | year, kind (eat or do), name, cat, costAdult, costKid, items, starsThem, starsUs, ate, did, again, where, link, note, went, **catalogId** | `feast_places` |
 | `feast_plans` | year, date, slot, at, place, stay, friend, words, time, until, who, cost, note, **visibility** (me, family, group, invited) | `feast_plans` |
 | `services` | date, slot, kind, time, speaker, speakerText, status, note | `services` |
 | `feast_friends` | year, name, site, note, **accountId** (when they're a Feast Planner friend) | `feast_friends` |
 | `feast_shared`, `feast_backs`, `feast_gifts` | as Lifehack, with a family id where Lifehack has a person; kept in the group | the same |
 | `wallet_moves` | date, amount, note (money put into second tithe) | Lifehack's paychecks' 10% and `tithe_moves` |
-| `wallet_expenses` | date, catId, amount, over, note, place, stay, plan, photos | `tithe_expenses` |
+| `wallet_expenses` | date, catId, amount, over, note, place, stay, plan, photos, **by** (who logged it, in a shared wallet) | `tithe_expenses` |
 | `wallet_plan` | year, mode, total, cats | `holy_plan`'s `feast` part |
 | `feast_journal` | year, date, at, text, photos | `feast_journal` |
 | `members` | name, kidAdult, born (optional), accountId (if they have one), **canEdit** (a kid's calendar access, set by a parent) | Lifehack's people in a family |

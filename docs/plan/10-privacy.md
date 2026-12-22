@@ -4,6 +4,7 @@
 |---|---|---|
 | Feast sites, dates, halls, service times, speaker schedules, hotel lists, places, activities, reviews | Anyone (it's public info) | No: it's the shared catalog |
 | Your wallet, expenses, receipts, journal, Just-me plans | You (all your phones) | Yes, your own key |
+| A shared wallet (decision 165): its budget, money, expenses and receipts | The adults in it | Yes, a key of its own, given to each adult who joins and changed when one leaves; not the family key, which kids and other adults hold |
 | A kid's wallet | That kid and the family's full-access adults (not brothers and sisters, not limited-access adults, not the rest of the group) | Yes, the kid's own wallet key |
 | A kid's own plans and asks | The kid and the family's full-access adults (asks); the whole family (their plans) | Yes, the family key |
 | Family plans, members, stays, saved places | Your family's members | Yes, the family key |
