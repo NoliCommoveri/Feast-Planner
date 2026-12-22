@@ -295,6 +295,20 @@ const REVIEWS = {
     ['jen: whole family covered', async (p) => { await app(p, 'jen'); await p.click('[data-tab="wallet"]'); await p.click('[data-go="costs"]'); await p.click('[data-go="cost"]:has-text("Water park tickets")'); await p.click('[data-act="cover"][data-f="millers"]'); await p.click('[data-act="saveCover"]'); }],
     ['amy: cost, covered', async (p) => { await app(p, 'amy'); await p.click('[data-go="notifs"]'); await p.click('[data-go="cost"]'); }],
     ['tyler: the same cost', async (p) => { await app(p, 'tyler'); await p.click('[data-tab="wallet"]'); await p.click('[data-go="costs"]'); await p.click('[data-go="cost"]:has-text("Water park tickets")'); }],
+    // Ruth's wallet comes from Lifehack (decision 161): shown, never typed here.
+    ['ruth: linked wallet', async (p) => { await close(p); await app(p, 'ruth'); await p.click('[data-tab="wallet"]'); const t = await p.textContent('main'); if (!t.includes('From Lifehack') || !t.includes('$986')) throw new Error('not linked'); if (await p.$('main [data-act="addMoney"], main [data-act="logExpense"]')) throw new Error('money can be typed'); }],
+    ['ruth: open lifehack', async (p) => { await p.click('main [data-act="openLife"]'); if (!(await p.textContent('body')).includes('Opens Lifehack')) throw new Error('no toast'); }],
+    ['ruth: linked budget', async (p) => { await p.click('.plain[data-go="budget"]'); if (await p.$('main input, main [data-act="catBudget"]')) throw new Error('budget can be typed'); }],
+    ['ruth: linked activity', async (p) => { await p.click('[data-tab="wallet"]'); await p.click('[data-go="allActivity"]:has-text("View all")'); }],
+    ['ruth: linked expense', async (p) => { await p.click('[data-act="entry"]'); if (await p.$('.sheet [data-act="changeEntry"]')) throw new Error('can change'); }],
+    ['ruth: linked shared costs', async (p) => { await close(p); await p.click('[data-tab="wallet"]'); await p.click('[data-go="costs"]'); }],
+    ['ruth: linked wallet settings', async (p) => { await p.click('[data-tab="wallet"]'); await p.click('[data-act="walletSettings"]'); }],
+    ['ruth: linked apps', async (p) => { await p.click('.sheet [data-act="linkedApps"]'); }],
+    ['ruth: wallet after unlink', async (p) => { await p.click('[data-act="unlink"]'); if (!(await p.$('main [data-act="addMoney"]'))) throw new Error('own wallet not back'); }],
+    ['ruth: linked apps, none', async (p) => { await settings(p, 'linked'); }],
+    ['ruth: let lifehack in', async (p) => { await p.click('[data-act="linkLife"]'); }],
+    ['ruth: settings, linked', async (p) => { await p.click('[data-act="linkDone"]'); if (!(await p.textContent('main')).includes('From Lifehack')) throw new Error('not linked again'); }],
+    ['ruth: a plan', async (p) => { await p.click('[data-tab="cal"]'); await p.click('[data-go="plan"]'); await p.click('[data-act="logExpense"]'); if (!(await p.textContent('body')).includes('filled in')) throw new Error('not filled in'); }],
   ],
 };
 

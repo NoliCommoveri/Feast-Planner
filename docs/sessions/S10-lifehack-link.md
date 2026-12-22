@@ -8,6 +8,7 @@
 
 **Read for this session** (nothing else unless one of these points to it):
 - `docs/plan/12-lifehack-link.md`
+- `docs/plan/17-lifehack-build-list.md`
 - `docs/plan/decisions.md`, searching for the words above, not reading it all
 
 **Prototype screens it touches:** Settings → Linked apps; (Lifehack screens).

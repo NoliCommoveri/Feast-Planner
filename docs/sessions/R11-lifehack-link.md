@@ -8,6 +8,7 @@
 
 **Read for this review** (nothing else unless one of these points to it):
 - `docs/plan/12-lifehack-link.md`
+- `docs/plan/17-lifehack-build-list.md`
 - `docs/plan/decisions.md`, searching for the words above, not reading it all
 - `docs/design/README.md`
 
