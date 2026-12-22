@@ -7,7 +7,7 @@ Everything decided in Feast Planner's sessions that has to be built in **Lifehac
 ## 1. Rules that must match (can be built now)
 
 1. **Offering and Donate as preset Feast categories** (decisions 59 and 142). Donate is for money given to local charities. Lifehack has Lodging, Food, Travel, Entertainment, Gifts and Other. Add both to plans already saved, before Other, and don't add a second one if she already made her own Offering or Donate. The limit of 12 categories stays.
-2. **Offering for: First holy day or Last Great Day** (decision 143). Picking Offering asks which one, and it is required. The entry reads "Offering · First holy day". The services on those two days have an **Offering** button that opens Log Feast expense with Offering and the day picked.
+2. **Offering for: First holy day or Last Great Day** (decisions 143 and 163). Picking Offering asks which one, and it is required. The entry reads "Offering · First holy day". The services on those two days have an **Offering** button that opens Log Feast expense with Offering and the day picked.
 3. **Feast budget and category budgets** (decision 159):
    - A slider with number boxes under it, always in step: the total runs $0 to $7,000+, and the box takes more.
    - **Each category** is set by **Percentage** or **Dollar amount**. Today Lifehack has one choice for the whole plan. A percentage follows the total when it changes; a dollar amount stays. Convert saved plans so no dollar changes.
@@ -67,7 +67,3 @@ Replaces two planned Lifehack features, **Find places with AI** and **H3 (Feast 
 - `core/tithes.js` is one of the files copied into Feast Planner, so its part 1 changes are copied back the same week. Copied files Lifehack has already changed (`study.js`, `merge.js`, `crypto.js`, `cogwa.js`) are Feast Planner's to refresh.
 
 On Feast Planner's side: its server must allow Lifehack's address to call it, and it needs the sealed wallet record in part 4 (session S10).
-
-## Open question for Jen
-
-**Item 2:** decisions 59 and 142 cover the two categories; asking which holy day an Offering is for wasn't said for Lifehack. Recommended: yes, so an Offering reads the same in both.
