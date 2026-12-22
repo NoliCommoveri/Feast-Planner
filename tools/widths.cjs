@@ -243,6 +243,15 @@ const REVIEWS = {
     ['jen: a shared cost', async (p) => { await p.click('[data-go="cost"] >> nth=1'); }],
     ['jen: log expense on a group plan (form)', async (p) => { await app(p, 'jen'); await p.click('[data-tab="cal"]'); await p.click('[data-go="plan"]:has-text("Water park")'); await p.click('[data-act="logExpense"]'); for (const k of ['1', '8', '0']) await p.click(`.numpad [data-k="${k}"]`); }],
     ['jen: split with other families (form)', async (p) => { await p.click('[data-act="splitExpense"]'); }],
+    // I'll cover it (decision 155).
+    ['jen: a cost her family paid', async (p) => { await close(p); await app(p, 'jen'); await p.click('[data-tab="wallet"]'); await p.click('[data-go="costs"]'); await p.click('[data-go="cost"]:has-text("Water park tickets")'); }],
+    ['jen: i will cover it (form)', async (p) => { await p.click('[data-act="cover"][data-f="millers"]'); await p.click('.sheet [data-m="amy"]'); await p.click('.sheet [data-m="dan"]'); }],
+    ['jen: some of a family covered', async (p) => { await p.click('[data-act="saveCover"]'); }],
+    ['amy: notifications, some covered', async (p) => { await app(p, 'amy'); await p.click('[data-go="notifs"]'); }],
+    ['amy: cost, some covered', async (p) => { await p.click('[data-go="cost"]'); }],
+    ['jen: whole family covered', async (p) => { await app(p, 'jen'); await p.click('[data-tab="wallet"]'); await p.click('[data-go="costs"]'); await p.click('[data-go="cost"]:has-text("Water park tickets")'); await p.click('[data-act="cover"][data-f="millers"]'); await p.click('[data-act="saveCover"]'); }],
+    ['amy: cost, covered', async (p) => { await app(p, 'amy'); await p.click('[data-go="notifs"]'); await p.click('[data-go="cost"]'); }],
+    ['tyler: the same cost', async (p) => { await app(p, 'tyler'); await p.click('[data-tab="wallet"]'); await p.click('[data-go="costs"]'); await p.click('[data-go="cost"]:has-text("Water park tickets")'); }],
   ],
 };
 
