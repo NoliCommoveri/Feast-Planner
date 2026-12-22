@@ -419,3 +419,4 @@ button.slide-card { cursor: pointer; }
 }
 /* Words over the amount (You owe / $110.13) on narrow phones, so the name keeps its room. */
 @media (max-width: 399px) { .stack { display: block; white-space: normal; text-align: right; max-width: 4.6rem; } }
+.costrow:not(:last-child) { border-bottom: 1px solid var(--line); }
