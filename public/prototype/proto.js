@@ -768,7 +768,7 @@ const walletEntries = () => { const w = wallet(); return [...w.spent.map((x) => 
 const findEntry = (id) => walletEntries().find((n) => n.x.eid === id);
 const entryRow = (n) => { const c = n.cat === 'In' ? ['cash', 't-green'] : catOf(n.cat).slice(1); return row({ icon: c[0], tint: c[1], name: esc(n.x.note), sub: dayShort(n.x.date), end: money(n.amt, true), attrs: `data-act="entry" data-id="${entryId(n.x)}"`, chev: true }); };
 // Slider on top, boxes under it, always in step (Jen, Dec 22; decision 159). Moving or typing never redraws the page.
-const BUD_MAX = 10000;
+const BUD_MAX = 7000, KID_MAX = 200; // the slider's end; the box takes more (decisions 159, 160)
 const slide = (v, max, step, attrs, label) => `<input type="range" class="range" min="0" max="${max}" step="${step}" value="${Math.min(v, max)}" style="--p:${max ? Math.min(100, (v / max) * 100) : 0}%" ${attrs} aria-label="${label}">`;
 const pctOf = (w, v) => (w.budget ? Math.round((v / w.budget) * 1000) / 10 : 0);
 const boxNum = (v) => (v ? Number(v).toLocaleString('en-US') : '');
@@ -790,7 +790,9 @@ const catLeft = (o) => { const w = wallet(); const l = cents2(w.budget - allocSu
 const setRange = (el, v) => { if (!el) return; el.value = Math.min(v, Number(el.max)); el.style.setProperty('--p', `${Math.min(100, (v / Number(el.max)) * 100)}%`); };
 const budLive = (t) => {
   if (t.dataset.bud === 'total' || t.dataset.budbox === 'total') { const w = wallet(); const box = t.dataset.budbox; w.budget = cents2(Math.max(0, costNum(t.value))); if (box) setRange(root.querySelector('[data-bud="total"]'), w.budget); else { t.style.setProperty('--p', `${(w.budget / BUD_MAX) * 100}%`); root.querySelector('[data-budbox="total"]').value = boxNum(w.budget); } root.querySelector('[data-budlist]').innerHTML = budList(w); return; }
-  const o = S.sheet?.o; if (!o) return; const w = wallet(); const k = t.dataset.budbox;
+  const o = S.sheet?.o; if (!o) return;
+  if (t.dataset.bud === 'give' || t.dataset.budbox === 'give') { const v = cents2(Math.max(0, costNum(t.value))); o.amt = String(v || ''); setRange(root.querySelector('[data-bud="give"]'), v); if (t.dataset.bud) root.querySelector('[data-budbox="give"]').value = boxNum(v); return; }
+  const w = wallet(); const k = t.dataset.budbox;
   if (k && k !== o.by) { // typing in the other box switches Budget by to match
     o.by = k; const sl = root.querySelector('[data-bud="cat"]'); sl.max = k === 'pct' ? 100 : Math.max(w.budget, 100); sl.step = k === 'pct' ? 1 : 5; const e = sl.nextElementSibling.children; e[0].textContent = k === 'pct' ? '0%' : '$0'; e[1].textContent = k === 'pct' ? '100%' : money(Number(sl.max)); root.querySelectorAll('[data-budby] button').forEach((b) => b.classList.toggle('on', b.dataset.v === k)); }
   o.v = String(Math.max(0, costNum(t.value))); const x = catVals(o);
@@ -1248,8 +1250,8 @@ SHEETS.kidGot = (o) => sheetHead('I got money') + `
   ${(o.src || 'gift') === 'gift' ? `<label class="field"><span>Gift from</span><input class="input" maxlength="40" placeholder="Name" data-sheet="from" value="${esc(o.from || '')}"></label>` : ''}
   <button class="btn main" data-act="saveKidGot">Save</button>`;
 SHEETS.giveKid = (o) => sheetHead(`Add to ${PEOPLE[o.id].name}'s Feast money`) + `
-  <div class="amount">${money(Number(o.amt || 0))}</div>
-  <div class="numpad">${['1', '2', '3', '4', '5', '6', '7', '8', '9', '.', '0', '⌫'].map((k) => `<button data-act="pad" data-k="${k}">${k}</button>`).join('')}</div>
+  <div>${slide(costNum(o.amt), KID_MAX, 5, 'data-bud="give"', 'Amount')}<div class="ends"><span>$0</span><span>${money(KID_MAX)}+</span></div></div>
+  <label class="field"><span>Amount</span><span class="affix"><b>$</b><input class="input" inputmode="decimal" maxlength="9" data-budbox="give" value="${boxNum(costNum(o.amt))}" placeholder="0"></span></label>
   <div class="field"><span>From</span><div class="seg">${[['me', 'Me'], ['gift', 'A gift'], ['own', 'Their own']].map(([v, l]) => `<button class="${(o.src || 'me') === v ? 'on' : ''}" data-act="sheetSet" data-k="src" data-v="${v}">${l}</button>`).join('')}</div></div>
   ${o.src === 'gift' ? `<label class="field"><span>Gift from</span><input class="input" maxlength="40" placeholder="Name" data-sheet="from" value="${esc(o.from || '')}"></label>` : ''}
   <button class="btn main" data-act="saveGive" data-id="${o.id}">Save</button>`;
