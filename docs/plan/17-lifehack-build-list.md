@@ -50,7 +50,7 @@ Replaces two planned Lifehack features, **Find places with AI** and **H3 (Feast 
 
 20. **Costs she pays:** Lifehack's **I paid for something shared** gets her Feast Planner group's families under **Split with**. The group then sees the cost and what each family owes in Feast Planner. A cost split only with people outside the group stays in Lifehack.
 21. **Match people once:** the first time, pick which Lifehack person or family is which Feast Planner family. Lifehack splits between people; Feast Planner splits between families.
-22. **Costs others pay:** Lifehack's Shared costs lists them with her share (today it lists only costs she paid). **Paid back** then asks to log it as a second tithe expense, with the amount filled in, or **Not now**.
+22. **Costs others pay:** Lifehack's Shared costs lists them with her share (today it lists only costs she paid). **Paid back** then asks to log it as a second tithe expense, with the amount filled in, or **Not now**. The group's stay payments arrive the same way, one shared cost for each payment made (decision 167).
 23. **Paid back and I'll cover it** marked in either app show in both.
 24. **Paid for you** stays private to her in both apps; the family who paid is never told.
 

@@ -38,7 +38,7 @@ Same names and fields as Lifehack wherever the thing is the same, so moving data
 | Kind | Fields | Lifehack's matching record |
 |---|---|---|
 | `feast_trips` | year, site (a catalog site id or her words), leave, home, going, svc | `feast_trips` |
-| `feast_stays` | year, name, address, phone, checkIn, checkOut, confirm, cost, booked, note, **catalogId**, **payments** (what, due, amount, paidBy family, paid on); kept in the group when it stays together, else in the family | `feast_stays` |
+| `feast_stays` | year, name, address, phone, checkIn, checkOut, confirm, cost, booked, note, **catalogId**, **split** (how, kids count as, amounts), **payments** (what, due, amount, paidBy family, paid on; each paid one has its shared cost); kept in the group when it stays together, else in the family | `feast_stays` |
 | `feast_places` | year, kind (eat or do), name, cat, costAdult, costKid, items, starsThem, starsUs, ate, did, again, where, link, note, went, **catalogId** | `feast_places` |
 | `feast_plans` | year, date, slot, at, place, stay, friend, words, time, until, who, cost, note, **visibility** (me, family, group, invited) | `feast_plans` |
 | `services` | date, slot, kind, time, speaker, speakerText, status, note | `services` |
